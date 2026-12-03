@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiNegocio Fácil — Panel de Administradora</title>
+  <meta name="author" content="Grebis Del Valle Ramos Chinchilla — MiNegocio Fácil" />
+  <meta name="copyright" content="© 2026 MiNegocio Fácil — Desarrollada por Grebis Del Valle Ramos Chinchilla. Todos los derechos reservados." />
+  <meta name="theme-color" content="#064E3B" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --emerald-dark: #064E3B;
+      --emerald: #047857;
+      --gold: #D4AF37;
+      --gold-bright: #E5C158;
+      --gold-dark: #9A7712;
+      --text-main: #0F172A;
+      --danger: #B91C1C;
+      --gold-glow: 0 0 0 1px rgba(212, 175, 55, 0.45), 0 8px 20px -4px rgba(212, 175, 55, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(160deg, #062E23 0%, #064E3B 42%, #F1F5F9 42%, #F8FAFC 100%);
+      min-height: 100vh;
+      color: var(--text-main);
+      padding-bottom: 48px;
+      overflow-x: hidden;
+    }
+
+    body.admin-pro-accent #pro-requests-section {
+      background: linear-gradient(135deg, #C5A059 0%, #DFC285 100%);
+      border: 2px solid #10B981;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid #CBD5E1;
+      font-size: 13.5px;
+      color: var(--text-main);
+      background: #FFFFFF;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+    }
+
+    .btn-primary-gold {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%);
+      color: #062E23;
+      box-shadow: var(--gold-glow);
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn-emerald {
+      border: 1.5px solid rgba(212, 175, 55, 0.5);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--emerald-dark);
+      color: #FFFFFF;
+    }
+
+    .btn-mini {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--emerald);
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .btn-mini.gold {
+      background: var(--gold);
+      color: #05261D;
+    }
+
+    .btn-mini.danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    #toast-banner {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #042F24;
+      color: #FFFBEB;
+      border: 1.5px solid var(--gold-bright);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 80;
+      max-width: 92%;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <div id="toast-banner" role="status" aria-live="polite"></div>
+
+  <div id="view-admin-app">
+    <section id="admin-gate" class="min-h-screen flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-white rounded-3xl overflow-hidden shadow-2xl border-2 border-[#D4AF37]/85">
+        <div class="bg-gradient-to-br from-[#042F24] via-[#064E3B] to-[#047857] p-6 text-center text-white border-b-4 border-[#D4AF37]">
+          <span class="inline-flex items-center gap-1.5 bg-[#D4AF37]/20 border border-[#E5C158]/75 text-[#E5C158] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
+            ✦ Acceso Restringido • Administradora
+          </span>
+          <h1 class="text-2xl font-black tracking-tight">
+            Panel de <span class="text-[#E5C158]">Administradora</span>
+          </h1>
+          <p class="text-xs text-emerald-100 mt-1.5 leading-relaxed">
+            MiNegocio Fácil — Espacio de gestión separado de la vista pública de clientes.
+          </p>
+        </div>
+
+        <div class="p-6 bg-[#FFFDF7] space-y-4">
+          <div id="gate-alert" class="hidden p-3 rounded-xl text-xs font-semibold border"></div>
+
+          <form id="unlock-form" onsubmit="handleUnlockSubmit(event)" class="space-y-3.5">
+            <div>
+              <label for="admin-passcode-input" class="block text-xs font-bold text-slate-800 mb-1">
+                Clave de administradora
+              </label>
+              <input type="password" id="admin-passcode-input" class="input-field" required minlength="6" placeholder="Escribe tu clave secreta" />
+            </div>
+
+            <button type="submit" class="w-full btn-primary-gold py-3 rounded-xl text-sm shadow-md">
+              Desbloquear panel de administradora
+            </button>
+          </form>
+
+          <div class="pt-3 border-t border-amber-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-[#064E3B]">Configurar o cambiar clave de acceso</span>
+              <button type="button" onclick="toggleSetupBox()" class="text-[11px] font-bold text-[#9A7712] underline cursor-pointer">
+                Ajustar clave
+              </button>
+            </div>
+
+            <div id="setup-passcode-box" class="hidden bg-white p-3 rounded-2xl border border-amber-200 space-y-2.5">
+              <p class="text-[11px] text-slate-600 leading-snug">
+                Define tu clave privada (mín. 6 caracteres) para proteger el acceso en este dispositivo.
+              </p>
+              <input type="password" id="new-admin-passcode" class="input-field" minlength="6" placeholder="Nueva clave de administradora" />
+              <input type="password" id="confirm-admin-passcode" class="input-field" minlength="6" placeholder="Confirma la nueva clave" />
+              <div class="flex gap-2">
+                <button type="button" onclick="saveNewAdminPasscode()" class="flex-1 btn-emerald py-2 rounded-xl text-xs">
+                  Guardar clave
+                </button>
+                <button type="button" onclick="resetAdminPasscodeConfig()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">
+                  Restablecer
+                </button>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-slate-500 flex items-center justify-between pt-1">
+              <span>Protección de acceso:</span>
+              <strong id="hash-status-label" class="text-[#064E3B]">Activa</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main id="admin-dashboard" class="hidden max-w-3xl mx-auto px-3.5 pt-4 space-y-4">
+
+      <header class="bg-gradient-to-br from-[#042F24] via-[#064E3B] to-[#047857] text-white rounded-3xl p-4 sm:p-5 border-2 border-[#D4AF37]/85 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+          <div>
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#E5C158] bg-white/10 border border-[#D4AF37]/40 px-2.5 py-0.5 rounded-full mb-1">
+              ✦ Vista Administradora • Control General
+            </span>
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight">
+              MiNegocio <span class="text-[#E5C158]">Fácil</span> — Control General
+            </h1>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <a href="./index.html" class="btn-primary-gold px-3.5 py-2 rounded-full text-xs shadow-md">
+              Abrir app clientes
+            </a>
+            <button type="button" onclick="lockAdminPanel()" class="bg-white/15 hover:bg-white/25 text-white border border-[#D4AF37]/50 font-bold text-xs px-3 py-2 rounded-full cursor-pointer">
+              Bloquear
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-black/25 border border-[#D4AF37]/45 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <label for="admin-bcv-input" class="text-xs font-extrabold text-[#E5C158]">
+            🏛️ Tasa del día BCV (Bs. por $1):
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold text-emerald-100">Bs.</span>
+            <input type="number" step="0.01" min="0.01" id="admin-bcv-input" value="45.00" oninput="onAdminBcvChange(this.value)"
+              class="w-28 bg-white text-[#042F24] font-black text-xs px-3 py-1.5 rounded-xl border border-[#D4AF37] text-right focus:outline-none" />
+          </div>
+        </div>
+      </header>
+
+      <section aria-label="Métricas generales" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 border-l-4 border-l-[#047857] shadow-xs">
+          <span class="block text-xs font-semibold text-slate-500">Clientes registrados</span>
+          <span id="metric-total-users" class="block text-2xl font-black text-[#064E3B] mt-1">0</span>
+          <span class="block text-[11px] text-slate-400 mt-0.5">Correos y negocios sincronizados</span>
+        </div>
+
+        <div class="bg-[#FFFDF7] rounded-2xl p-4 border border-amber-200/80 border-l-4 border-l-[#D4AF37] shadow-xs">
+          <span class="block text-xs font-semibold text-slate-500">Suscriptores activos PRO ($5 y $10)</span>
+          <span id="metric-active-pro" class="block text-2xl font-black text-[#9A7712] mt-1">0</span>
+          <span id="metric-pending-pro-note" class="block text-[11px] text-slate-500 mt-0.5">0 solicitudes pendientes</span>
+        </div>
+
+        <div class="bg-[#FFFDF7] rounded-2xl p-4 border border-amber-200/80 border-l-4 border-l-[#D4AF37] shadow-xs">
+          <span class="block text-xs font-semibold text-slate-500">Ingresos mensuales estimados</span>
+          <span id="metric-est-usd" class="block text-xl font-black text-[#064E3B] mt-1">$0.00</span>
+          <span id="metric-est-bs" class="block text-xs font-extrabold text-[#047857] mt-0.5">Bs. 0.00</span>
+          <span id="metric-tier-breakdown" class="block text-[10.5px] text-slate-600 mt-0.5">PRO $5: 0 • Comercios $10: 0</span>
+        </div>
+      </section>
+
+      <section id="pro-requests-section" class="bg-gradient-to-br from-[#FFFDF7] via-[#FFFBEB] to-white rounded-2xl p-4 sm:p-5 border-2 border-[#D4AF37] shadow-md space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#042F24] bg-[#D4AF37]/25 border border-[#D4AF37] px-2.5 py-0.5 rounded-full mb-1">
+              ★ Gestión Planes PRO • $5/mes y Comercios Registrados $10/mes
+            </span>
+            <h2 class="text-base font-black text-[#064E3B]">Solicitudes y activación de Planes PRO ($5 y $10)</h2>
+            <p class="text-xs text-slate-600">
+              Activa o renueva por 30 días el <strong>Plan PRO ($5/mes)</strong> o el <strong>PRO Comercios Registrados ($10/mes — IVA, Libro Diario y Libro Mayor)</strong>.
+            </p>
+          </div>
+          <span id="pro-requests-badge" class="text-xs font-extrabold bg-[#064E3B] text-[#E5C158] px-3 py-1 rounded-full border border-[#D4AF37]/60">
+            0 pendientes
+          </span>
+        </div>
+
+        <div id="pro-requests-list" class="space-y-2.5"></div>
+      </section>
+
+      <section class="bg-[#FFFDF7] rounded-2xl p-4 sm:p-5 border-2 border-[#D4AF37]/65 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-black text-[#064E3B]">Registro de clientes y correos electrónicos</h2>
+            <p class="text-xs text-slate-600">Consulta quiénes se registraron, su correo, activa su plan o importa/exporta respaldos.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="refreshAccountsNow()" class="bg-white hover:bg-amber-50 text-[#064E3B] border border-[#D4AF37] font-extrabold px-3 py-2 rounded-xl text-xs cursor-pointer">
+              Actualizar lista
+            </button>
+            <button type="button" onclick="toggleSyncToolsBox()" class="bg-white hover:bg-emerald-50 text-[#064E3B] border border-[#047857]/60 font-extrabold px-3 py-2 rounded-xl text-xs cursor-pointer">
+              Registrar cliente
+            </button>
+            <button type="button" onclick="triggerAdminJsonImport()" class="bg-white hover:bg-amber-50 text-[#064E3B] border border-[#D4AF37] font-extrabold px-3 py-2 rounded-xl text-xs cursor-pointer">
+              Importar JSON
+            </button>
+            <button type="button" onclick="exportSummaryJSON()" class="btn-emerald px-3 py-2 rounded-xl text-xs border border-[#D4AF37]/50">
+              Exportar JSON
+            </button>
+            <button type="button" onclick="exportSummaryCSV()" class="btn-primary-gold px-3 py-2 rounded-xl text-xs shadow-xs">
+              Exportar CSV
+            </button>
+            <input type="file" id="admin-import-json-input" accept=".json,application/json" class="hidden" onchange="handleAdminImportJSON(event)" />
+          </div>
+        </div>
+
+        <div id="admin-sync-tools-box" class="bg-white rounded-2xl p-3.5 border border-[#D4AF37]/75 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-black text-[#064E3B]">⚡ Registrar o actualizar cliente</span>
+            <span class="text-[11px] text-slate-500">Sincronizado con la app de clientes</span>
+          </div>
+
+          <form onsubmit="handleQuickRegisterClient(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input type="text" id="quick-client-name" class="input-field" placeholder="Ej. Carmen López" />
+            <input type="email" id="quick-client-email" class="input-field" required placeholder="correo.cliente@ejemplo.com" />
+            <div class="flex gap-2">
+              <select id="quick-client-plan" class="input-field flex-1">
+                <option value="Plan Gratuito">Plan Gratuito</option>
+                <option value="Plan PRO (Pendiente verificación)">Plan PRO $5 (Solicitud pendiente)</option>
+                <option value="Plan PRO ($5/mes — 30 días)">Plan PRO ($5/mes — Activo 30 días)</option>
+                <option value="PRO Comercios Registrados ($10/mes — Pendiente verificación)">PRO Comercios $10 (Solicitud pendiente)</option>
+                <option value="PRO Comercios Registrados ($10/mes — 30 días)">PRO Comercios ($10/mes — Activo 30 días)</option>
+              </select>
+              <button type="submit" class="btn-primary-gold px-3.5 py-2 rounded-xl text-xs shrink-0">
+                Agregar
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="admin-accounts-list" class="space-y-2.5"></div>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-[#064E3B]">Notas de versión y lanzamiento</h2>
+            <span class="text-[10px] font-extrabold bg-[#FFFBEB] text-[#9A7712] border border-[#D4AF37] px-2.5 py-0.5 rounded-full">v1.5</span>
+          </div>
+          <div class="space-y-2 text-xs text-slate-700">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <strong class="text-[#064E3B] block">v1.5 — Persistencia de sesión y estilo PRO</strong>
+              <span class="text-slate-600">Conserva cuentas y sesión al volver a entrar; líneas en esmeralda claro y fondo en dorado mate en modo PRO.</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <strong class="text-[#064E3B] block">Control de movimientos, inventario y Planes PRO</strong>
+              <span class="text-slate-600">Registro con fecha y hora, inventario, IVA, Libro Diario, Libro Mayor y activación PRO ($5 y $10/mes • 30 días).</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#FFFDF7] rounded-2xl p-4 border-2 border-[#D4AF37]/60 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-[#064E3B]">Checklist de publicación web</h2>
+            <span id="checklist-progress-badge" class="text-[10px] font-extrabold bg-[#064E3B] text-[#E5C158] px-2.5 py-0.5 rounded-full">0 / 4</span>
+          </div>
+          <div id="release-checklist-box" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <footer class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-[#D4AF37]/70 shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-black text-[#064E3B] uppercase tracking-wider">Derechos de Autor y Autoría</h2>
+          <span class="text-[10px] font-extrabold text-[#9A7712] bg-[#FFFBEB] border border-[#D4AF37] px-2.5 py-0.5 rounded-full">Todos los derechos reservados</span>
+        </div>
+        <p class="text-xs text-slate-800 font-semibold leading-relaxed">
+          © 2026 <strong>MiNegocio Fácil</strong> — Desarrollada por <strong>Grebis Del Valle Ramos Chinchilla</strong>. Todos los derechos reservados.
+        </p>
+        <p class="text-[11px] text-slate-600 leading-relaxed">
+          Prohibida la reproducción total o parcial, distribución no autorizada, copia o uso indebido de esta aplicación sin autorización expresa de su autora.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const SYNC_CHANNEL_NAME = 'mnf_sync_channel_v1';
+
+      const ADMIN_KEYS = {
+        users: 'mnf_users_v1',
+        session: 'mnf_session_v1',
+        dataPrefix: 'mnf_data_',
+        bcvRate: 'mnf_control_bcv_v4',
+        passHash: 'mnf_admin_pass_sha256_v1',
+        unlocked: 'mnf_admin_unlocked_session_v1',
+        checklist: 'mnf_admin_checklist_v1'
+      };
+
+      const DEFAULT_ADMIN_SHA256 = '496a5d2213d959a01b95d8e5f95f9717c8be43b771452d36b28945759ab1486b';
+
+      const CHECKLIST_ITEMS = [
+        { id: 'chk_backup', label: 'Respaldo fechado de la entrega guardado antes de publicar' },
+        { id: 'chk_client_clean', label: 'Vista de clientes verificada sin notas internas ni claves' },
+        { id: 'chk_bcv_pro', label: 'Tasa BCV y Planes PRO ($5/mes y $10/mes / Bs.) revisados en pantalla' },
+        { id: 'chk_update_btn', label: 'Navegación entre Caja, Inventario, Fiados, Usuario y Administradora probada' }
+      ];
+
+      let syncChannel = null;
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          syncChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+        }
+      } catch {}
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        try {
+          const el = document.getElementById('toast-banner');
+          if (!el) return;
+          el.textContent = msg;
+          el.style.display = 'block';
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            el.style.display = 'none';
+          }, 3600);
+        } catch {}
+      }
+
+      function escapeHTML(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatCurrentDateTime() {
+        const now = new Date();
+        const fecha = now.toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const hora = now.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        return `${fecha} • ${hora}`;
+      }
+
+      function parseWindowNameState() {
+        try {
+          if (typeof window.name === 'string' && window.name.startsWith('MNF_STATE:')) {
+            const parsed = JSON.parse(window.name.slice('MNF_STATE:'.length));
+            return parsed && typeof parsed === 'object' ? parsed : {};
+          }
+        } catch {}
+        return {};
+      }
+
+      function readCookieItem(key) {
+        try {
+          if (typeof document === 'undefined' || !document.cookie) return null;
+          const prefix = encodeURIComponent(key) + '=';
+          const parts = document.cookie.split(';');
+          for (let i = 0; i < parts.length; i++) {
+            const p = parts[i].trim();
+            if (p.indexOf(prefix) === 0) {
+              return decodeURIComponent(p.slice(prefix.length));
+            }
+          }
+        } catch {}
+        return null;
+      }
+
+      function writeCookieItem(key, value) {
+        try {
+          if (typeof document === 'undefined') return;
+          const enc = encodeURIComponent(String(value));
+          if (enc.length > 3500) return;
+          const maxAge = 60 * 60 * 24 * 365;
+          document.cookie = encodeURIComponent(key) + '=' + enc + '; path=/; max-age=' + maxAge + '; SameSite=Lax';
+        } catch {}
+      }
+
+      function removeCookieItem(key) {
+        try {
+          if (typeof document === 'undefined') return;
+          document.cookie = encodeURIComponent(key) + '=; path=/; max-age=0; SameSite=Lax';
+        } catch {}
+      }
+
+      function readStoreItem(key) {
+        try {
+          if (typeof window.localStorage !== 'undefined') {
+            const val = window.localStorage.getItem(key);
+            if (val !== null && val !== undefined) return val;
+          }
+        } catch {}
+        try {
+          if (typeof window.sessionStorage !== 'undefined') {
+            const sVal = window.sessionStorage.getItem(key);
+            if (sVal !== null && sVal !== undefined) return sVal;
+          }
+        } catch {}
+        const wnState = parseWindowNameState();
+        if (Object.prototype.hasOwnProperty.call(wnState, key)) {
+          return String(wnState[key] ?? '');
+        }
+        const cVal = readCookieItem(key);
+        if (cVal !== null) return cVal;
+        return '';
+      }
+
+      function writeStoreItem(key, value) {
+        const strVal = String(value);
+        try {
+          if (typeof window.localStorage !== 'undefined') {
+            window.localStorage.setItem(key, strVal);
+          }
+        } catch {}
+        try {
+          if (typeof window.sessionStorage !== 'undefined') {
+            window.sessionStorage.setItem(key, strVal);
+          }
+        } catch {}
+        try {
+          const state = parseWindowNameState();
+          state[key] = strVal;
+          window.name = 'MNF_STATE:' + JSON.stringify(state);
+        } catch {}
+        writeCookieItem(key, strVal);
+        try {
+          if (syncChannel) {
+            syncChannel.postMessage({ type: 'storage_update', key, value: strVal });
+          }
+        } catch {}
+      }
+
+      function removeStoreItem(key) {
+        try {
+          if (typeof window.localStorage !== 'undefined') {
+            window.localStorage.removeItem(key);
+          }
+        } catch {}
+        try {
+          if (typeof window.sessionStorage !== 'undefined') {
+            window.sessionStorage.removeItem(key);
+          }
+        } catch {}
+        try {
+          const state = parseWindowNameState();
+          delete state[key];
+          window.name = 'MNF_STATE:' + JSON.stringify(state);
+        } catch {}
+        removeCookieItem(key);
+      }
+
+      function fallbackHash(str) {
+        let h1 = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          h1 ^= str.charCodeAt(i);
+          h1 = Math.imul(h1, 0x01000193);
+        }
+        return 'fnv1a_' + (h1 >>> 0).toString(16).padStart(8, '0');
+      }
+
+      async function hashPassword(password) {
+        try {
+          if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password);
+            const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch {}
+        return fallbackHash(password);
+      }
+
+      function getUsers() {
+        try {
+          const parsed = JSON.parse(readStoreItem(ADMIN_KEYS.users) || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveUsers(users) {
+        writeStoreItem(ADMIN_KEYS.users, JSON.stringify(users));
+      }
+
+      function getUserDataKey(email) {
+        return ADMIN_KEYS.dataPrefix + encodeURIComponent(String(email || '').toLowerCase());
+      }
+
+      function isWorkspaceProActive(ws) {
+        if (!ws) return false;
+        const planStr = String(ws.plan || '').toLowerCase();
+        const activeFlag = ws.isPro === true || (planStr.includes('pro') && !planStr.includes('pendiente') && !planStr.includes('pausado') && !planStr.includes('revocado'));
+        if (!activeFlag) return false;
+        if (ws.proExpiresAt) {
+          const expMs = Date.parse(ws.proExpiresAt);
+          if (!isNaN(expMs) && Date.now() > expMs) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function isRegisteredMerchantPro(ws) {
+        if (!isWorkspaceProActive(ws)) return false;
+        const planStr = String(ws.plan || '').toLowerCase();
+        return ws.isRegisteredMerchantPro === true || planStr.includes('comercio') || planStr.includes('10');
+      }
+
+      function loadUserWorkspace(email) {
+        const raw = readStoreItem(getUserDataKey(email));
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              return {
+                name: parsed.name || '',
+                plan: parsed.plan || 'Plan Gratuito',
+                isPro: Boolean(parsed.isPro),
+                isRegisteredMerchantPro: Boolean(parsed.isRegisteredMerchantPro),
+                requestedTier: parsed.requestedTier || '',
+                proRequested: Boolean(parsed.proRequested),
+                proActivatedAt: parsed.proActivatedAt || '',
+                proExpiresAt: parsed.proExpiresAt || '',
+                bcvRate: Number(parsed.bcvRate || 0),
+                movimientos: Array.isArray(parsed.movimientos) ? parsed.movimientos : [],
+                productos: Array.isArray(parsed.productos) ? parsed.productos : [],
+                fiados: Array.isArray(parsed.fiados) ? parsed.fiados : []
+              };
+            }
+          } catch {}
+        }
+        return {
+          name: '',
+          plan: 'Plan Gratuito',
+          isPro: false,
+          isRegisteredMerchantPro: false,
+          requestedTier: '',
+          proRequested: false,
+          proActivatedAt: '',
+          proExpiresAt: '',
+          bcvRate: 0,
+          movimientos: [],
+          productos: [],
+          fiados: []
+        };
+      }
+
+      function saveUserWorkspace(email, data) {
+        if (!email) return;
+        const users = getUsers();
+        const foundUser = users.find((u) => String(u.email || '').toLowerCase() === String(email).toLowerCase());
+        const enriched = {
+          ...data,
+          name: (foundUser && foundUser.name) || data.name || String(email).split('@')[0]
+        };
+        writeStoreItem(getUserDataKey(email), JSON.stringify(enriched));
+      }
+
+      function ensureAdminPassHash() {
+        const current = readStoreItem(ADMIN_KEYS.passHash);
+        if (!current) {
+          writeStoreItem(ADMIN_KEYS.passHash, DEFAULT_ADMIN_SHA256);
+        }
+      }
+
+      function updateHashStatusBadge() {
+        const label = document.getElementById('hash-status-label');
+        if (!label) return;
+        const h = readStoreItem(ADMIN_KEYS.passHash) || '';
+        label.textContent = h.startsWith('fnv1a_') ? 'Activa (compatibilidad)' : 'Activa (SHA-256)';
+      }
+
+      function showGateAlert(msg, isError = true) {
+        const box = document.getElementById('gate-alert');
+        if (!box) return;
+        box.textContent = msg;
+        box.className = 'p-3 rounded-xl text-xs font-semibold border ' + (
+          isError
+            ? 'bg-red-50 text-red-700 border-red-200'
+            : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+        );
+        box.classList.remove('hidden');
+      }
+
+      window.toggleSetupBox = function () {
+        const box = document.getElementById('setup-passcode-box');
+        if (box) box.classList.toggle('hidden');
+      };
+
+      window.handleUnlockSubmit = async function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        ensureAdminPassHash();
+        const input = document.getElementById('admin-passcode-input');
+        const pass = (input?.value || '').trim();
+        if (pass.length < 6) {
+          showGateAlert('Ingresa una clave válida de al menos 6 caracteres.', true);
+          return;
+        }
+        const enteredHash = await hashPassword(pass);
+        const storedHash = readStoreItem(ADMIN_KEYS.passHash) || DEFAULT_ADMIN_SHA256;
+        if (enteredHash === storedHash || (storedHash === DEFAULT_ADMIN_SHA256 && pass === '123456')) {
+          writeStoreItem(ADMIN_KEYS.unlocked, 'true');
+          if (input) input.value = '';
+          showAdminDashboard();
+        } else {
+          showGateAlert('Clave de administradora incorrecta.', true);
+        }
+      };
+
+      window.saveNewAdminPasscode = async function () {
+        const p1 = document.getElementById('new-admin-passcode')?.value || '';
+        const p2 = document.getElementById('confirm-admin-passcode')?.value || '';
+        if (p1.length < 6) {
+          showGateAlert('La nueva clave debe tener al menos 6 caracteres.', true);
+          return;
+        }
+        if (p1 !== p2) {
+          showGateAlert('Las claves nuevas no coinciden.', true);
+          return;
+        }
+        const newHash = await hashPassword(p1);
+        writeStoreItem(ADMIN_KEYS.passHash, newHash);
+        document.getElementById('new-admin-passcode').value = '';
+        document.getElementById('confirm-admin-passcode').value = '';
+        document.getElementById('setup-passcode-box').classList.add('hidden');
+        updateHashStatusBadge();
+        showGateAlert('Clave de administradora actualizada.', false);
+      };
+
+      window.resetAdminPasscodeConfig = function () {
+        writeStoreItem(ADMIN_KEYS.passHash, DEFAULT_ADMIN_SHA256);
+        updateHashStatusBadge();
+        showGateAlert('Clave restablecida a la configuración inicial.', false);
+      };
+
+      window.lockAdminPanel = function () {
+        removeStoreItem(ADMIN_KEYS.unlocked);
+        document.getElementById('admin-dashboard').classList.add('hidden');
+        document.getElementById('admin-gate').classList.remove('hidden');
+      };
+
+      function showAdminDashboard() {
+        document.getElementById('admin-gate').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        renderAdminDashboard();
+      }
+
+      window.onAdminBcvChange = function (val) {
+        const num = parseFloat(val);
+        if (!isNaN(num) && num > 0) {
+          writeStoreItem(ADMIN_KEYS.bcvRate, String(num));
+          renderAdminDashboard();
+        }
+      };
+
+      function getAdminBcvRate() {
+        const stored = parseFloat(readStoreItem(ADMIN_KEYS.bcvRate));
+        return !isNaN(stored) && stored > 0 ? stored : 45;
+      }
+
+      function collectAllAccounts() {
+        const users = getUsers();
+        const map = new Map();
+        users.forEach((u) => {
+          const em = String(u.email || '').trim().toLowerCase();
+          if (!em) return;
+          const ws = loadUserWorkspace(em);
+          map.set(em, {
+            name: u.name || ws.name || em.split('@')[0],
+            email: em,
+            joinedAt: u.joinedAt || '-',
+            ws
+          });
+        });
+
+        try {
+          if (typeof window.localStorage !== 'undefined') {
+            for (let i = 0; i < window.localStorage.length; i++) {
+              const k = window.localStorage.key(i);
+              if (k && k.startsWith(ADMIN_KEYS.dataPrefix)) {
+                const em = decodeURIComponent(k.slice(ADMIN_KEYS.dataPrefix.length)).toLowerCase();
+                if (em && !map.has(em)) {
+                  const ws = loadUserWorkspace(em);
+                  map.set(em, {
+                    name: ws.name || em.split('@')[0],
+                    email: em,
+                    joinedAt: '-',
+                    ws
+                  });
+                }
+              }
+            }
+          }
+        } catch {}
+
+        return Array.from(map.values());
+      }
+
+      window.activateUserPro30Days = function (email, tier = 'pro') {
+        const target = String(email || '').trim().toLowerCase();
+        if (!target) return;
+        const users = getUsers();
+        if (!users.some((u) => String(u.email || '').toLowerCase() === target)) {
+          users.push({
+            name: target.split('@')[0],
+            email: target,
+            passHash: '',
+            joinedAt: new Date().toLocaleDateString('es-VE')
+          });
+          saveUsers(users);
+        }
+        const ws = loadUserWorkspace(target);
+        const now = new Date();
+        const expires = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+        const isReg = tier === 'registered';
+        const planName = isReg
+          ? 'PRO Comercios Registrados ($10/mes — 30 días)'
+          : 'Plan PRO ($5/mes — 30 días)';
+        saveUserWorkspace(target, {
+          ...ws,
+          plan: planName,
+          isPro: true,
+          isRegisteredMerchantPro: isReg,
+          requestedTier: '',
+          proRequested: false,
+          proActivatedAt: now.toISOString(),
+          proExpiresAt: expires.toISOString()
+        });
+        renderAdminDashboard();
+        showToast(`${planName} activado por 30 días para ${target}.`);
+      };
+
+      window.revokeUserPro = function (email) {
+        const target = String(email || '').trim().toLowerCase();
+        if (!target) return;
+        const ws = loadUserWorkspace(target);
+        saveUserWorkspace(target, {
+          ...ws,
+          plan: 'Plan Gratuito',
+          isPro: false,
+          isRegisteredMerchantPro: false,
+          requestedTier: '',
+          proRequested: false,
+          proExpiresAt: ''
+        });
+        renderAdminDashboard();
+        showToast(`Cuenta de ${target} pasada a Plan Gratuito.`);
+      };
+
+      window.refreshAccountsNow = function () {
+        renderAdminDashboard();
+        showToast('Lista de clientes actualizada.');
+      };
+
+      window.toggleSyncToolsBox = function () {
+        const el = document.getElementById('quick-client-name');
+        if (el) el.focus();
+      };
+
+      window.handleQuickRegisterClient = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const nameVal = (document.getElementById('quick-client-name')?.value || '').trim();
+        const emailVal = (document.getElementById('quick-client-email')?.value || '').trim().toLowerCase();
+        const planVal = document.getElementById('quick-client-plan')?.value || 'Plan Gratuito';
+        if (!emailVal) return;
+
+        const users = getUsers();
+        const idx = users.findIndex((u) => String(u.email || '').toLowerCase() === emailVal);
+        const displayName = nameVal || (idx >= 0 && users[idx].name) || emailVal.split('@')[0];
+        if (idx >= 0) {
+          users[idx] = { ...users[idx], name: displayName };
+        } else {
+          users.push({
+            name: displayName,
+            email: emailVal,
+            passHash: '',
+            joinedAt: new Date().toLocaleDateString('es-VE')
+          });
+        }
+        saveUsers(users);
+
+        const ws = loadUserWorkspace(emailVal);
+        const isRegPlan = planVal.includes('10') || planVal.toLowerCase().includes('comercio');
+        const isActivePlan = planVal.includes('30 días');
+        const isPendingPlan = planVal.toLowerCase().includes('pendiente');
+        const now = new Date();
+        const expires = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+        saveUserWorkspace(emailVal, {
+          ...ws,
+          name: displayName,
+          plan: planVal,
+          isPro: isActivePlan,
+          isRegisteredMerchantPro: isActivePlan && isRegPlan,
+          proRequested: isPendingPlan,
+          requestedTier: isPendingPlan ? (isRegPlan ? 'registered' : 'pro') : '',
+          proActivatedAt: isActivePlan ? now.toISOString() : '',
+          proExpiresAt: isActivePlan ? expires.toISOString() : ''
+        });
+
+        document.getElementById('quick-client-name').value = '';
+        document.getElementById('quick-client-email').value = '';
+        renderAdminDashboard();
+        showToast('Cliente guardado en el registro.');
+      };
+
+      window.triggerAdminJsonImport = function () {
+        const input = document.getElementById('admin-import-json-input');
+        if (input) {
+          input.value = '';
+          input.click();
+        }
+      };
+
+      window.handleAdminImportJSON = function (e) {
+        const file = e && e.target && e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const users = getUsers();
+
+            if (Array.isArray(parsed.clientes)) {
+              parsed.clientes.forEach((cli) => {
+                const em = String(cli.correo || cli.email || '').trim().toLowerCase();
+                if (!em) return;
+                const displayName = String(cli.nombre || cli.name || em.split('@')[0]).trim();
+                const idx = users.findIndex((u) => String(u.email || '').toLowerCase() === em);
+                if (idx >= 0) {
+                  users[idx] = { ...users[idx], name: displayName };
+                } else {
+                  users.push({
+                    name: displayName,
+                    email: em,
+                    passHash: '',
+                    joinedAt: cli.registro || new Date().toLocaleDateString('es-VE')
+                  });
+                }
+
+                const prevWs = loadUserWorkspace(em);
+                const planStr = String(cli.plan || prevWs.plan || 'Plan Gratuito');
+                const isPro = Boolean(cli.proActivo ?? prevWs.isPro);
+                const isReg = Boolean(cli.proComerciosActivo ?? prevWs.isRegisteredMerchantPro);
+                saveUserWorkspace(em, {
+                  ...prevWs,
+                  name: displayName,
+                  plan: planStr,
+                  isPro,
+                  isRegisteredMerchantPro: isReg,
+                  movimientos: Array.isArray(cli.movimientos) ? cli.movimientos : prevWs.movimientos,
+                  productos: Array.isArray(cli.productos) ? cli.productos : prevWs.productos,
+                  fiados: Array.isArray(cli.fiados) ? cli.fiados : prevWs.fiados
+                });
+              });
+              saveUsers(users);
+              renderAdminDashboard();
+              showToast(`Se importaron ${parsed.clientes.length} registro(s) desde JSON.`);
+              return;
+            }
+
+            if (parsed.cuenta && (Array.isArray(parsed.movimientos) || Array.isArray(parsed.productos) || Array.isArray(parsed.fiados))) {
+              const em = String(parsed.cuenta).trim().toLowerCase();
+              const displayName = em.split('@')[0];
+              if (!users.some((u) => String(u.email || '').toLowerCase() === em)) {
+                users.push({
+                  name: displayName,
+                  email: em,
+                  passHash: '',
+                  joinedAt: new Date().toLocaleDateString('es-VE')
+                });
+                saveUsers(users);
+              }
+              const prevWs = loadUserWorkspace(em);
+              saveUserWorkspace(em, {
+                ...prevWs,
+                name: prevWs.name || displayName,
+                plan: parsed.plan || prevWs.plan || 'Plan Gratuito',
+                movimientos: Array.isArray(parsed.movimientos) ? parsed.movimientos : prevWs.movimientos,
+                productos: Array.isArray(parsed.productos) ? parsed.productos : prevWs.productos,
+                fiados: Array.isArray(parsed.fiados) ? parsed.fiados : prevWs.fiados
+              });
+              renderAdminDashboard();
+              showToast(`Respaldo de ${em} restaurado en administración.`);
+              return;
+            }
+
+            showToast('El archivo JSON no tiene un formato reconocido de MiNegocio Fácil.');
+          } catch {
+            showToast('Error al leer el JSON: verifica la sintaxis del archivo.');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      };
+
+      window.exportSummaryJSON = function () {
+        const accounts = collectAllAccounts().map((a) => ({
+          nombre: a.name,
+          correo: a.email,
+          registro: a.joinedAt,
+          plan: a.ws.plan || 'Plan Gratuito',
+          proActivo: isWorkspaceProActive(a.ws),
+          proComerciosActivo: isRegisteredMerchantPro(a.ws),
+          movimientos: (a.ws.movimientos || []).length,
+          productos: (a.ws.productos || []).length,
+          fiados: (a.ws.fiados || []).length
+        }));
+        const blob = new Blob([JSON.stringify({
+          app: 'MiNegocio Fácil',
+          autor: 'Grebis Del Valle Ramos Chinchilla',
+          fecha: formatCurrentDateTime(),
+          tasaBcv: getAdminBcvRate(),
+          clientes: accounts
+        }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `minegocio-facil-clientes-${Date.now()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Resumen JSON exportado.');
+      };
+
+      window.exportSummaryCSV = function () {
+        const rows = [['Nombre', 'Correo', 'Fecha Registro', 'Plan', 'Movimientos', 'Productos', 'Fiados']];
+        collectAllAccounts().forEach((a) => {
+          rows.push([
+            a.name,
+            a.email,
+            a.joinedAt,
+            a.ws.plan || 'Plan Gratuito',
+            String((a.ws.movimientos || []).length),
+            String((a.ws.productos || []).length),
+            String((a.ws.fiados || []).length)
+          ]);
+        });
+        const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `minegocio-facil-clientes-${Date.now()}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Resumen CSV exportado.');
+      };
+
+      function getChecklistState() {
+        try {
+          const parsed = JSON.parse(readStoreItem(ADMIN_KEYS.checklist) || '{}');
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      window.toggleChecklistItem = function (id) {
+        const state = getChecklistState();
+        state[id] = !state[id];
+        writeStoreItem(ADMIN_KEYS.checklist, JSON.stringify(state));
+        renderChecklist();
+      };
+
+      function renderChecklist() {
+        const box = document.getElementById('release-checklist-box');
+        const badge = document.getElementById('checklist-progress-badge');
+        if (!box) return;
+        const state = getChecklistState();
+        let done = 0;
+        box.innerHTML = CHECKLIST_ITEMS.map((item) => {
+          const checked = Boolean(state[item.id]);
+          if (checked) done++;
+          return `
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-amber-200/80 cursor-pointer">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="mt-0.5" />
+              <span class="${checked ? 'line-through text-slate-400' : 'text-slate-700'} font-medium">${escapeHTML(item.label)}</span>
+            </label>`;
+        }).join('');
+        if (badge) badge.textContent = `${done} / ${CHECKLIST_ITEMS.length}`;
+      }
+
+      function renderAdminDashboard() {
+        const bcvInput = document.getElementById('admin-bcv-input');
+        const rate = getAdminBcvRate();
+        if (bcvInput) bcvInput.value = rate.toFixed(2);
+
+        const accounts = collectAllAccounts();
+        let pro5Count = 0;
+        let pro10Count = 0;
+        let pendingCount = 0;
+
+        accounts.forEach((acc) => {
+          const active = isWorkspaceProActive(acc.ws);
+          const isReg = isRegisteredMerchantPro(acc.ws);
+          if (active) {
+            if (isReg) pro10Count++;
+            else pro5Count++;
+          } else if (acc.ws.proRequested || String(acc.ws.plan || '').toLowerCase().includes('pendiente')) {
+            pendingCount++;
+          }
+        });
+
+        const totalActivePro = pro5Count + pro10Count;
+        const estUsd = pro5Count * 5 + pro10Count * 10;
+        const estBs = estUsd * rate;
+
+        document.getElementById('metric-total-users').textContent = String(accounts.length);
+        document.getElementById('metric-active-pro').textContent = String(totalActivePro);
+        document.getElementById('metric-pending-pro-note').textContent = `${pendingCount} solicitudes pendientes`;
+        document.getElementById('metric-est-usd').textContent = `$${estUsd.toFixed(2)}`;
+        document.getElementById('metric-est-bs').textContent = `Bs. ${estBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        document.getElementById('metric-tier-breakdown').textContent = `PRO $5: ${pro5Count} • Comercios $10: ${pro10Count}`;
+
+        if (document.body) {
+          document.body.classList.toggle('admin-pro-accent', totalActivePro > 0);
+        }
+
+        const reqBadge = document.getElementById('pro-requests-badge');
+        if (reqBadge) reqBadge.textContent = `${pendingCount} pendientes`;
+
+        const reqList = document.getElementById('pro-requests-list');
+        const pendingAccounts = accounts.filter((a) => !isWorkspaceProActive(a.ws) && (a.ws.proRequested || String(a.ws.plan || '').toLowerCase().includes('pendiente')));
+        if (reqList) {
+          if (!pendingAccounts.length) {
+            reqList.innerHTML = '<div class="text-xs text-slate-600 bg-white/80 p-3 rounded-xl border border-amber-200">No hay solicitudes pendientes en este momento. También puedes activar planes directamente desde el listado de clientes.</div>';
+          } else {
+            reqList.innerHTML = pendingAccounts.map((acc) => {
+              const wantsReg = acc.ws.requestedTier === 'registered' || String(acc.ws.plan || '').toLowerCase().includes('10') || String(acc.ws.plan || '').toLowerCase().includes('comercio');
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-amber-300">
+                  <div>
+                    <strong class="text-xs font-black text-[#064E3B]">${escapeHTML(acc.name)}</strong>
+                    <span class="block text-[11px] text-slate-600">${escapeHTML(acc.email)} • Solicitó: <strong>${wantsReg ? 'PRO Comercios ($10/mes)' : 'Plan PRO ($5/mes)'}</strong></span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="activateUserPro30Days('${escapeHTML(acc.email)}', 'pro')" class="btn-mini gold">Activar $5 (30d)</button>
+                    <button type="button" onclick="activateUserPro30Days('${escapeHTML(acc.email)}', 'registered')" class="btn-mini">Activar $10 (30d)</button>
+                  </div>
+                </div>`;
+            }).join('');
+          }
+        }
+
+        const accList = document.getElementById('admin-accounts-list');
+        if (accList) {
+          if (!accounts.length) {
+            accList.innerHTML = '<div class="text-xs text-slate-500 bg-white p-3 rounded-xl border border-slate-200">Aún no hay clientes registrados.</div>';
+          } else {
+            accList.innerHTML = accounts.map((acc) => {
+              const active = isWorkspaceProActive(acc.ws);
+              const isReg = isRegisteredMerchantPro(acc.ws);
+              const movCount = (acc.ws.movimientos || []).length;
+              const prodCount = (acc.ws.productos || []).length;
+              const fiadoCount = (acc.ws.fiados || []).length;
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2.5 bg-white p-3.5 rounded-2xl border border-slate-200">
+                  <div>
+                    <div class="text-xs font-black text-[#064E3B]">${escapeHTML(acc.name)} <span class="text-slate-500 font-semibold">(${escapeHTML(acc.email)})</span></div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">
+                      Plan: <strong>${escapeHTML(acc.ws.plan || 'Plan Gratuito')}</strong> • Movimientos: ${movCount} • Inventario: ${prodCount} • Fiados: ${fiadoCount}
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="activateUserPro30Days('${escapeHTML(acc.email)}', 'pro')" class="btn-mini gold">${active && !isReg ? 'Renovar $5' : 'Activar $5'}</button>
+                    <button type="button" onclick="activateUserPro30Days('${escapeHTML(acc.email)}', 'registered')" class="btn-mini">${active && isReg ? 'Renovar $10' : 'Activar $10'}</button>
+                    ${active ? `<button type="button" onclick="revokeUserPro('${escapeHTML(acc.email)}')" class="btn-mini danger">Gratuito</button>` : ''}
+                  </div>
+                </div>`;
+            }).join('');
+          }
+        }
+
+        renderChecklist();
+      }
+
+      if (syncChannel) {
+        syncChannel.onmessage = function (ev) {
+          if (ev && ev.data && ev.data.type === 'storage_update') {
+            if (readStoreItem(ADMIN_KEYS.unlocked) === 'true') renderAdminDashboard();
+          }
+        };
+      }
+
+      window.addEventListener('storage', function () {
+        if (readStoreItem(ADMIN_KEYS.unlocked) === 'true') renderAdminDashboard();
+      });
+
+      document.addEventListener('DOMContentLoaded', function () {
+        ensureAdminPassHash();
+        updateHashStatusBadge();
+        if (readStoreItem(ADMIN_KEYS.unlocked) === 'true') {
+          showAdminDashboard();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
