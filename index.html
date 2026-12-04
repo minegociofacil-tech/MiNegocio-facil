@@ -1412,10 +1412,14 @@
           return false;
         }
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
         try {
           const endpoint = `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/solicitudes_pro`;
           const response = await fetch(endpoint, {
             method: 'POST',
+            signal: controller.signal,
             headers: {
               'Content-Type': 'application/json',
               'apikey': SUPABASE_PUBLISHABLE_KEY,
@@ -1431,17 +1435,23 @@
             })
           });
 
+          clearTimeout(timeoutId);
+
           if (!response.ok) {
             const errorText = await response.text().catch(() => '');
             console.error(`Error Supabase (${response.status}):`, errorText);
-            showToast(`Error ${response.status} al guardar en Supabase. Revisa RLS o permisos.`);
+            showToast(`Supabase respondió ${response.status}: ${errorText || 'sin detalle'}`);
             return false;
           }
 
           return true;
         } catch (err) {
+          clearTimeout(timeoutId);
           console.error('Error enviando solicitud a Supabase:', err);
-          showToast('Error de red al conectar con Supabase.');
+          const reason = err && err.name === 'AbortError'
+            ? 'tiempo de espera agotado'
+            : (err && err.message ? err.message : 'fallo de conexión');
+          showToast(`Error de red con Supabase (${reason}).`);
           return false;
         }
       }
