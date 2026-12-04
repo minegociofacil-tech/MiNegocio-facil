@@ -255,7 +255,7 @@
             </span>
             <h2 class="text-base font-black text-[#064E3B]">Solicitudes y activación de Planes PRO ($5 y $10)</h2>
             <p class="text-xs text-slate-600">
-              Activa o renueva por 30 días el <strong>Plan PRO ($5/mes)</strong> o el <strong>PRO Comercios Registrados ($10/mes — IVA, Libro Diario y Libro Mayor)</strong>.
+              Revisa las solicitudes en <strong>Supabase → Table Editor → solicitudes_pro</strong> y actívalas aquí por 30 días en <strong>Plan PRO ($5/mes)</strong> o <strong>PRO Comercios Registrados ($10/mes)</strong>.
             </p>
           </div>
           <span id="pro-requests-badge" class="text-xs font-extrabold bg-[#064E3B] text-[#E5C158] px-3 py-1 rounded-full border border-[#D4AF37]/60">
@@ -830,6 +830,19 @@
         showToast(`Cuenta de ${target} pasada a Plan Gratuito.`);
       };
 
+      function bindAccountActionButtons(container) {
+        if (!container) return;
+        container.querySelectorAll('[data-action]').forEach((btn) => {
+          btn.addEventListener('click', function () {
+            const action = btn.getAttribute('data-action');
+            const email = btn.getAttribute('data-email') || '';
+            if (action === 'activate-pro') window.activateUserPro30Days(email, 'pro');
+            else if (action === 'activate-registered') window.activateUserPro30Days(email, 'registered');
+            else if (action === 'revoke-pro') window.revokeUserPro(email);
+          });
+        });
+      }
+
       window.refreshAccountsNow = function () {
         renderAdminDashboard();
         showToast('Lista de clientes actualizada.');
@@ -1056,7 +1069,7 @@
           if (checked) done++;
           return `
             <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-amber-200/80 cursor-pointer">
-              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="mt-0.5" />
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklistItem('${escapeHTML(item.id)}')" class="mt-0.5" />
               <span class="${checked ? 'line-through text-slate-400' : 'text-slate-700'} font-medium">${escapeHTML(item.label)}</span>
             </label>`;
         }).join('');
@@ -1106,7 +1119,7 @@
         const pendingAccounts = accounts.filter((a) => !isWorkspaceProActive(a.ws) && (a.ws.proRequested || String(a.ws.plan || '').toLowerCase().includes('pendiente')));
         if (reqList) {
           if (!pendingAccounts.length) {
-            reqList.innerHTML = '<div class="text-xs text-slate-600 bg-white/80 p-3 rounded-xl border border-amber-200">No hay solicitudes pendientes en este momento. También puedes activar planes directamente desde el listado de clientes.</div>';
+            reqList.innerHTML = '<div class="text-xs text-slate-600 bg-white/80 p-3 rounded-xl border border-amber-200">No hay solicitudes locales pendientes en este momento. Revisa <strong>Supabase → Table Editor → solicitudes_pro</strong> y activa planes desde <strong>Registrar cliente</strong> o el listado de clientes.</div>';
           } else {
             reqList.innerHTML = pendingAccounts.map((acc) => {
               const wantsReg = acc.ws.requestedTier === 'registered' || String(acc.ws.plan || '').toLowerCase().includes('10') || String(acc.ws.plan || '').toLowerCase().includes('comercio');
@@ -1117,11 +1130,12 @@
                     <span class="block text-[11px] text-slate-600">${escapeHTML(acc.email)} • Solicitó: <strong>${wantsReg ? 'PRO Comercios ($10/mes)' : 'Plan PRO ($5/mes)'}</strong></span>
                   </div>
                   <div class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="activateUserPro30Days('${escapeHTML(acc.email)}', 'pro')" class="btn-mini gold">Activar $5 (30d)</button>
-                    <button type="button" onclick="activateUserPro30Days('${escapeHTML(acc.email)}', 'registered')" class="btn-mini">Activar $10 (30d)</button>
+                    <button type="button" data-action="activate-pro" data-email="${escapeHTML(acc.email)}" class="btn-mini gold">Activar $5 (30d)</button>
+                    <button type="button" data-action="activate-registered" data-email="${escapeHTML(acc.email)}" class="btn-mini">Activar $10 (30d)</button>
                   </div>
                 </div>`;
             }).join('');
+            bindAccountActionButtons(reqList);
           }
         }
 
@@ -1145,12 +1159,13 @@
                     </div>
                   </div>
                   <div class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="activateUserPro30Days('${escapeHTML(acc.email)}', 'pro')" class="btn-mini gold">${active && !isReg ? 'Renovar $5' : 'Activar $5'}</button>
-                    <button type="button" onclick="activateUserPro30Days('${escapeHTML(acc.email)}', 'registered')" class="btn-mini">${active && isReg ? 'Renovar $10' : 'Activar $10'}</button>
-                    ${active ? `<button type="button" onclick="revokeUserPro('${escapeHTML(acc.email)}')" class="btn-mini danger">Gratuito</button>` : ''}
+                    <button type="button" data-action="activate-pro" data-email="${escapeHTML(acc.email)}" class="btn-mini gold">${active && !isReg ? 'Renovar $5' : 'Activar $5'}</button>
+                    <button type="button" data-action="activate-registered" data-email="${escapeHTML(acc.email)}" class="btn-mini">${active && isReg ? 'Renovar $10' : 'Activar $10'}</button>
+                    ${active ? `<button type="button" data-action="revoke-pro" data-email="${escapeHTML(acc.email)}" class="btn-mini danger">Gratuito</button>` : ''}
                   </div>
                 </div>`;
             }).join('');
+            bindAccountActionButtons(accList);
           }
         }
 
