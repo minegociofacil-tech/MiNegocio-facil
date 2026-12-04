@@ -1312,7 +1312,7 @@
 
       <a
         id="whatsapp-send-btn"
-        href="https://wa.me/584127359474?text=Hola%2C%20deseo%20enviar%20el%20comprobante%20de%20pago%20del%20Plan%20PRO%20(%245%2Fmes)%20de%20MiNegocio%20F%C3%A1cil."
+        href="https://wa.me/584127359474?text=Hola%2C%20solicito%20activaci%C3%B3n%20de%20plan%20en%20MiNegocio%20F%C3%A1cil."
         target="_top"
         rel="noopener noreferrer"
         onclick="handleWhatsAppSendClick(event)"
@@ -1354,6 +1354,7 @@
   <script>
     (function () {
       const WHATSAPP_NUMBER = '584127359474';
+      const ADMIN_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbygra5UiYv-_WSbgND5rC9j_CTx4eA3ClfEr1_ypVSBS7lRTFoLz1vUQt56FjRP55qNsg/exec';
       const SYNC_CHANNEL_NAME = 'mnf_sync_channel_v1';
       const FREE_MOVEMENTS_LIMIT = 15;
 
@@ -1381,6 +1382,38 @@
       let authMode = 'register';
       let activeLibroTab = 'diario';
       let selectedProTier = 'pro';
+
+      function buildWhatsAppRequestUrl(email, name, planLabel) {
+        const safeEmail = email || 'No indicado';
+        const safeName = name || 'No indicado';
+        const msg =
+          `Hola, solicito activación de plan en MiNegocio Fácil:\n` +
+          `• Correo: ${safeEmail}\n` +
+          `• Nombre/Negocio: ${safeName}\n` +
+          `• Plan: ${planLabel}\n` +
+          `A continuación envío el capture del comprobante.`;
+        return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      }
+
+      async function sendSolicitudToSheet({ email, name, plan, eventName }) {
+        if (!ADMIN_WEBHOOK_URL || !ADMIN_WEBHOOK_URL.startsWith('https://')) return;
+        try {
+          await fetch(ADMIN_WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: email || '',
+              name: name || '',
+              plan: plan || '',
+              event: eventName || 'solicitud_pro',
+              status: 'pendiente'
+            })
+          });
+        } catch (err) {
+          console.error('Error enviando a Google Sheets:', err);
+        }
+      }
 
       function showToast(msg) {
         try {
@@ -1711,12 +1744,15 @@
 
       function syncWhatsAppLink() {
         const email = getSessionEmail();
+        const ws = email ? loadUserWorkspace(email) : null;
+        const users = getUsers();
+        const user = email ? users.find((u) => String(u.email || '').toLowerCase() === String(email).toLowerCase()) : null;
+        const name = (user && user.name) || (ws && ws.name) || '';
         const isReg = selectedProTier === 'registered';
         const planLabel = isReg ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
-        const msg = `Hola, deseo enviar el comprobante de pago del ${planLabel} de MiNegocio Fácil${email ? ' para la cuenta ' + email : ''}.`;
         const btn = document.getElementById('whatsapp-send-btn');
         if (btn) {
-          btn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+          btn.href = buildWhatsAppRequestUrl(email, name, planLabel);
         }
       }
 
@@ -1836,8 +1872,13 @@
 
       window.copyWhatsAppMessage = function () {
         const email = getSessionEmail();
-        const planText = selectedProTier === 'registered' ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
-        const msg = `Hola, deseo enviar el comprobante de pago del ${planText} de MiNegocio Fácil${email ? ' (' + email + ')' : ''}.`;
+        const ws = email ? loadUserWorkspace(email) : null;
+        const users = getUsers();
+        const user = email ? users.find((u) => String(u.email || '').toLowerCase() === String(email).toLowerCase()) : null;
+        const name = (user && user.name) || (ws && ws.name) || '';
+        const isReg = selectedProTier === 'registered';
+        const planText = isReg ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
+        const msg = `Hola, solicito activación de plan en MiNegocio Fácil:\n• Correo: ${email || 'No indicado'}\n• Nombre/Negocio: ${name || 'No indicado'}\n• Plan: ${planText}\nA continuación envío el capture del comprobante.`;
         try { navigator.clipboard.writeText(msg); } catch {}
         showToast('Mensaje de WhatsApp copiado.');
       };
@@ -1861,19 +1902,32 @@
           return;
         }
         const ws = loadUserWorkspace(email);
+        const users = getUsers();
+        const user = users.find((u) => String(u.email || '').toLowerCase() === String(email).toLowerCase());
+        const name = (user && user.name) || ws.name || email.split('@')[0];
         const isReg = selectedProTier === 'registered';
+        const planLabel = isReg ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
         const pendingLabel = isReg
           ? 'PRO Comercios Registrados ($10/mes — Pendiente verificación)'
           : 'Plan PRO (Pendiente verificación)';
+
         saveUserWorkspace(email, {
           ...ws,
           proRequested: true,
           requestedTier: isReg ? 'registered' : 'pro',
           plan: isWorkspaceProActive(ws) ? ws.plan : pendingLabel
         });
+
+        sendSolicitudToSheet({
+          email,
+          name,
+          plan: planLabel,
+          eventName: isReg ? 'solicitud_pro_comercios' : 'solicitud_pro'
+        });
+
         closeProModal();
         renderAll();
-        showToast(`Solicitud enviada a administración (${isReg ? 'PRO Comercios $10/mes' : 'Plan PRO $5/mes'}).`);
+        showToast(`Solicitud registrada para ${planLabel}. Envía tu capture por WhatsApp.`);
       };
 
       function showPasswordAlert(msg, type = 'error') {
