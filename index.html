@@ -1354,7 +1354,8 @@
   <script>
     (function () {
       const WHATSAPP_NUMBER = '584127359474';
-      const ADMIN_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbygra5UiYv-_WSbgND5rC9j_CTx4eA3ClfEr1_ypVSBS7lRTFoLz1vUQt56FjRP55qNsg/exec';
+      const SUPABASE_URL = 'https://bngcjejgixtoytszibbi.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_3ZLc3SgkK-I-z_kjmuqMqg_7mvFnsyv';
       const SYNC_CHANNEL_NAME = 'mnf_sync_channel_v1';
       const FREE_MOVEMENTS_LIMIT = 15;
 
@@ -1395,23 +1396,31 @@
         return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
       }
 
-      async function sendSolicitudToSheet({ email, name, plan, eventName }) {
-        if (!ADMIN_WEBHOOK_URL || !ADMIN_WEBHOOK_URL.startsWith('https://')) return;
+      async function sendSolicitudToSupabase({ email, name, plan, eventName }) {
         try {
-          await fetch(ADMIN_WEBHOOK_URL, {
+          const response = await fetch(`${SUPABASE_URL}/rest/v1/solicitudes_pro`, {
             method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_PUBLISHABLE_KEY,
+              'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+              'Prefer': 'return=minimal'
+            },
             body: JSON.stringify({
-              email: email || '',
-              name: name || '',
-              plan: plan || '',
-              event: eventName || 'solicitud_pro',
+              email: String(email || '').trim(),
+              name: String(name || '').trim(),
+              plan: String(plan || '').trim(),
+              event: String(eventName || 'solicitud_pro').trim(),
               status: 'pendiente'
             })
           });
+
+          if (!response.ok) {
+            const errorText = await response.text().catch(() => '');
+            console.error(`Error Supabase (${response.status}):`, errorText);
+          }
         } catch (err) {
-          console.error('Error enviando a Google Sheets:', err);
+          console.error('Error enviando solicitud a Supabase:', err);
         }
       }
 
@@ -1918,7 +1927,7 @@
           plan: isWorkspaceProActive(ws) ? ws.plan : pendingLabel
         });
 
-        sendSolicitudToSheet({
+        sendSolicitudToSupabase({
           email,
           name,
           plan: planLabel,
