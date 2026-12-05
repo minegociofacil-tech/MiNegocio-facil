@@ -148,9 +148,9 @@
           <form id="unlock-form" onsubmit="handleUnlockSubmit(event)" class="space-y-3.5">
             <div>
               <label for="admin-passcode-input" class="block text-xs font-bold text-slate-800 mb-1">
-                Clave de administradora
+                Credencial de acceso
               </label>
-              <input type="password" id="admin-passcode-input" class="input-field" required minlength="6" placeholder="Escribe tu clave secreta" />
+              <input type="password" id="admin-passcode-input" autocomplete="off" class="input-field" required minlength="6" placeholder="••••••••" />
             </div>
 
             <button type="submit" class="w-full btn-primary-gold py-3 rounded-xl text-sm shadow-md">
@@ -160,7 +160,7 @@
 
           <div class="pt-3 border-t border-amber-200/80 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-[#064E3B]">Configurar o cambiar clave de acceso</span>
+              <span class="text-[11px] font-extrabold text-[#064E3B]">Definir o actualizar credencial privada</span>
               <button type="button" onclick="toggleSetupBox()" class="text-[11px] font-bold text-[#9A7712] underline cursor-pointer">
                 Ajustar clave
               </button>
@@ -168,23 +168,23 @@
 
             <div id="setup-passcode-box" class="hidden bg-white p-3 rounded-2xl border border-amber-200 space-y-2.5">
               <p class="text-[11px] text-slate-600 leading-snug">
-                Define tu clave privada (mín. 6 caracteres) para proteger el acceso en este dispositivo.
+                Guarda una credencial privada de al menos 6 caracteres en este navegador.
               </p>
-              <input type="password" id="new-admin-passcode" class="input-field" minlength="6" placeholder="Nueva clave de administradora" />
-              <input type="password" id="confirm-admin-passcode" class="input-field" minlength="6" placeholder="Confirma la nueva clave" />
+              <input type="password" id="new-admin-passcode" autocomplete="new-password" class="input-field" minlength="6" placeholder="Nueva credencial" />
+              <input type="password" id="confirm-admin-passcode" autocomplete="new-password" class="input-field" minlength="6" placeholder="Confirmar credencial" />
               <div class="flex gap-2">
                 <button type="button" onclick="saveNewAdminPasscode()" class="flex-1 btn-emerald py-2 rounded-xl text-xs">
-                  Guardar clave
+                  Guardar
                 </button>
                 <button type="button" onclick="resetAdminPasscodeConfig()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer">
-                  Restablecer
+                  Limpiar
                 </button>
               </div>
             </div>
 
             <div class="text-[11px] text-slate-500 flex items-center justify-between pt-1">
-              <span>Protección de acceso:</span>
-              <strong id="hash-status-label" class="text-[#064E3B]">Activa</strong>
+              <span>Estado de protección:</span>
+              <strong id="hash-status-label" class="text-[#064E3B]">Verificando...</strong>
             </div>
           </div>
         </div>
@@ -255,7 +255,7 @@
             </span>
             <h2 class="text-base font-black text-[#064E3B]">Solicitudes y activación de Planes PRO ($5 y $10)</h2>
             <p class="text-xs text-slate-600">
-              Revisa las solicitudes en <strong>Supabase → Table Editor → solicitudes_pro</strong> y actívalas aquí por 30 días en <strong>Plan PRO ($5/mes)</strong> o <strong>PRO Comercios Registrados ($10/mes)</strong>.
+              Solicitudes sincronizadas desde <strong>Supabase → solicitudes_pro</strong>. Al activar aquí por 30 días, se actualiza el estado a <strong>aprobado</strong> en Supabase y se habilita el plan en la cuenta.
             </p>
           </div>
           <span id="pro-requests-badge" class="text-xs font-extrabold bg-[#064E3B] text-[#E5C158] px-3 py-1 rounded-full border border-[#D4AF37]/60">
@@ -323,12 +323,12 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-black text-[#064E3B]">Notas de versión y lanzamiento</h2>
-            <span class="text-[10px] font-extrabold bg-[#FFFBEB] text-[#9A7712] border border-[#D4AF37] px-2.5 py-0.5 rounded-full">v1.5</span>
+            <span class="text-[10px] font-extrabold bg-[#FFFBEB] text-[#9A7712] border border-[#D4AF37] px-2.5 py-0.5 rounded-full">v1.6</span>
           </div>
           <div class="space-y-2 text-xs text-slate-700">
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-              <strong class="text-[#064E3B] block">v1.5 — Persistencia de sesión y estilo PRO</strong>
-              <span class="text-slate-600">Conserva cuentas y sesión al volver a entrar; líneas en esmeralda claro y fondo en dorado mate en modo PRO.</span>
+              <strong class="text-[#064E3B] block">v1.6 — Conexión directa con Supabase</strong>
+              <span class="text-slate-600">Lee solicitudes desde solicitudes_pro y marca aprobado al activar planes de 30 días sin exponer credenciales.</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
               <strong class="text-[#064E3B] block">Control de movimientos, inventario y Planes PRO</strong>
@@ -363,6 +363,8 @@
 
   <script>
     (function () {
+      const SUPABASE_URL = 'https://bngcjejglxtoytszlbbl.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_3ZLc3SgkK-I-z_kjmuqMqg_7mvFnsyv';
       const SYNC_CHANNEL_NAME = 'mnf_sync_channel_v1';
 
       const ADMIN_KEYS = {
@@ -374,8 +376,6 @@
         unlocked: 'mnf_admin_unlocked_session_v1',
         checklist: 'mnf_admin_checklist_v1'
       };
-
-      const DEFAULT_ADMIN_SHA256 = '496a5d2213d959a01b95d8e5f95f9717c8be43b771452d36b28945759ab1486b';
 
       const CHECKLIST_ITEMS = [
         { id: 'chk_backup', label: 'Respaldo fechado de la entrega guardado antes de publicar' },
@@ -392,6 +392,8 @@
       } catch {}
 
       let toastTimer = null;
+      let remoteRequests = [];
+      let isFetchingRemote = false;
 
       function showToast(msg) {
         try {
@@ -639,10 +641,73 @@
         writeStoreItem(getUserDataKey(email), JSON.stringify(enriched));
       }
 
-      function ensureAdminPassHash() {
-        const current = readStoreItem(ADMIN_KEYS.passHash);
-        if (!current) {
-          writeStoreItem(ADMIN_KEYS.passHash, DEFAULT_ADMIN_SHA256);
+      function isApprovedStatus(statusVal) {
+        const clean = String(statusVal || '').trim().toLowerCase();
+        return clean === 'aprobado' || clean === 'aprobada' || clean === 'approved' || clean === 'activo' || clean === 'activa';
+      }
+
+      async function fetchSolicitudesFromSupabase(notifyOnError = false) {
+        if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || isFetchingRemote) return [];
+        isFetchingRemote = true;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        try {
+          const endpoint =
+            `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/solicitudes_pro` +
+            `?select=id,created_at,email,name,plan,event,status` +
+            `&order=id.desc&limit=50`;
+          const response = await fetch(endpoint, {
+            method: 'GET',
+            signal: controller.signal,
+            headers: {
+              'apikey': SUPABASE_PUBLISHABLE_KEY,
+              'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+            }
+          });
+          clearTimeout(timeoutId);
+          if (!response.ok) {
+            if (notifyOnError) showToast('No se pudieron cargar las solicitudes desde Supabase.');
+            return remoteRequests;
+          }
+          const rows = await response.json().catch(() => []);
+          if (Array.isArray(rows)) {
+            remoteRequests = rows;
+          }
+          return remoteRequests;
+        } catch {
+          clearTimeout(timeoutId);
+          if (notifyOnError) showToast('Error de red al consultar Supabase.');
+          return remoteRequests;
+        } finally {
+          isFetchingRemote = false;
+        }
+      }
+
+      async function markSupabaseSolicitudApproved(email) {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        if (!cleanEmail || !SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) return false;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        try {
+          const endpoint =
+            `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/solicitudes_pro` +
+            `?email=eq.${encodeURIComponent(cleanEmail)}`;
+          const response = await fetch(endpoint, {
+            method: 'PATCH',
+            signal: controller.signal,
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_PUBLISHABLE_KEY,
+              'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({ status: 'aprobado' })
+          });
+          clearTimeout(timeoutId);
+          return response.ok;
+        } catch {
+          clearTimeout(timeoutId);
+          return false;
         }
       }
 
@@ -650,7 +715,7 @@
         const label = document.getElementById('hash-status-label');
         if (!label) return;
         const h = readStoreItem(ADMIN_KEYS.passHash) || '';
-        label.textContent = h.startsWith('fnv1a_') ? 'Activa (compatibilidad)' : 'Activa (SHA-256)';
+        label.textContent = h ? 'Configurada' : 'Sin configurar';
       }
 
       function showGateAlert(msg, isError = true) {
@@ -672,21 +737,24 @@
 
       window.handleUnlockSubmit = async function (e) {
         if (e && e.preventDefault) e.preventDefault();
-        ensureAdminPassHash();
         const input = document.getElementById('admin-passcode-input');
         const pass = (input?.value || '').trim();
         if (pass.length < 6) {
-          showGateAlert('Ingresa una clave válida de al menos 6 caracteres.', true);
+          showGateAlert('Ingresa una credencial válida de al menos 6 caracteres.', true);
+          return;
+        }
+        const storedHash = readStoreItem(ADMIN_KEYS.passHash) || '';
+        if (!storedHash) {
+          showGateAlert('Primero configura tu credencial privada en "Ajustar clave".', true);
           return;
         }
         const enteredHash = await hashPassword(pass);
-        const storedHash = readStoreItem(ADMIN_KEYS.passHash) || DEFAULT_ADMIN_SHA256;
-        if (enteredHash === storedHash || (storedHash === DEFAULT_ADMIN_SHA256 && pass === '123456')) {
+        if (enteredHash === storedHash) {
           writeStoreItem(ADMIN_KEYS.unlocked, 'true');
           if (input) input.value = '';
           showAdminDashboard();
         } else {
-          showGateAlert('Clave de administradora incorrecta.', true);
+          showGateAlert('Credencial incorrecta.', true);
         }
       };
 
@@ -694,11 +762,11 @@
         const p1 = document.getElementById('new-admin-passcode')?.value || '';
         const p2 = document.getElementById('confirm-admin-passcode')?.value || '';
         if (p1.length < 6) {
-          showGateAlert('La nueva clave debe tener al menos 6 caracteres.', true);
+          showGateAlert('La credencial debe tener al menos 6 caracteres.', true);
           return;
         }
         if (p1 !== p2) {
-          showGateAlert('Las claves nuevas no coinciden.', true);
+          showGateAlert('Las credenciales ingresadas no coinciden.', true);
           return;
         }
         const newHash = await hashPassword(p1);
@@ -707,13 +775,14 @@
         document.getElementById('confirm-admin-passcode').value = '';
         document.getElementById('setup-passcode-box').classList.add('hidden');
         updateHashStatusBadge();
-        showGateAlert('Clave de administradora actualizada.', false);
+        showGateAlert('Credencial privada guardada en este dispositivo.', false);
       };
 
       window.resetAdminPasscodeConfig = function () {
-        writeStoreItem(ADMIN_KEYS.passHash, DEFAULT_ADMIN_SHA256);
+        removeStoreItem(ADMIN_KEYS.passHash);
+        removeStoreItem(ADMIN_KEYS.unlocked);
         updateHashStatusBadge();
-        showGateAlert('Clave restablecida a la configuración inicial.', false);
+        showGateAlert('Credencial eliminada. Configura una nueva para desbloquear.', false);
       };
 
       window.lockAdminPanel = function () {
@@ -726,6 +795,11 @@
         document.getElementById('admin-gate').classList.add('hidden');
         document.getElementById('admin-dashboard').classList.remove('hidden');
         renderAdminDashboard();
+        fetchSolicitudesFromSupabase(false).then(() => {
+          if (readStoreItem(ADMIN_KEYS.unlocked) === 'true') {
+            renderAdminDashboard();
+          }
+        });
       }
 
       window.onAdminBcvChange = function (val) {
@@ -756,6 +830,41 @@
           });
         });
 
+        remoteRequests.forEach((req) => {
+          const em = String(req.email || '').trim().toLowerCase();
+          if (!em) return;
+          const ws = loadUserWorkspace(em);
+          const displayName = (req.name && String(req.name).trim()) || ws.name || em.split('@')[0];
+          const isApproved = isApprovedStatus(req.status);
+          const isReg = String(req.plan || '').toLowerCase().includes('comercio') || String(req.plan || '').includes('10');
+          const mergedWs = {
+            ...ws,
+            name: displayName,
+            proRequested: !isApproved && !isWorkspaceProActive(ws),
+            requestedTier: isReg ? 'registered' : 'pro',
+            plan: isWorkspaceProActive(ws)
+              ? ws.plan
+              : (isApproved
+                ? (isReg ? 'PRO Comercios Registrados ($10/mes — 30 días)' : 'Plan PRO ($5/mes — 30 días)')
+                : (req.plan || ws.plan || 'Plan Gratuito'))
+          };
+          if (!map.has(em)) {
+            map.set(em, {
+              name: displayName,
+              email: em,
+              joinedAt: req.created_at ? new Date(req.created_at).toLocaleDateString('es-VE') : '-',
+              ws: mergedWs
+            });
+          } else {
+            const currentEntry = map.get(em);
+            map.set(em, {
+              ...currentEntry,
+              name: currentEntry.name || displayName,
+              ws: mergedWs
+            });
+          }
+        });
+
         try {
           if (typeof window.localStorage !== 'undefined') {
             for (let i = 0; i < window.localStorage.length; i++) {
@@ -779,7 +888,7 @@
         return Array.from(map.values());
       }
 
-      window.activateUserPro30Days = function (email, tier = 'pro') {
+      window.activateUserPro30Days = async function (email, tier = 'pro') {
         const target = String(email || '').trim().toLowerCase();
         if (!target) return;
         const users = getUsers();
@@ -809,8 +918,16 @@
           proActivatedAt: now.toISOString(),
           proExpiresAt: expires.toISOString()
         });
+
+        const synced = await markSupabaseSolicitudApproved(target);
+        if (synced) {
+          remoteRequests = remoteRequests.map((r) =>
+            String(r.email || '').trim().toLowerCase() === target ? { ...r, status: 'aprobado' } : r
+          );
+        }
+
         renderAdminDashboard();
-        showToast(`${planName} activado por 30 días para ${target}.`);
+        showToast(`${planName} activado por 30 días para ${target}${synced ? ' (aprobado en Supabase)' : ''}.`);
       };
 
       window.revokeUserPro = function (email) {
@@ -843,9 +960,10 @@
         });
       }
 
-      window.refreshAccountsNow = function () {
+      window.refreshAccountsNow = async function () {
+        await fetchSolicitudesFromSupabase(true);
         renderAdminDashboard();
-        showToast('Lista de clientes actualizada.');
+        showToast('Lista y solicitudes actualizadas.');
       };
 
       window.toggleSyncToolsBox = function () {
@@ -1119,7 +1237,7 @@
         const pendingAccounts = accounts.filter((a) => !isWorkspaceProActive(a.ws) && (a.ws.proRequested || String(a.ws.plan || '').toLowerCase().includes('pendiente')));
         if (reqList) {
           if (!pendingAccounts.length) {
-            reqList.innerHTML = '<div class="text-xs text-slate-600 bg-white/80 p-3 rounded-xl border border-amber-200">No hay solicitudes locales pendientes en este momento. Revisa <strong>Supabase → Table Editor → solicitudes_pro</strong> y activa planes desde <strong>Registrar cliente</strong> o el listado de clientes.</div>';
+            reqList.innerHTML = '<div class="text-xs text-slate-600 bg-white/80 p-3 rounded-xl border border-amber-200">No hay solicitudes pendientes en este momento. Toca <strong>Actualizar lista</strong> para consultar nuevas filas en <strong>Supabase → solicitudes_pro</strong>.</div>';
           } else {
             reqList.innerHTML = pendingAccounts.map((acc) => {
               const wantsReg = acc.ws.requestedTier === 'registered' || String(acc.ws.plan || '').toLowerCase().includes('10') || String(acc.ws.plan || '').toLowerCase().includes('comercio');
@@ -1127,7 +1245,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-amber-300">
                   <div>
                     <strong class="text-xs font-black text-[#064E3B]">${escapeHTML(acc.name)}</strong>
-                    <span class="block text-[11px] text-slate-600">${escapeHTML(acc.email)} • Solicitó: <strong>${wantsReg ? 'PRO Comercios ($10/mes)' : 'Plan PRO ($5/mes)'}</strong></span>
+                    <span class="block text-[11px] text-slate-600">${escapeHTML(acc.email)} • Plan: <strong>${wantsReg ? 'PRO Comercios ($10/mes)' : 'Plan PRO ($5/mes)'}</strong></span>
                   </div>
                   <div class="flex flex-wrap gap-1.5">
                     <button type="button" data-action="activate-pro" data-email="${escapeHTML(acc.email)}" class="btn-mini gold">Activar $5 (30d)</button>
@@ -1185,7 +1303,6 @@
       });
 
       document.addEventListener('DOMContentLoaded', function () {
-        ensureAdminPassHash();
         updateHashStatusBadge();
         if (readStoreItem(ADMIN_KEYS.unlocked) === 'true') {
           showAdminDashboard();
