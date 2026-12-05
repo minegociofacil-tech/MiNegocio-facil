@@ -1358,6 +1358,7 @@
       const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_3ZLc3SgkK-I-z_kjmuqMqg_7mvFnsyv';
       const SYNC_CHANNEL_NAME = 'mnf_sync_channel_v1';
       const FREE_MOVEMENTS_LIMIT = 15;
+      const PRO_DURATION_DAYS = 30;
 
       const STORAGE_KEYS = {
         users: 'mnf_users_v1',
@@ -1383,6 +1384,7 @@
       let authMode = 'register';
       let activeLibroTab = 'diario';
       let selectedProTier = 'pro';
+      let isSyncingSupabasePlan = false;
 
       function buildWhatsAppRequestUrl(email, name, planLabel) {
         const safeEmail = email || 'No indicado';
@@ -1453,6 +1455,102 @@
             : (err && err.message ? err.message : 'fallo de conexión');
           showToast(`Error de red con Supabase (${reason}).`);
           return false;
+        }
+      }
+
+      function isApprovedStatus(statusVal) {
+        const clean = String(statusVal || '').trim().toLowerCase();
+        return clean === 'aprobado' || clean === 'aprobada' || clean === 'approved' || clean === 'activo' || clean === 'activa';
+      }
+
+      function isRegisteredTierText(planVal) {
+        const clean = String(planVal || '').trim().toLowerCase();
+        return clean.includes('comercio') || clean.includes('10');
+      }
+
+      async function syncPlanFromSupabase(email, options = {}) {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        if (!cleanEmail || !SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || isSyncingSupabasePlan) {
+          return false;
+        }
+
+        isSyncingSupabasePlan = true;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+        try {
+          const endpoint =
+            `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/solicitudes_pro` +
+            `?select=id,created_at,email,name,plan,event,status` +
+            `&email=eq.${encodeURIComponent(cleanEmail)}` +
+            `&order=id.desc&limit=10`;
+
+          const response = await fetch(endpoint, {
+            method: 'GET',
+            signal: controller.signal,
+            headers: {
+              'apikey': SUPABASE_PUBLISHABLE_KEY,
+              'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+            }
+          });
+
+          clearTimeout(timeoutId);
+
+          if (!response.ok) {
+            return false;
+          }
+
+          const rows = await response.json().catch(() => []);
+          if (!Array.isArray(rows) || !rows.length) {
+            return false;
+          }
+
+          const approvedRow = rows.find((r) => isApprovedStatus(r && r.status));
+          if (!approvedRow) {
+            return false;
+          }
+
+          const ws = loadUserWorkspace(cleanEmail);
+          const isReg = isRegisteredTierText(approvedRow.plan);
+          const nextPlanLabel = isReg
+            ? 'PRO Comercios Registrados ($10/mes)'
+            : 'Plan PRO ($5/mes)';
+
+          const currentExpMs = ws.proExpiresAt ? Date.parse(ws.proExpiresAt) : NaN;
+          const hasValidFutureExp = !isNaN(currentExpMs) && currentExpMs > Date.now();
+          const nextExpiresAt = hasValidFutureExp
+            ? ws.proExpiresAt
+            : new Date(Date.now() + PRO_DURATION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+
+          const alreadySamePlan =
+            ws.isPro === true &&
+            Boolean(ws.isRegisteredMerchantPro) === isReg &&
+            hasValidFutureExp;
+
+          saveUserWorkspace(cleanEmail, {
+            ...ws,
+            name: (approvedRow.name && String(approvedRow.name).trim()) || ws.name,
+            plan: nextPlanLabel,
+            isPro: true,
+            isRegisteredMerchantPro: isReg,
+            proRequested: false,
+            proActivatedAt: ws.proActivatedAt || new Date().toISOString(),
+            proExpiresAt: nextExpiresAt
+          });
+
+          if (getSessionEmail().toLowerCase() === cleanEmail) {
+            renderAll();
+            if (!alreadySamePlan && options.notifyOnActivation) {
+              showToast(`¡${nextPlanLabel} activado por 30 días!`);
+            }
+          }
+
+          return true;
+        } catch {
+          clearTimeout(timeoutId);
+          return false;
+        } finally {
+          isSyncingSupabasePlan = false;
         }
       }
 
@@ -2134,6 +2232,7 @@
           setSessionEmail(email);
           enterApp();
           showToast('Cuenta registrada y guardada.');
+          syncPlanFromSupabase(email, { notifyOnActivation: true });
         } else {
           if (!existing) {
             showAuthAlert('No encontramos ese correo registrado. Selecciona "Crear cuenta" primero.');
@@ -2146,6 +2245,7 @@
           setSessionEmail(email);
           saveUserWorkspace(email, loadUserWorkspace(email));
           enterApp();
+          syncPlanFromSupabase(email, { notifyOnActivation: true });
         }
       };
 
@@ -2741,6 +2841,7 @@
         const savedUsers = getUsers();
         if (savedSession && savedUsers.some((u) => String(u.email || '').toLowerCase() === savedSession.toLowerCase())) {
           enterApp();
+          syncPlanFromSupabase(savedSession, { notifyOnActivation: false });
         } else {
           applyProTheme(null);
           document.getElementById('app-shell').style.display = 'none';
