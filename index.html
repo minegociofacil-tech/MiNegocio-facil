@@ -20,12 +20,12 @@
       --gold-soft: #FFFBEB;
       --surface: #FFFFFF;
       --text-main: #0F172A;
-      --text-muted: #475569;
-      --border: #E2E8F0;
+      --text-muted: #334155;
+      --border: #CBD5E1;
       --danger: #B91C1C;
       --danger-soft: #FEF2F2;
-      --shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.08), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
-      --gold-glow: 0 0 0 1px rgba(212, 175, 55, 0.45), 0 8px 20px -4px rgba(212, 175, 55, 0.22);
+      --shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.09), 0 4px 10px -3px rgba(15, 23, 42, 0.05);
+      --gold-glow: 0 0 0 1px rgba(212, 175, 55, 0.45), 0 8px 20px -4px rgba(212, 175, 55, 0.24);
     }
 
     * {
@@ -39,13 +39,15 @@
       background: linear-gradient(160deg, #062E23 0%, #064E3B 42%, #F1F5F9 42%, #F8FAFC 100%);
       min-height: 100vh;
       color: var(--text-main);
+      font-size: 15px;
+      line-height: 1.5;
       padding-bottom: 96px;
       overflow-x: hidden;
     }
 
     body.is-pro-mode {
       --emerald-dark: #065F46;
-      --emerald: #10B981;
+      --emerald: #059669;
       --emerald-soft: #F7EED7;
       --gold: #10B981;
       --gold-bright: #34D399;
@@ -70,8 +72,8 @@
     }
 
     body.is-pro-mode .user-strip {
-      background: rgba(247, 238, 215, 0.72);
-      border: 1.5px solid #10B981;
+      background: rgba(247, 238, 215, 0.78);
+      border: 1.5px solid #047857;
       color: #064E3B;
     }
 
@@ -82,24 +84,24 @@
     body.is-pro-mode .card,
     body.is-pro-mode .card-gold-accent {
       background: linear-gradient(180deg, #F7EED7 0%, #EFE2C2 100%);
-      border: 1.5px solid #10B981;
+      border: 1.5px solid #059669;
     }
 
     body.is-pro-mode .kpi-box,
     body.is-pro-mode .kpi-box.gold-border {
       background: #F7EED7;
-      border: 1px solid #34D399;
-      border-left: 4px solid #10B981;
+      border: 1px solid #10B981;
+      border-left: 4px solid #059669;
     }
 
     body.is-pro-mode .list-item {
       background: #F7EED7;
-      border: 1px solid #10B981;
+      border: 1px solid #059669;
     }
 
     body.is-pro-mode .leat-card {
       background: linear-gradient(135deg, #C5A059 0%, #DFC285 100%);
-      border: 2px solid #10B981;
+      border: 2px solid #059669;
       color: #064E3B;
     }
 
@@ -113,7 +115,7 @@
 
     body.is-pro-mode .benefits-box {
       background: linear-gradient(135deg, #C5A059 0%, #DFC285 100%);
-      border: 1.5px solid #10B981;
+      border: 1.5px solid #059669;
       color: #064E3B;
     }
 
@@ -127,30 +129,34 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 20px;
     }
 
     .auth-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: var(--surface);
-      border-radius: 22px;
+      border-radius: 24px;
       overflow: hidden;
       box-shadow: 0 24px 48px rgba(2, 24, 18, 0.35);
-      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border: 1.5px solid rgba(212, 175, 55, 0.65);
     }
 
     .auth-banner {
       background: linear-gradient(135deg, #042F24 0%, #064E3B 65%, #0F5132 100%);
-      padding: 24px 20px 20px;
+      padding: 26px 22px 22px;
       color: #FFFFFF;
       border-bottom: 3px solid var(--gold);
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
     }
 
     .brand-logo-frame {
-      width: 148px;
-      height: 148px;
+      width: 144px;
+      height: 144px;
       margin: 0 auto 12px;
       border-radius: 22px;
       overflow: hidden;
@@ -164,8 +170,8 @@
     }
 
     .brand-logo-frame.compact {
-      width: 60px;
-      height: 60px;
+      width: 62px;
+      height: 62px;
       margin: 0;
       border-radius: 14px;
     }
@@ -182,11 +188,11 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(212, 175, 55, 0.16);
-      border: 1px solid rgba(229, 193, 88, 0.65);
+      background: rgba(212, 175, 55, 0.18);
+      border: 1px solid rgba(229, 193, 88, 0.75);
       color: var(--gold-bright);
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 11.5px;
+      font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       padding: 5px 12px;
@@ -195,10 +201,10 @@
     }
 
     .auth-banner h1 {
-      font-size: 23px;
+      font-size: 25px;
       font-weight: 800;
       color: #FFFFFF;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .auth-banner h1 span {
@@ -206,13 +212,13 @@
     }
 
     .auth-banner p {
-      font-size: 13px;
-      color: #D1FAE5;
-      line-height: 1.4;
+      font-size: 13.5px;
+      color: #ECFDF5;
+      line-height: 1.45;
     }
 
     .auth-body {
-      padding: 20px;
+      padding: 22px;
     }
 
     .mode-switch {
@@ -228,10 +234,10 @@
     .mode-btn {
       border: none;
       background: transparent;
-      padding: 9px 10px;
+      padding: 10px 12px;
       border-radius: 9px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 13.5px;
       color: var(--text-muted);
       cursor: pointer;
       transition: all 0.2s ease;
@@ -249,18 +255,18 @@
 
     .form-group label {
       display: block;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--text-main);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     .input-control {
       width: 100%;
       padding: 11px 13px;
       border-radius: 11px;
-      border: 1.5px solid #CBD5E1;
-      font-size: 14px;
+      border: 1.5px solid #94A3B8;
+      font-size: 14.5px;
       color: var(--text-main);
       background: #FFFFFF;
       transition: border-color 0.2s, box-shadow 0.2s;
@@ -269,14 +275,14 @@
     .input-control:focus {
       outline: none;
       border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.24);
     }
 
     .helper-note {
-      font-size: 11.5px;
+      font-size: 12.5px;
       color: var(--text-muted);
       margin-top: 4px;
-      line-height: 1.35;
+      line-height: 1.42;
     }
 
     .btn-primary-gold {
@@ -284,7 +290,7 @@
       border: none;
       border-radius: 12px;
       padding: 12px 16px;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
       background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%);
@@ -306,7 +312,7 @@
       border: 1.5px solid rgba(212, 175, 55, 0.5);
       border-radius: 12px;
       padding: 11px 16px;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       background: var(--emerald-dark);
@@ -317,20 +323,21 @@
       border: 1.5px solid var(--gold);
       border-radius: 10px;
       padding: 8px 12px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       background: var(--gold-soft);
-      color: #6B4E00;
+      color: #5C4300;
     }
 
     .alert-box {
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 10px;
-      font-size: 12.5px;
+      font-size: 13px;
+      font-weight: 600;
       margin-bottom: 12px;
       display: none;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .alert-error {
@@ -348,19 +355,19 @@
     #app-shell {
       display: none;
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       margin: 0 auto;
-      padding: 14px 14px 20px;
+      padding: 16px 14px 24px;
     }
 
     .top-header {
       background: linear-gradient(135deg, #042F24 0%, #064E3B 70%, #0B5D46 100%);
-      border-radius: 20px;
-      padding: 16px;
+      border-radius: 22px;
+      padding: 18px;
       color: #FFFFFF;
-      border: 1.5px solid rgba(212, 175, 55, 0.65);
+      border: 1.5px solid rgba(212, 175, 55, 0.7);
       box-shadow: var(--gold-glow);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .header-top-row {
@@ -368,11 +375,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .app-logo-title {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.01em;
     }
@@ -386,8 +394,8 @@
       background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%);
       color: #05261D;
       font-weight: 800;
-      font-size: 12px;
-      padding: 7px 12px;
+      font-size: 12.5px;
+      padding: 7px 13px;
       border-radius: 999px;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
@@ -398,11 +406,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 12px;
-      padding: 8px 11px;
-      font-size: 12px;
+      padding: 9px 12px;
+      font-size: 12.5px;
       color: #ECFDF5;
       gap: 8px;
     }
@@ -414,22 +422,22 @@
     .card {
       background: var(--surface);
       border-radius: 18px;
-      padding: 16px;
+      padding: 18px;
       margin-bottom: 14px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
     }
 
     .card-gold-accent {
-      border: 1.5px solid rgba(212, 175, 55, 0.6);
+      border: 1.5px solid rgba(212, 175, 55, 0.65);
       background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 100%);
     }
 
     .card-title {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--emerald-dark);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -439,11 +447,11 @@
 
     .badge-gold {
       background: var(--gold-soft);
-      color: #785700;
+      color: #6B4E00;
       border: 1px solid var(--gold);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
     }
 
@@ -451,15 +459,15 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .kpi-box {
       background: #F8FAFC;
       border: 1px solid var(--border);
       border-left: 4px solid var(--emerald);
-      border-radius: 12px;
-      padding: 11px 12px;
+      border-radius: 14px;
+      padding: 12px 14px;
     }
 
     .kpi-box.gold-border {
@@ -467,19 +475,28 @@
       background: #FFFDF7;
     }
 
+    .kpi-box.debt-border {
+      border-left-color: var(--danger);
+      background: #FFF8F8;
+    }
+
     .kpi-label {
-      font-size: 11.5px;
+      font-size: 12.5px;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .kpi-val {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--emerald-dark);
-      margin-top: 3px;
+      margin-top: 4px;
       word-break: break-word;
       line-height: 1.25;
+    }
+
+    .kpi-box.debt-border .kpi-val {
+      color: var(--danger);
     }
 
     .row-2 {
@@ -488,30 +505,77 @@
       gap: 10px;
     }
 
+    .fiado-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .fiado-filter-btn {
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text-main);
+      border-radius: 11px;
+      padding: 9px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .fiado-filter-btn.active {
+      background: var(--emerald-dark);
+      color: var(--gold-bright);
+      border-color: var(--gold);
+    }
+
     .list-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 12px 14px;
+      border-radius: 13px;
       background: #F8FAFC;
-      border: 1px solid #E2E8F0;
-      margin-bottom: 8px;
+      border: 1px solid #CBD5E1;
+      margin-bottom: 9px;
       gap: 10px;
-      font-size: 13px;
+      font-size: 13.5px;
     }
 
     .list-item small {
       color: var(--text-muted);
       display: block;
-      font-size: 11.5px;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    .pill-me-deben {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border: 1px solid #6EE7B7;
+    }
+
+    .pill-yo-debo {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #FCA5A5;
     }
 
     .btn-mini {
       border: none;
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11.5px;
+      padding: 7px 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       background: var(--emerald);
@@ -543,12 +607,12 @@
       left: 0;
       right: 0;
       background: #FFFFFF;
-      border-top: 2px solid rgba(212, 175, 55, 0.55);
+      border-top: 2px solid rgba(212, 175, 55, 0.6);
       display: flex;
       justify-content: space-around;
-      padding: 6px 4px 8px;
+      padding: 7px 6px 9px;
       z-index: 40;
-      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.09);
     }
 
     .nav-btn {
@@ -557,11 +621,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
-      padding: 8px 4px;
+      padding: 8px 6px;
       border-radius: 10px;
       flex: 1;
       white-space: nowrap;
@@ -570,7 +634,7 @@
     .nav-btn.active {
       color: var(--emerald-dark);
       background: var(--gold-soft);
-      box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.5);
+      box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.55);
     }
 
     .leat-card {
@@ -579,8 +643,8 @@
       align-items: center;
       background: linear-gradient(135deg, #042F24 0%, #064E3B 100%);
       color: #FFFFFF;
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 16px;
       border: 1.5px solid var(--gold);
       margin-bottom: 14px;
     }
@@ -600,32 +664,32 @@
     }
 
     .leat-info h3 {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--gold-bright);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .leat-info p {
-      font-size: 12px;
-      color: #E2E8F0;
-      line-height: 1.38;
+      font-size: 13px;
+      color: #F1F5F9;
+      line-height: 1.42;
     }
 
     .faq-chip-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 8px;
       margin-bottom: 12px;
     }
 
     .faq-chip {
-      border: 1px solid rgba(212, 175, 55, 0.7);
+      border: 1px solid rgba(212, 175, 55, 0.75);
       background: var(--gold-soft);
       color: #5C4300;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 6px 10px;
+      padding: 7px 11px;
       border-radius: 999px;
       cursor: pointer;
       text-align: left;
@@ -636,22 +700,22 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
-      max-height: 270px;
+      max-height: 280px;
       overflow-y: auto;
       margin-bottom: 10px;
     }
 
     .msg {
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 12px;
-      font-size: 12.5px;
-      line-height: 1.45;
+      font-size: 13px;
+      line-height: 1.48;
       margin-bottom: 8px;
     }
 
     .msg-leat {
       background: #FFFFFF;
-      border: 1px solid rgba(212, 175, 55, 0.55);
+      border: 1px solid rgba(212, 175, 55, 0.6);
       color: var(--text-main);
     }
 
@@ -664,30 +728,30 @@
     .faq-item {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
       background: #FFFFFF;
     }
 
     .faq-q {
       font-weight: 800;
-      font-size: 12.5px;
+      font-size: 13.5px;
       color: var(--emerald-dark);
       margin-bottom: 4px;
     }
 
     .faq-a {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--text-muted);
-      line-height: 1.42;
+      line-height: 1.48;
     }
 
     .copyright-footer {
       text-align: center;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-muted);
-      padding: 8px 12px;
-      line-height: 1.4;
+      padding: 10px 14px;
+      line-height: 1.45;
     }
 
     .modal-backdrop {
@@ -707,10 +771,10 @@
 
     .modal-box {
       width: 100%;
-      max-width: 440px;
+      max-width: 480px;
       background: #FFFFFF;
       border-radius: 20px;
-      padding: 18px;
+      padding: 20px;
       border: 2px solid var(--gold);
       box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
       max-height: 90vh;
@@ -721,13 +785,13 @@
       background: linear-gradient(135deg, #042F24 0%, #064E3B 100%);
       color: #FFFFFF;
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 13px 15px;
       margin: 10px 0 12px;
       border: 1px solid var(--gold-bright);
     }
 
     .benefits-title {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--gold-bright);
       margin-bottom: 6px;
@@ -735,8 +799,8 @@
 
     .benefits-list {
       list-style: none;
-      font-size: 12px;
-      line-height: 1.5;
+      font-size: 12.5px;
+      line-height: 1.55;
       color: #ECFDF5;
     }
 
@@ -748,9 +812,9 @@
       background: #FFFDF7;
       border: 1.5px dashed var(--gold);
       border-radius: 14px;
-      padding: 12px;
+      padding: 13px;
       margin: 12px 0;
-      font-size: 12.5px;
+      font-size: 13px;
       line-height: 1.55;
     }
 
@@ -763,14 +827,98 @@
       background: #042F24;
       color: #FFFBEB;
       border: 1.5px solid var(--gold-bright);
-      padding: 10px 16px;
+      padding: 11px 18px;
       border-radius: 12px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       z-index: 80;
       max-width: 92%;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
       text-align: center;
+    }
+
+    @media (min-width: 900px) {
+      body {
+        font-size: 15.5px;
+        padding-bottom: 44px;
+      }
+
+      .auth-card {
+        max-width: 900px;
+        display: grid;
+        grid-template-columns: 0.92fr 1.08fr;
+        border-radius: 26px;
+      }
+
+      .auth-banner {
+        border-bottom: none;
+        border-right: 3px solid var(--gold);
+        padding: 32px 26px;
+      }
+
+      .auth-body {
+        padding: 30px 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      #app-shell {
+        max-width: 1040px;
+        padding: 22px 24px 36px;
+      }
+
+      .top-header {
+        padding: 20px 24px;
+        border-radius: 24px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+
+      #tab-caja.tab-panel.active,
+      #tab-inventario.tab-panel.active,
+      #tab-fiados.tab-panel.active,
+      #tab-ayuda.tab-panel.active,
+      #tab-usuario.tab-panel.active {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+
+      #tab-caja.tab-panel.active > .kpi-grid,
+      #tab-caja.tab-panel.active > #libros-contables-card,
+      #tab-ayuda.tab-panel.active > .leat-card {
+        grid-column: 1 / -1;
+      }
+
+      #tab-caja.tab-panel.active > .card,
+      #tab-caja.tab-panel.active > .kpi-grid,
+      #tab-inventario.tab-panel.active > .card,
+      #tab-fiados.tab-panel.active > .card,
+      #tab-ayuda.tab-panel.active > .card,
+      #tab-ayuda.tab-panel.active > .leat-card,
+      #tab-usuario.tab-panel.active > .card {
+        margin-bottom: 0;
+      }
+
+      .bottom-nav {
+        position: static;
+        max-width: 1040px;
+        margin: 18px auto 0;
+        border-radius: 18px;
+        border: 1.5px solid rgba(212, 175, 55, 0.65);
+        box-shadow: var(--shadow);
+        padding: 8px 12px;
+      }
+
+      .nav-btn {
+        font-size: 13px;
+        padding: 10px 12px;
+      }
     }
 
     @media print {
@@ -807,7 +955,7 @@
       <div class="auth-card">
         <div class="auth-banner">
           <div class="brand-logo-frame" aria-label="Portada MiNegocio Fácil">
-            <svg viewBox="0 0 400 400" width="148" height="148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Emblema MiNegocio Fácil">
+            <svg viewBox="0 0 400 400" width="144" height="144" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Emblema MiNegocio Fácil">
               <defs>
                 <radialGradient id="emeraldCoverBg" cx="50%" cy="42%" r="65%">
                   <stop offset="0%" stop-color="#0A5C45"/>
@@ -853,8 +1001,8 @@
           </div>
           <div class="brand-pill">✦ Edición Dorada • Control Contable</div>
           <h1>MiNegocio <span>Fácil</span></h1>
-          <p>Regístrate con tu correo y crea tu clave personal para administrar tu caja, inventario y fiados.</p>
-          <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(229,193,88,0.35); font-size:11px; color:#FDE68A; font-weight:700;">
+          <p>Regístrate con tu correo y crea tu clave personal para administrar tu caja, inventario, lo que te deben y lo que debes.</p>
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(229,193,88,0.35); font-size:11.5px; color:#FDE68A; font-weight:700;">
             © 2026 MiNegocio Fácil — Desarrollada por Grebis Del Valle Ramos Chinchilla. Todos los derechos reservados.
           </div>
         </div>
@@ -881,18 +1029,18 @@
             <div class="form-group">
               <label for="auth-password">Tu clave personal de acceso (mín. 6 caracteres)</label>
               <input type="password" id="auth-password" class="input-control" required minlength="6" placeholder="Crea o escribe tu clave" />
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-top:4px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-top:5px;">
                 <div class="helper-note" id="auth-helper" style="margin-top:0; flex:1;">
                   Crea una clave personal segura para acceder a tu espacio privado de trabajo.
                 </div>
-                <button type="button" id="btn-toggle-recover" onclick="toggleRecoverBox()" style="display:none; border:none; background:transparent; color:var(--gold-dark); font-size:11.5px; font-weight:800; text-decoration:underline; cursor:pointer; white-space:nowrap;">
+                <button type="button" id="btn-toggle-recover" onclick="toggleRecoverBox()" style="display:none; border:none; background:transparent; color:var(--gold-dark); font-size:12px; font-weight:800; text-decoration:underline; cursor:pointer; white-space:nowrap;">
                   Recuperar clave
                 </button>
               </div>
             </div>
 
             <div id="recover-password-box" style="display:none; margin-bottom:14px; padding:12px; border-radius:12px; background:var(--gold-soft); border:1px solid var(--gold);">
-              <div style="font-size:12px; font-weight:800; color:var(--emerald-dark); margin-bottom:4px;">Recuperar clave de cuenta registrada</div>
+              <div style="font-size:12.5px; font-weight:800; color:var(--emerald-dark); margin-bottom:4px;">Recuperar clave de cuenta registrada</div>
               <div class="helper-note" style="margin-bottom:8px;">
                 Ingresa tu correo registrado y asigna tu nueva clave personal (mín. 6 caracteres).
               </div>
@@ -926,9 +1074,9 @@
     <div id="app-shell">
       <header class="top-header">
         <div class="header-top-row">
-          <div style="display:flex; align-items:center; gap:10px;">
+          <div style="display:flex; align-items:center; gap:12px;">
             <div class="brand-logo-frame compact" aria-label="Logo MiNegocio Fácil">
-              <svg viewBox="0 0 400 400" width="60" height="60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo MiNegocio Fácil">
+              <svg viewBox="0 0 400 400" width="62" height="62" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo MiNegocio Fácil">
                 <rect width="400" height="400" fill="#054433"/>
                 <g fill="none" stroke="#E5C158" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
                   <polygon points="94,156 200,68 306,156 282,156 282,296 118,296 118,156"/>
@@ -943,26 +1091,28 @@
             </div>
             <div>
               <div class="app-logo-title">MiNegocio <span>Fácil</span></div>
-              <div style="font-size:11px; color:#D1FAE5;">Caja • Inventario • Fiados • Soporte Leat</div>
+              <div style="font-size:12px; color:#ECFDF5;">Caja • Inventario • Me deben y Yo debo • Soporte Leat</div>
             </div>
           </div>
-          <div style="display:flex; flex-direction:column; gap:5px; align-items:flex-end;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
             <button type="button" class="plan-pro-btn" onclick="openProModal('pro')">★ Plan PRO $5/mes</button>
-            <button type="button" class="plan-pro-btn" style="font-size:10.5px; padding:5px 10px;" onclick="openProModal('registered')">✦ PRO Comercios $10/mes</button>
+            <button type="button" class="plan-pro-btn" style="font-size:11.5px; padding:6px 11px;" onclick="openProModal('registered')">✦ PRO Comercios $10/mes</button>
           </div>
         </div>
-        <div class="user-strip">
-          <div>
-            <span id="header-user-name">Emprendedor</span> · <strong id="header-plan-badge">Plan Gratuito</strong>
-            <span id="header-pro-expiry" style="font-size:10.5px; color:#D1FAE5; display:block;"></span>
+        <div class="row-2" style="margin-top:6px;">
+          <div class="user-strip">
+            <div>
+              <span id="header-user-name">Emprendedor</span> · <strong id="header-plan-badge">Plan Gratuito</strong>
+              <span id="header-pro-expiry" style="font-size:11px; color:#ECFDF5; display:block;"></span>
+            </div>
+            <button type="button" class="btn-mini gold" onclick="switchTab('usuario')">Mi Perfil</button>
           </div>
-          <button type="button" class="btn-mini gold" onclick="switchTab('usuario')">Mi Perfil</button>
-        </div>
-        <div class="user-strip" style="margin-top:8px;">
-          <div>
-            <span>Tasa BCV hoy:</span> <strong id="header-bcv-label">No configurada</strong>
+          <div class="user-strip">
+            <div>
+              <span>Tasa BCV hoy:</span> <strong id="header-bcv-label">No configurada</strong>
+            </div>
+            <button type="button" class="btn-mini gold" onclick="openBcvModal()">Tasa BCV</button>
           </div>
-          <button type="button" class="btn-mini gold" onclick="openBcvModal()">Tasa BCV</button>
         </div>
       </header>
 
@@ -981,7 +1131,7 @@
             <div class="kpi-val" id="kpi-balance">$0.00</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-label">Por cobrar (Fiados)</div>
+            <div class="kpi-label">Me deben (Por cobrar)</div>
             <div class="kpi-val" id="kpi-fiados">$0.00</div>
           </div>
         </div>
@@ -1010,15 +1160,15 @@
               <input type="text" id="mov-desc" class="input-control" required placeholder="Ej. Venta de mercancía o compra de insumos" />
             </div>
 
-            <div id="caja-iva-box" style="margin-bottom:12px; padding:10px 12px; border-radius:12px; background:#FFFDF7; border:1px solid rgba(212,175,55,0.65);">
+            <div id="caja-iva-box" style="margin-bottom:12px; padding:11px 13px; border-radius:12px; background:#FFFDF7; border:1px solid rgba(212,175,55,0.65);">
               <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
-                <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--emerald-dark); margin:0; cursor:pointer;">
+                <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:800; color:var(--emerald-dark); margin:0; cursor:pointer;">
                   <input type="checkbox" id="mov-apply-iva" onchange="updateCajaIvaPreview()" />
                   <span>Calcular IVA (Comercios Registrados)</span>
                 </label>
-                <div style="display:flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700;">
+                <div style="display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700;">
                   <span>IVA %:</span>
-                  <input type="number" step="0.5" min="0" max="100" id="mov-iva-rate" value="16" style="width:62px; padding:4px 6px; border-radius:8px; border:1px solid #CBD5E1; font-size:12px;" oninput="updateCajaIvaPreview()" />
+                  <input type="number" step="0.5" min="0" max="100" id="mov-iva-rate" value="16" style="width:66px; padding:5px 7px; border-radius:8px; border:1px solid #94A3B8; font-size:12.5px;" oninput="updateCajaIvaPreview()" />
                 </div>
               </div>
               <div id="caja-iva-breakdown" class="helper-note" style="margin-top:0; color:var(--emerald-dark); font-weight:700;">
@@ -1085,7 +1235,7 @@
               <label for="prod-stock">Cantidad en inventario</label>
               <input type="number" step="1" min="0" id="prod-stock" class="input-control" required value="10" />
             </div>
-            <div class="helper-note" style="margin-bottom:12px;">
+            <div class="helper-note" style="margin-bottom:12px; font-size:13px;">
               Precio sugerido calculado: <strong id="preview-precio-sugerido">$0.00</strong>
             </div>
             <button type="submit" class="btn-emerald">Agregar al inventario</button>
@@ -1101,14 +1251,17 @@
       <section id="tab-fiados" class="tab-panel">
         <div class="card card-gold-accent">
           <div class="card-title">
-            <span>Registrar cuenta por cobrar (Fiado)</span>
-            <span class="badge-gold">Cobranza</span>
+            <span>Anotar en Me deben / Yo debo</span>
+            <span class="badge-gold">Me deben y Yo debo</span>
           </div>
           <form onsubmit="addFiado(event)">
             <div class="row-2">
               <div class="form-group">
-                <label for="fiado-cliente">Cliente</label>
-                <input type="text" id="fiado-cliente" class="input-control" required placeholder="Nombre del cliente" />
+                <label for="fiado-direccion">¿Quién debe?</label>
+                <select id="fiado-direccion" class="input-control" onchange="updateFiadoFormLabels()">
+                  <option value="me_deben">Me deben (Me van a pagar)</option>
+                  <option value="yo_debo">Yo debo (Yo tengo que pagar)</option>
+                </select>
               </div>
               <div class="form-group">
                 <label for="fiado-monto">Monto ($)</label>
@@ -1116,15 +1269,40 @@
               </div>
             </div>
             <div class="form-group">
-              <label for="fiado-nota">Detalle del fiado</label>
-              <input type="text" id="fiado-nota" class="input-control" placeholder="Ej. 2 productos pendientes de pago" />
+              <label for="fiado-cliente" id="fiado-cliente-label">Cliente que me debe</label>
+              <input type="text" id="fiado-cliente" class="input-control" required placeholder="Nombre del cliente o proveedor" />
             </div>
-            <button type="submit" class="btn-primary-gold">Anotar fiado</button>
+            <div class="form-group">
+              <label for="fiado-nota">Detalle</label>
+              <input type="text" id="fiado-nota" class="input-control" placeholder="Ej. 2 productos pendientes o compra de mercancía" />
+            </div>
+            <button type="submit" class="btn-primary-gold" id="fiado-submit-btn">Guardar en Me deben</button>
           </form>
         </div>
 
         <div class="card">
-          <div class="card-title"><span>Clientes pendientes</span></div>
+          <div class="card-title">
+            <span>Resumen: Me deben y Yo debo</span>
+            <span class="badge-gold" id="fiados-count-badge">0 registros</span>
+          </div>
+
+          <div class="row-2" style="margin-bottom:12px;">
+            <div class="kpi-box" style="margin-bottom:0;">
+              <div class="kpi-label">Total que me deben</div>
+              <div class="kpi-val" id="resumen-me-deben">$0.00</div>
+            </div>
+            <div class="kpi-box debt-border" style="margin-bottom:0;">
+              <div class="kpi-label">Total que yo debo</div>
+              <div class="kpi-val" id="resumen-yo-debo">$0.00</div>
+            </div>
+          </div>
+
+          <div class="fiado-filter-bar">
+            <button type="button" class="fiado-filter-btn active" id="btn-fiado-todos" onclick="setFiadoFilter('todos')">Todos</button>
+            <button type="button" class="fiado-filter-btn" id="btn-fiado-me-deben" onclick="setFiadoFilter('me_deben')">Me deben</button>
+            <button type="button" class="fiado-filter-btn" id="btn-fiado-yo-debo" onclick="setFiadoFilter('yo_debo')">Yo debo</button>
+          </div>
+
           <div id="lista-fiados"></div>
         </div>
       </section>
@@ -1152,7 +1330,7 @@
           </div>
           <div class="leat-info">
             <h3>Asistente Leat</h3>
-            <p>Tu asistente virtual de <strong>MiNegocio Fácil</strong>. Te ayudo con dudas de caja, inventario, fiados, tasa BCV y activación del Plan PRO.</p>
+            <p>Tu asistente virtual de <strong>MiNegocio Fácil</strong>. Te ayudo con dudas de caja, inventario, <strong>Me deben / Yo debo</strong>, tasa BCV y activación del Plan PRO.</p>
           </div>
         </div>
 
@@ -1166,7 +1344,7 @@
             <button type="button" class="faq-chip" onclick="askLeat('¿Cómo coloco la tasa del día BCV?')">Tasa BCV en Bs. y $</button>
             <button type="button" class="faq-chip" onclick="askLeat('¿Qué beneficios tiene el Plan PRO de $5 y cómo lo activo?')">Plan PRO y beneficios</button>
             <button type="button" class="faq-chip" onclick="askLeat('¿Cómo registro mi correo y clave?')">Cuenta y acceso</button>
-            <button type="button" class="faq-chip" onclick="askLeat('¿Cómo anoto y cobro un fiado?')">Control de fiados</button>
+            <button type="button" class="faq-chip" onclick="askLeat('¿Cómo funciona Me deben y Yo debo?')">Me deben y Yo debo</button>
           </div>
 
           <div id="leat-chat-box" class="chat-box">
@@ -1177,7 +1355,7 @@
 
           <form onsubmit="handleLeatForm(event)" style="display:flex; gap:8px;">
             <input type="text" id="leat-input" class="input-control" placeholder="Escribe tu pregunta a Leat..." required />
-            <button type="submit" class="btn-primary-gold" style="width:auto; padding:10px 14px;">Enviar</button>
+            <button type="submit" class="btn-primary-gold" style="width:auto; padding:10px 16px;">Enviar</button>
           </form>
         </div>
 
@@ -1188,8 +1366,8 @@
             <div class="faq-a">Toca el botón dorado <strong>Tasa BCV</strong> en la parte superior, escribe la tasa del día en bolívares por dólar y guarda. Automáticamente verás todos tus montos en <strong>$</strong> y en <strong>Bs.</strong></div>
           </div>
           <div class="faq-item">
-            <div class="faq-q">2. ¿Cómo funciona mi acceso y privacidad?</div>
-            <div class="faq-a">Cada usuario entra únicamente con su correo y su clave personal. Tu información de caja, inventario y fiados es privada y permanece guardada en tu espacio.</div>
+            <div class="faq-q">2. ¿Cómo funciona Me deben y Yo debo?</div>
+            <div class="faq-a">Usa <strong>Me deben</strong> para lo que te deben cobrar a clientes (al tocar <strong>Cobrar</strong> entra como <strong>Ingreso (+)</strong> en caja) y <strong>Yo debo</strong> para lo que debes pagar (al tocar <strong>Pagar</strong> sale como <strong>Gasto (-)</strong> en caja).</div>
           </div>
           <div class="faq-item">
             <div class="faq-q">3. ¿Cómo activo el Plan PRO ($5/mes)?</div>
@@ -1204,9 +1382,9 @@
             <span>Mi perfil</span>
             <span class="badge-gold" id="profile-plan-pill">Gratuito</span>
           </div>
-          <p style="font-size:13px; margin-bottom:6px;"><strong>Nombre / Negocio:</strong> <span id="prof-name">-</span></p>
-          <p style="font-size:13px; margin-bottom:6px;"><strong>Correo de acceso:</strong> <span id="prof-email">-</span></p>
-          <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;" id="prof-subscription-detail">Plan Gratuito: hasta 15 movimientos registrados. Activa el Plan PRO ($5/mes) para 1 mes ilimitado (30 días).</p>
+          <p style="font-size:13.5px; margin-bottom:7px;"><strong>Nombre / Negocio:</strong> <span id="prof-name">-</span></p>
+          <p style="font-size:13.5px; margin-bottom:7px;"><strong>Correo de acceso:</strong> <span id="prof-email">-</span></p>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;" id="prof-subscription-detail">Plan Gratuito: hasta 15 movimientos registrados. Activa el Plan PRO ($5/mes) para 1 mes ilimitado (30 días).</p>
 
           <div class="row-2">
             <button type="button" class="btn-primary-gold" onclick="openProModal('pro')">Activar Plan PRO</button>
@@ -1219,7 +1397,7 @@
           </div>
 
           <div style="margin-top:16px; padding-top:14px; border-top:1px dashed rgba(212, 175, 55, 0.55);">
-            <div style="font-size:13px; font-weight:800; color:var(--emerald-dark); margin-bottom:8px;">Cambiar mi clave personal</div>
+            <div style="font-size:13.5px; font-weight:800; color:var(--emerald-dark); margin-bottom:8px;">Cambiar mi clave personal</div>
             <div id="password-change-alert" class="alert-box"></div>
             <form onsubmit="handleChangePassword(event)">
               <div class="form-group">
@@ -1243,16 +1421,16 @@
 
         <div class="card">
           <div class="card-title"><span>Privacidad y derechos de autor</span></div>
-          <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin-bottom:8px;">
-            Tus registros de caja, inventario, precios y fiados pertenecen únicamente a tu cuenta en este dispositivo.
+          <p style="font-size:13px; color:var(--text-muted); line-height:1.55; margin-bottom:10px;">
+            Tus registros de caja, inventario, precios y cuentas de Me deben / Yo debo pertenecen únicamente a tu cuenta en este dispositivo.
           </p>
-          <p style="font-size:12px; color:var(--emerald-dark); font-weight:700;">
+          <p style="font-size:12.5px; color:var(--emerald-dark); font-weight:700;">
             © 2026 MiNegocio Fácil — Desarrollada por Grebis Del Valle Ramos Chinchilla. Todos los derechos reservados.
           </p>
         </div>
       </section>
 
-      <div class="copyright-footer">
+      <div class="copyright-footer" style="grid-column: 1 / -1;">
         © 2026 <strong>MiNegocio Fácil</strong> — Desarrollada por <strong>Grebis Del Valle Ramos Chinchilla</strong>. Todos los derechos reservados.
       </div>
     </div>
@@ -1260,7 +1438,7 @@
     <nav class="bottom-nav" id="bottom-nav" style="display:none;">
       <button type="button" class="nav-btn active" data-tab="caja" onclick="switchTab('caja')">Caja</button>
       <button type="button" class="nav-btn" data-tab="inventario" onclick="switchTab('inventario')">Inventario</button>
-      <button type="button" class="nav-btn" data-tab="fiados" onclick="switchTab('fiados')">Fiados</button>
+      <button type="button" class="nav-btn" data-tab="fiados" onclick="switchTab('fiados')">Me deben / Yo debo</button>
       <button type="button" class="nav-btn" data-tab="ayuda" onclick="switchTab('ayuda')">Leat y FAQ</button>
       <button type="button" class="nav-btn" data-tab="usuario" onclick="switchTab('usuario')">Usuario</button>
     </nav>
@@ -1272,7 +1450,7 @@
         <h2 style="font-size:18px; font-weight:800; color:var(--emerald-dark);" id="pro-modal-header-title">Plan PRO — <span style="color:var(--gold-dark);">$5 / mes</span></h2>
         <button type="button" onclick="closeProModal()" style="border:none; background:#F1F5F9; border-radius:8px; padding:5px 9px; font-weight:700; cursor:pointer;">✕</button>
       </div>
-      <p style="font-size:12.5px; color:var(--text-muted); line-height:1.45;" id="pro-modal-subtitle">
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.45;" id="pro-modal-subtitle">
         Obtén <strong>1 mes ilimitado (30 días)</strong> para tus operaciones con el <strong>Plan PRO ($5/mes)</strong> o <strong>PRO Comercios Registrados ($10/mes)</strong>:
       </p>
 
@@ -1281,7 +1459,7 @@
         <ul class="benefits-list" id="pro-modal-benefits-list">
           <li>✔ <strong>1 mes ilimitado (30 días)</strong> de registros y reportes sin límite de movimientos.</li>
           <li>✔ <strong>Respaldo y restauración de transacciones</strong> e <strong>impresión de movimientos</strong> habilitados en modo PRO.</li>
-          <li>✔ <strong>Gestión completa de inventario y fiados</strong> en $ y Bs. con tu tasa BCV.</li>
+          <li>✔ <strong>Gestión completa de inventario y Me deben / Yo debo</strong> en $ y Bs. con tu tasa BCV.</li>
           <li>✔ <strong>Soporte prioritario con Leat</strong> y atención directa para activar y resolver dudas.</li>
         </ul>
       </div>
@@ -1338,8 +1516,8 @@
         <h2 style="font-size:18px; font-weight:800; color:var(--emerald-dark);">Tasa del día BCV</h2>
         <button type="button" onclick="closeBcvModal()" style="border:none; background:#F1F5F9; border-radius:8px; padding:5px 9px; font-weight:700; cursor:pointer;">✕</button>
       </div>
-      <p style="font-size:12.5px; color:var(--text-muted); line-height:1.45; margin-bottom:12px;">
-        Coloca la tasa en bolívares por dólar para ver tus montos, inventario y fiados en <strong>$</strong> y en <strong>Bs.</strong>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.45; margin-bottom:12px;">
+        Coloca la tasa en bolívares por dólar para ver tus montos, inventario y cuentas en <strong>$</strong> y en <strong>Bs.</strong>
       </p>
       <form onsubmit="saveBcvRate(event)">
         <div class="form-group">
@@ -1383,6 +1561,7 @@
       let toastTimer = null;
       let authMode = 'register';
       let activeLibroTab = 'diario';
+      let activeFiadoFilter = 'todos';
       let selectedProTier = 'pro';
       let isSyncingSupabasePlan = false;
 
@@ -1788,6 +1967,11 @@
           try {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
+              const rawFiados = Array.isArray(parsed.fiados) ? parsed.fiados : [];
+              const normalizedFiados = rawFiados.map((f) => ({
+                ...f,
+                direccion: f && f.direccion === 'yo_debo' ? 'yo_debo' : 'me_deben'
+              }));
               return {
                 name: parsed.name || '',
                 plan: parsed.plan || 'Plan Gratuito',
@@ -1800,7 +1984,7 @@
                 bcvRate: Number(parsed.bcvRate || 0),
                 movimientos: Array.isArray(parsed.movimientos) ? parsed.movimientos : [],
                 productos: Array.isArray(parsed.productos) ? parsed.productos : [],
-                fiados: Array.isArray(parsed.fiados) ? parsed.fiados : []
+                fiados: normalizedFiados
               };
             }
           } catch {}
@@ -1854,6 +2038,28 @@
         const bsStr = fmtBs(num);
         return bsStr ? `${usdStr} (${bsStr})` : usdStr;
       }
+
+      window.updateFiadoFormLabels = function () {
+        const dir = document.getElementById('fiado-direccion')?.value || 'me_deben';
+        const isYoDebo = dir === 'yo_debo';
+        const labelEl = document.getElementById('fiado-cliente-label');
+        const btnEl = document.getElementById('fiado-submit-btn');
+        if (labelEl) {
+          labelEl.textContent = isYoDebo ? 'Persona, comercio o proveedor a quien le debo' : 'Cliente que me debe';
+        }
+        if (btnEl) {
+          btnEl.textContent = isYoDebo ? 'Guardar en Yo debo' : 'Guardar en Me deben';
+        }
+      };
+
+      window.setFiadoFilter = function (filterKey) {
+        activeFiadoFilter = ['todos', 'me_deben', 'yo_debo'].includes(filterKey) ? filterKey : 'todos';
+        document.getElementById('btn-fiado-todos')?.classList.toggle('active', activeFiadoFilter === 'todos');
+        document.getElementById('btn-fiado-me-deben')?.classList.toggle('active', activeFiadoFilter === 'me_deben');
+        document.getElementById('btn-fiado-yo-debo')?.classList.toggle('active', activeFiadoFilter === 'yo_debo');
+        const email = getSessionEmail();
+        if (email) renderAll();
+      };
 
       window.updateCajaIvaPreview = function () {
         const base = parseFloat(document.getElementById('mov-monto')?.value || '0');
@@ -1923,7 +2129,7 @@
             listEl.innerHTML = `
               <li>✔ <strong>1 mes ilimitado (30 días)</strong> de registros y reportes sin límite de movimientos.</li>
               <li>✔ <strong>Respaldo, restauración e impresión de movimientos</strong> habilitados en modo PRO.</li>
-              <li>✔ <strong>Gestión completa de inventario y fiados</strong> en $ y Bs. con tu tasa BCV.</li>
+              <li>✔ <strong>Gestión completa de inventario y Me deben / Yo debo</strong> en $ y Bs. con tu tasa BCV.</li>
               <li>✔ <strong>Soporte prioritario con Leat</strong> y atención directa para activar y resolver dudas.</li>
             `;
           }
@@ -2275,6 +2481,7 @@
         document.getElementById('auth-screen').style.display = 'none';
         document.getElementById('app-shell').style.display = 'block';
         document.getElementById('bottom-nav').style.display = 'flex';
+        updateFiadoFormLabels();
         renderAll();
       }
 
@@ -2286,6 +2493,7 @@
         const btn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
         if (btn) btn.classList.add('active');
         if (tabName === 'inventario') updatePrecioSugeridoPreview();
+        if (tabName === 'fiados') updateFiadoFormLabels();
       };
 
       window.addMovimiento = function (e) {
@@ -2423,11 +2631,15 @@
               showToast('Respaldo JSON restaurado correctamente.');
             }
 
+            const restoredFiados = hasFiados
+              ? parsed.fiados.map((f) => ({ ...f, direccion: f && f.direccion === 'yo_debo' ? 'yo_debo' : 'me_deben' }))
+              : ws.fiados;
+
             saveUserWorkspace(email, {
               ...ws,
               movimientos: hasMovs ? parsed.movimientos : ws.movimientos,
               productos: hasProds ? parsed.productos : ws.productos,
-              fiados: hasFiados ? parsed.fiados : ws.fiados
+              fiados: restoredFiados
             });
             renderAll();
           } catch {
@@ -2517,6 +2729,7 @@
         if (e && e.preventDefault) e.preventDefault();
         const email = getSessionEmail();
         if (!email) return;
+        const direccion = document.getElementById('fiado-direccion')?.value === 'yo_debo' ? 'yo_debo' : 'me_deben';
         const cliente = (document.getElementById('fiado-cliente')?.value || '').trim();
         const monto = parseFloat(document.getElementById('fiado-monto')?.value || '0');
         const nota = (document.getElementById('fiado-nota')?.value || '').trim();
@@ -2525,6 +2738,7 @@
         const ws = loadUserWorkspace(email);
         ws.fiados.unshift({
           id: Date.now(),
+          direccion,
           cliente,
           monto,
           nota,
@@ -2536,29 +2750,40 @@
         document.getElementById('fiado-monto').value = '';
         document.getElementById('fiado-nota').value = '';
         renderAll();
-        showToast('Fiado anotado.');
+        showToast(direccion === 'yo_debo' ? 'Anotado en Yo debo.' : 'Anotado en Me deben.');
       };
 
-      window.cobrarFiado = function (id) {
+      window.resolverFiado = function (id) {
         const email = getSessionEmail();
         if (!email) return;
         const ws = loadUserWorkspace(email);
         const target = ws.fiados.find((f) => f.id === id);
         if (!target) return;
+
+        const isYoDebo = target.direccion === 'yo_debo';
+        const movTipo = isYoDebo ? 'gasto' : 'ingreso';
+        const detalleMov = isYoDebo
+          ? `Pago de deuda (Yo debo): ${target.cliente}${target.nota ? ' (' + target.nota + ')' : ''}`
+          : `Cobro a cliente (Me deben): ${target.cliente}${target.nota ? ' (' + target.nota + ')' : ''}`;
+
         ws.fiados = ws.fiados.filter((f) => f.id !== id);
         ws.movimientos.unshift({
           id: Date.now(),
-          tipo: 'ingreso',
+          tipo: movTipo,
           subtotal: Number(target.monto || 0),
           ivaRate: 0,
           ivaMonto: 0,
           monto: Number(target.monto || 0),
-          desc: `Cobro de fiado: ${target.cliente}${target.nota ? ' (' + target.nota + ')' : ''}`,
+          desc: detalleMov,
           fechaHora: formatCurrentDateTime()
         });
         saveUserWorkspace(email, ws);
         renderAll();
-        showToast(`Cobro de ${target.cliente} registrado en caja.`);
+        showToast(
+          isYoDebo
+            ? `Pago a ${target.cliente} registrado como Gasto (-) en caja.`
+            : `Cobro a ${target.cliente} registrado como Ingreso (+) en caja.`
+        );
       };
 
       window.deleteFiado = function (id) {
@@ -2584,10 +2809,10 @@
         if (q.includes('correo') || q.includes('clave') || q.includes('cuenta') || q.includes('sesión') || q.includes('sesion')) {
           return 'Tu cuenta se guarda con tu correo y clave personal. Desde la pestaña <strong>Usuario</strong> también puedes cambiar tu clave cuando lo desees.';
         }
-        if (q.includes('fiado') || q.includes('cobrar')) {
-          return 'En la pestaña <strong>Fiados</strong> anotas lo que te deben y, cuando el cliente pague, tocas <strong>Cobrar</strong> para pasarlo automáticamente como ingreso a tu caja.';
+        if (q.includes('deben') || q.includes('debo') || q.includes('fiado') || q.includes('cobrar') || q.includes('pagar')) {
+          return 'En <strong>Me deben / Yo debo</strong> anotas quién te debe (<strong>Me deben</strong>) y a quién le debes tú (<strong>Yo debo</strong>). Al tocar <strong>Cobrar</strong> entra como <strong>Ingreso (+)</strong> y al tocar <strong>Pagar</strong> sale como <strong>Gasto (-)</strong> en tu caja.';
         }
-        return 'Estoy aquí para ayudarte con tu <strong>caja</strong>, <strong>inventario</strong>, <strong>fiados</strong>, <strong>tasa BCV</strong> y <strong>planes PRO</strong>. Toca cualquiera de los botones rápidos de arriba para una guía directa.';
+        return 'Estoy aquí para ayudarte con tu <strong>caja</strong>, <strong>inventario</strong>, <strong>Me deben / Yo debo</strong>, <strong>tasa BCV</strong> y <strong>planes PRO</strong>. Toca cualquiera de los botones rápidos de arriba para una guía directa.';
       }
 
       window.askLeat = function (pregunta) {
@@ -2724,12 +2949,24 @@
           else gastos += val;
         });
         const balance = ingresos - gastos;
-        const totalFiados = ws.fiados.reduce((acc, f) => acc + Number(f.monto || 0), 0);
+
+        const meDebenTotal = ws.fiados
+          .filter((f) => f.direccion !== 'yo_debo')
+          .reduce((acc, f) => acc + Number(f.monto || 0), 0);
+        const yoDeboTotal = ws.fiados
+          .filter((f) => f.direccion === 'yo_debo')
+          .reduce((acc, f) => acc + Number(f.monto || 0), 0);
 
         document.getElementById('kpi-ingresos').textContent = fmtMoney(ingresos);
         document.getElementById('kpi-gastos').textContent = fmtMoney(gastos);
         document.getElementById('kpi-balance').textContent = fmtMoney(balance);
-        document.getElementById('kpi-fiados').textContent = fmtMoney(totalFiados);
+        document.getElementById('kpi-fiados').textContent = fmtMoney(meDebenTotal);
+
+        document.getElementById('resumen-me-deben').textContent = fmtMoney(meDebenTotal);
+        document.getElementById('resumen-yo-debo').textContent = fmtMoney(yoDeboTotal);
+
+        const countBadge = document.getElementById('fiados-count-badge');
+        if (countBadge) countBadge.textContent = `${ws.fiados.length} registros`;
 
         const quotaBadge = document.getElementById('caja-quota-badge');
         if (quotaBadge) {
@@ -2790,21 +3027,42 @@
 
         const fiadoListEl = document.getElementById('lista-fiados');
         if (fiadoListEl) {
-          if (!ws.fiados.length) {
-            fiadoListEl.innerHTML = '<div class="helper-note">No tienes fiados pendientes por cobrar.</div>';
+          const filteredFiados = ws.fiados.filter((f) => {
+            if (activeFiadoFilter === 'me_deben') return f.direccion !== 'yo_debo';
+            if (activeFiadoFilter === 'yo_debo') return f.direccion === 'yo_debo';
+            return true;
+          });
+
+          if (!filteredFiados.length) {
+            const emptyMsg = activeFiadoFilter === 'yo_debo'
+              ? 'No tienes registros en Yo debo.'
+              : (activeFiadoFilter === 'me_deben'
+                ? 'No tienes registros en Me deben.'
+                : 'No hay cuentas anotadas en Me deben o Yo debo.');
+            fiadoListEl.innerHTML = `<div class="helper-note">${emptyMsg}</div>`;
           } else {
-            fiadoListEl.innerHTML = ws.fiados.map((f) => `
-              <div class="list-item">
-                <div>
-                  <strong>${escapeHTML(f.cliente)}</strong>
-                  <small>${escapeHTML(f.nota || 'Sin detalle')} • ${escapeHTML(f.fechaHora || '')}</small>
-                </div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <strong style="color:var(--emerald-dark);">${fmtMoney(f.monto)}</strong>
-                  <button type="button" class="btn-mini" onclick="cobrarFiado(${f.id})">Cobrar</button>
-                  <button type="button" class="btn-mini danger" onclick="deleteFiado(${f.id})">✕</button>
-                </div>
-              </div>`).join('');
+            fiadoListEl.innerHTML = filteredFiados.map((f) => {
+              const isYoDebo = f.direccion === 'yo_debo';
+              const tagClass = isYoDebo ? 'pill-yo-debo' : 'pill-me-deben';
+              const tagText = isYoDebo ? 'Yo debo' : 'Me deben';
+              const actionText = isYoDebo ? 'Pagar' : 'Cobrar';
+              const actionClass = isYoDebo ? 'btn-mini gold' : 'btn-mini';
+              return `
+                <div class="list-item">
+                  <div>
+                    <div>
+                      <span class="pill-tag ${tagClass}">${tagText}</span>
+                      <strong>${escapeHTML(f.cliente)}</strong>
+                    </div>
+                    <small>${escapeHTML(f.nota || 'Sin detalle')} • ${escapeHTML(f.fechaHora || '')}</small>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                    <strong style="color:${isYoDebo ? 'var(--danger)' : 'var(--emerald-dark)'};">${fmtMoney(f.monto)}</strong>
+                    <button type="button" class="${actionClass}" onclick="resolverFiado(${f.id})">${actionText}</button>
+                    <button type="button" class="btn-mini danger" onclick="deleteFiado(${f.id})">✕</button>
+                  </div>
+                </div>`;
+            }).join('');
           }
         }
 
@@ -2836,6 +3094,7 @@
       document.addEventListener('DOMContentLoaded', function () {
         updatePrecioSugeridoPreview();
         updateCajaIvaPreview();
+        updateFiadoFormLabels();
 
         const savedSession = getSessionEmail();
         const savedUsers = getUsers();
