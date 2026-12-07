@@ -36,13 +36,19 @@
     }
 
     body {
-      background: linear-gradient(160deg, #062E23 0%, #064E3B 42%, #F1F5F9 42%, #F8FAFC 100%);
+      background:
+        radial-gradient(circle at 50% 22%, rgba(229, 193, 88, 0.16) 0%, rgba(212, 175, 55, 0.05) 32%, transparent 62%),
+        linear-gradient(165deg, #032B20 0%, #064E3B 46%, #0B5D46 76%, #04382A 100%);
       min-height: 100vh;
       color: var(--text-main);
       font-size: 15px;
       line-height: 1.5;
       padding-bottom: 96px;
       overflow-x: hidden;
+    }
+
+    body.app-logged-in {
+      background: linear-gradient(160deg, #062E23 0%, #064E3B 42%, #F1F5F9 42%, #F8FAFC 100%);
     }
 
     body.is-pro-mode {
@@ -125,11 +131,108 @@
     }
 
     #auth-screen {
+      position: relative;
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 22px 18px 34px;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    .auth-ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 50% 34%, rgba(229, 193, 88, 0.22) 0%, rgba(212, 175, 55, 0.06) 28%, transparent 56%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(229, 193, 88, 0.04) 0px,
+          rgba(229, 193, 88, 0.04) 1px,
+          transparent 1px,
+          transparent 64px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(229, 193, 88, 0.04) 0px,
+          rgba(229, 193, 88, 0.04) 1px,
+          transparent 1px,
+          transparent 64px
+        );
+    }
+
+    .auth-ambient-ring {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(680px, 94vw);
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1.5px solid rgba(229, 193, 88, 0.22);
+      box-shadow:
+        0 0 0 18px rgba(212, 175, 55, 0.04),
+        inset 0 0 60px rgba(229, 193, 88, 0.08);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .auth-top-ribbon,
+    .auth-card,
+    .auth-pillars-strip {
+      position: relative;
+      z-index: 1;
+    }
+
+    .auth-top-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: rgba(4, 34, 26, 0.78);
+      border: 1px solid rgba(229, 193, 88, 0.55);
+      color: #FDE68A;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .auth-pillars-strip {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .auth-pillar-item {
+      background: rgba(4, 32, 24, 0.76);
+      border: 1px solid rgba(229, 193, 88, 0.42);
+      border-radius: 15px;
+      padding: 11px 13px;
+      color: #ECFDF5;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .auth-pillar-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      margin-bottom: 2px;
+    }
+
+    .auth-pillar-desc {
+      font-size: 11.5px;
+      color: #D1FAE5;
+      line-height: 1.38;
     }
 
     .auth-card {
@@ -138,8 +241,8 @@
       background: var(--surface);
       border-radius: 24px;
       overflow: hidden;
-      box-shadow: 0 24px 48px rgba(2, 24, 18, 0.35);
-      border: 1.5px solid rgba(212, 175, 55, 0.65);
+      box-shadow: 0 24px 48px rgba(2, 24, 18, 0.45), 0 0 0 1px rgba(229, 193, 88, 0.35);
+      border: 1.5px solid rgba(212, 175, 55, 0.75);
     }
 
     .auth-banner {
@@ -353,6 +456,8 @@
     }
 
     #app-shell {
+      position: relative;
+      z-index: 1;
       display: none;
       width: 100%;
       max-width: 580px;
@@ -837,6 +942,13 @@
       text-align: center;
     }
 
+    @media (max-width: 640px) {
+      .auth-pillars-strip {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+      }
+    }
+
     @media (min-width: 900px) {
       body {
         font-size: 15.5px;
@@ -952,6 +1064,15 @@
 
   <div id="view-client-app">
     <section id="auth-screen">
+      <div class="auth-ambient-backdrop" aria-hidden="true"></div>
+      <div class="auth-ambient-ring" aria-hidden="true"></div>
+
+      <div class="auth-top-ribbon">
+        <span>✦ MiNegocio Fácil</span>
+        <span>•</span>
+        <span>Control diario en $ y Bs. con identidad dorada</span>
+      </div>
+
       <div class="auth-card">
         <div class="auth-banner">
           <div class="brand-logo-frame" aria-label="Portada MiNegocio Fácil">
@@ -1067,6 +1188,21 @@
           <div class="copyright-footer" style="margin-top:12px;">
             © 2026 <strong>MiNegocio Fácil</strong> — Desarrollada por <strong>Grebis Del Valle Ramos Chinchilla</strong>. Todos los derechos reservados.
           </div>
+        </div>
+      </div>
+
+      <div class="auth-pillars-strip" aria-label="Funciones principales de MiNegocio Fácil">
+        <div class="auth-pillar-item">
+          <div class="auth-pillar-title">✦ Caja al día</div>
+          <div class="auth-pillar-desc">Ingresos, gastos y balance neto claros con fecha y hora.</div>
+        </div>
+        <div class="auth-pillar-item">
+          <div class="auth-pillar-title">✦ Me deben y Yo debo</div>
+          <div class="auth-pillar-desc">Separa cobros y deudas, y pásalos a caja al cobrar o pagar.</div>
+        </div>
+        <div class="auth-pillar-item">
+          <div class="auth-pillar-title">✦ Inventario y Tasa BCV</div>
+          <div class="auth-pillar-desc">Calcula precios de venta y consulta tus montos en $ y Bs.</div>
         </div>
       </div>
     </section>
@@ -1564,6 +1700,12 @@
       let activeFiadoFilter = 'todos';
       let selectedProTier = 'pro';
       let isSyncingSupabasePlan = false;
+
+      function syncBodyAuthState(isLoggedIn) {
+        if (document.body) {
+          document.body.classList.toggle('app-logged-in', Boolean(isLoggedIn));
+        }
+      }
 
       function buildWhatsAppRequestUrl(email, name, planLabel) {
         const safeEmail = email || 'No indicado';
@@ -2458,6 +2600,7 @@
       window.logoutUser = function () {
         setSessionEmail('');
         applyProTheme(null);
+        syncBodyAuthState(false);
         document.getElementById('app-shell').style.display = 'none';
         document.getElementById('bottom-nav').style.display = 'none';
         document.getElementById('auth-screen').style.display = 'flex';
@@ -2472,12 +2615,14 @@
         if (!currentUser) {
           setSessionEmail('');
           applyProTheme(null);
+          syncBodyAuthState(false);
           document.getElementById('app-shell').style.display = 'none';
           document.getElementById('bottom-nav').style.display = 'none';
           document.getElementById('auth-screen').style.display = 'flex';
           return;
         }
 
+        syncBodyAuthState(true);
         document.getElementById('auth-screen').style.display = 'none';
         document.getElementById('app-shell').style.display = 'block';
         document.getElementById('bottom-nav').style.display = 'flex';
@@ -3103,6 +3248,7 @@
           syncPlanFromSupabase(savedSession, { notifyOnActivation: false });
         } else {
           applyProTheme(null);
+          syncBodyAuthState(false);
           document.getElementById('app-shell').style.display = 'none';
           document.getElementById('bottom-nav').style.display = 'none';
           document.getElementById('auth-screen').style.display = 'flex';
