@@ -255,7 +255,7 @@
             </span>
             <h2 class="text-base font-black text-[#064E3B]">Solicitudes y activación de Planes PRO ($5 y $10)</h2>
             <p class="text-xs text-slate-600">
-              Solicitudes sincronizadas desde <strong>Supabase → solicitudes_pro</strong>. Al activar aquí por 30 días, se actualiza el estado a <strong>aprobado</strong> en Supabase y se habilita el plan en la cuenta.
+              Al activar aquí por 30 días, se habilita el plan en la cuenta local y se registra la aprobación en tu flujo de gestión.
             </p>
           </div>
           <span id="pro-requests-badge" class="text-xs font-extrabold bg-[#064E3B] text-[#E5C158] px-3 py-1 rounded-full border border-[#D4AF37]/60">
@@ -323,12 +323,12 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-black text-[#064E3B]">Notas de versión y lanzamiento</h2>
-            <span class="text-[10px] font-extrabold bg-[#FFFBEB] text-[#9A7712] border border-[#D4AF37] px-2.5 py-0.5 rounded-full">v1.6</span>
+            <span class="text-[10px] font-extrabold bg-[#FFFBEB] text-[#9A7712] border border-[#D4AF37] px-2.5 py-0.5 rounded-full">v1.7</span>
           </div>
           <div class="space-y-2 text-xs text-slate-700">
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-              <strong class="text-[#064E3B] block">v1.6 — Conexión directa con Supabase</strong>
-              <span class="text-slate-600">Lee solicitudes desde solicitudes_pro y marca aprobado al activar planes de 30 días sin exponer credenciales.</span>
+              <strong class="text-[#064E3B] block">v1.7 — Blindaje de configuración en frontend</strong>
+              <span class="text-slate-600">Sin URLs ni claves fijas escritas en el código HTML público; conexión preparada para backend/configuración segura.</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
               <strong class="text-[#064E3B] block">Control de movimientos, inventario y Planes PRO</strong>
@@ -363,8 +363,11 @@
 
   <script>
     (function () {
-      const SUPABASE_URL = 'https://bngcjejglxtoytszlbbl.supabase.co';
-      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_3ZLc3SgkK-I-z_kjmuqMqg_7mvFnsyv';
+      // Configuración inyectada en despliegue o provista por ventana/backend (sin valores fijos en el repo)
+      const RUNTIME_CONFIG = window.__MNF_ADMIN_CONFIG__ || {
+        adminApiEndpoint: ''
+      };
+
       const SYNC_CHANNEL_NAME = 'mnf_sync_channel_v1';
 
       const ADMIN_KEYS = {
@@ -646,27 +649,20 @@
         return clean === 'aprobado' || clean === 'aprobada' || clean === 'approved' || clean === 'activo' || clean === 'activa';
       }
 
-      async function fetchSolicitudesFromSupabase(notifyOnError = false) {
-        if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || isFetchingRemote) return [];
+      async function fetchRemoteSolicitudes(notifyOnError = false) {
+        const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
+        if (!endpoint || isFetchingRemote) return remoteRequests;
         isFetchingRemote = true;
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
         try {
-          const endpoint =
-            `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/solicitudes_pro` +
-            `?select=id,created_at,email,name,plan,event,status` +
-            `&order=id.desc&limit=50`;
           const response = await fetch(endpoint, {
             method: 'GET',
-            signal: controller.signal,
-            headers: {
-              'apikey': SUPABASE_PUBLISHABLE_KEY,
-              'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
-            }
+            signal: controller.signal
           });
           clearTimeout(timeoutId);
           if (!response.ok) {
-            if (notifyOnError) showToast('No se pudieron cargar las solicitudes desde Supabase.');
+            if (notifyOnError) showToast('No se pudieron sincronizar las solicitudes remotas.');
             return remoteRequests;
           }
           const rows = await response.json().catch(() => []);
@@ -676,32 +672,25 @@
           return remoteRequests;
         } catch {
           clearTimeout(timeoutId);
-          if (notifyOnError) showToast('Error de red al consultar Supabase.');
+          if (notifyOnError) showToast('Error de red al consultar el servicio remoto.');
           return remoteRequests;
         } finally {
           isFetchingRemote = false;
         }
       }
 
-      async function markSupabaseSolicitudApproved(email) {
+      async function notifyRemoteApproval(email, tier) {
+        const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
         const cleanEmail = String(email || '').trim().toLowerCase();
-        if (!cleanEmail || !SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) return false;
+        if (!endpoint || !cleanEmail) return false;
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
         try {
-          const endpoint =
-            `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/solicitudes_pro` +
-            `?email=eq.${encodeURIComponent(cleanEmail)}`;
           const response = await fetch(endpoint, {
-            method: 'PATCH',
+            method: 'POST',
             signal: controller.signal,
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': SUPABASE_PUBLISHABLE_KEY,
-              'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-              'Prefer': 'return=minimal'
-            },
-            body: JSON.stringify({ status: 'aprobado' })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'approve', email: cleanEmail, tier })
           });
           clearTimeout(timeoutId);
           return response.ok;
@@ -795,7 +784,7 @@
         document.getElementById('admin-gate').classList.add('hidden');
         document.getElementById('admin-dashboard').classList.remove('hidden');
         renderAdminDashboard();
-        fetchSolicitudesFromSupabase(false).then(() => {
+        fetchRemoteSolicitudes(false).then(() => {
           if (readStoreItem(ADMIN_KEYS.unlocked) === 'true') {
             renderAdminDashboard();
           }
@@ -919,7 +908,7 @@
           proExpiresAt: expires.toISOString()
         });
 
-        const synced = await markSupabaseSolicitudApproved(target);
+        const synced = await notifyRemoteApproval(target, tier);
         if (synced) {
           remoteRequests = remoteRequests.map((r) =>
             String(r.email || '').trim().toLowerCase() === target ? { ...r, status: 'aprobado' } : r
@@ -927,7 +916,7 @@
         }
 
         renderAdminDashboard();
-        showToast(`${planName} activado por 30 días para ${target}${synced ? ' (aprobado en Supabase)' : ''}.`);
+        showToast(`${planName} activado por 30 días para ${target}${synced ? ' (sincronizado)' : ''}.`);
       };
 
       window.revokeUserPro = function (email) {
@@ -961,7 +950,7 @@
       }
 
       window.refreshAccountsNow = async function () {
-        await fetchSolicitudesFromSupabase(true);
+        await fetchRemoteSolicitudes(true);
         renderAdminDashboard();
         showToast('Lista y solicitudes actualizadas.');
       };
@@ -1237,7 +1226,7 @@
         const pendingAccounts = accounts.filter((a) => !isWorkspaceProActive(a.ws) && (a.ws.proRequested || String(a.ws.plan || '').toLowerCase().includes('pendiente')));
         if (reqList) {
           if (!pendingAccounts.length) {
-            reqList.innerHTML = '<div class="text-xs text-slate-600 bg-white/80 p-3 rounded-xl border border-amber-200">No hay solicitudes pendientes en este momento. Toca <strong>Actualizar lista</strong> para consultar nuevas filas en <strong>Supabase → solicitudes_pro</strong>.</div>';
+            reqList.innerHTML = '<div class="text-xs text-slate-600 bg-white/80 p-3 rounded-xl border border-amber-200">No hay solicitudes pendientes en este momento. Usa <strong>Actualizar lista</strong>, <strong>Registrar cliente</strong> o <strong>Importar JSON</strong> para gestionar cuentas.</div>';
           } else {
             reqList.innerHTML = pendingAccounts.map((acc) => {
               const wantsReg = acc.ws.requestedTier === 'registered' || String(acc.ws.plan || '').toLowerCase().includes('10') || String(acc.ws.plan || '').toLowerCase().includes('comercio');
