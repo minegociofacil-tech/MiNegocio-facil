@@ -328,7 +328,7 @@
           <div class="space-y-2 text-xs text-slate-700">
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
               <strong class="text-[#064E3B] block">v1.7 — Blindaje de configuración en frontend</strong>
-              <span class="text-slate-600">Sin URLs ni claves fijas escritas en el código HTML público; conexión preparada para backend/configuración segura.</span>
+              <span class="text-slate-600">Sin claves ni secretos expuestos en el código HTML público; conectado a la Edge Function de solicitudes.</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
               <strong class="text-[#064E3B] block">Control de movimientos, inventario y Planes PRO</strong>
@@ -362,8 +362,14 @@
   </div>
 
   <script>
+    window.__MNF_ADMIN_CONFIG__ = {
+      adminApiEndpoint: 'https://tngcejejglxtoytszibbl.supabase.co/functions/v1/solicitudes'
+    };
+  </script>
+
+  <script>
     (function () {
-      // Configuración inyectada en despliegue o provista por ventana/backend (sin valores fijos en el repo)
+      // Configuración inyectada en despliegue o provista por ventana/backend (sin claves ni secretos en el repo)
       const RUNTIME_CONFIG = window.__MNF_ADMIN_CONFIG__ || {
         adminApiEndpoint: ''
       };
@@ -690,7 +696,12 @@
             method: 'POST',
             signal: controller.signal,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'approve', email: cleanEmail, tier })
+            body: JSON.stringify({
+              action: 'approve',
+              email: cleanEmail,
+              tier,
+              status: 'aprobado'
+            })
           });
           clearTimeout(timeoutId);
           return response.ok;
