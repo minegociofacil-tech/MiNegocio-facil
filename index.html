@@ -9,7 +9,6 @@
   <meta name="theme-color" content="#064E3B" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <!-- Librerías para Excel (.xlsx multi-hoja) y PDF con tablas profesionales -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -75,66 +74,43 @@
       box-shadow: 0 0 0 1.5px #10B981, 0 10px 22px -5px rgba(16, 185, 129, 0.35);
     }
 
-    body.is-pro-mode .top-header .app-logo-title {
-      color: #064E3B;
-    }
-
-    body.is-pro-mode .top-header .app-logo-title span {
-      color: #047857;
-    }
-
+    body.is-pro-mode .top-header .app-logo-title { color: #064E3B; }
+    body.is-pro-mode .top-header .app-logo-title span { color: #047857; }
     body.is-pro-mode .user-strip {
       background: rgba(247, 238, 215, 0.78);
       border: 1.5px solid #047857;
       color: #064E3B;
     }
-
-    body.is-pro-mode .user-strip strong {
-      color: #047857;
-    }
-
+    body.is-pro-mode .user-strip strong { color: #047857; }
     body.is-pro-mode .card,
     body.is-pro-mode .card-gold-accent {
       background: linear-gradient(180deg, #F7EED7 0%, #EFE2C2 100%);
       border: 1.5px solid #059669;
     }
-
     body.is-pro-mode .kpi-box,
     body.is-pro-mode .kpi-box.gold-border {
       background: #F7EED7;
       border: 1px solid #10B981;
       border-left: 4px solid #059669;
     }
-
     body.is-pro-mode .list-item {
       background: #F7EED7;
       border: 1px solid #059669;
     }
-
     body.is-pro-mode .leat-card {
       background: linear-gradient(135deg, #C5A059 0%, #DFC285 100%);
       border: 2px solid #059669;
       color: #064E3B;
     }
-
-    body.is-pro-mode .leat-info h3 {
-      color: #064E3B;
-    }
-
-    body.is-pro-mode .leat-info p {
-      color: #065F46;
-    }
-
+    body.is-pro-mode .leat-info h3 { color: #064E3B; }
+    body.is-pro-mode .leat-info p { color: #065F46; }
     body.is-pro-mode .benefits-box {
       background: linear-gradient(135deg, #C5A059 0%, #DFC285 100%);
       border: 1.5px solid #059669;
       color: #064E3B;
     }
-
     body.is-pro-mode .benefits-title,
-    body.is-pro-mode .benefits-list {
-      color: #064E3B;
-    }
+    body.is-pro-mode .benefits-list { color: #064E3B; }
 
     #auth-screen {
       position: relative;
@@ -155,20 +131,8 @@
       z-index: 0;
       background-image:
         radial-gradient(circle at 50% 34%, rgba(229, 193, 88, 0.22) 0%, rgba(212, 175, 55, 0.06) 28%, transparent 56%),
-        repeating-linear-gradient(
-          90deg,
-          rgba(229, 193, 88, 0.04) 0px,
-          rgba(229, 193, 88, 0.04) 1px,
-          transparent 1px,
-          transparent 64px
-        ),
-        repeating-linear-gradient(
-          0deg,
-          rgba(229, 193, 88, 0.04) 0px,
-          rgba(229, 193, 88, 0.04) 1px,
-          transparent 1px,
-          transparent 64px
-        );
+        repeating-linear-gradient(90deg, rgba(229, 193, 88, 0.04) 0px, rgba(229, 193, 88, 0.04) 1px, transparent 1px, transparent 64px),
+        repeating-linear-gradient(0deg, rgba(229, 193, 88, 0.04) 0px, rgba(229, 193, 88, 0.04) 1px, transparent 1px, transparent 64px);
     }
 
     .auth-ambient-ring {
@@ -180,9 +144,7 @@
       transform: translate(-50%, -50%);
       border-radius: 50%;
       border: 1.5px solid rgba(229, 193, 88, 0.22);
-      box-shadow:
-        0 0 0 18px rgba(212, 175, 55, 0.04),
-        inset 0 0 60px rgba(229, 193, 88, 0.08);
+      box-shadow: 0 0 0 18px rgba(212, 175, 55, 0.04), inset 0 0 60px rgba(229, 193, 88, 0.08);
       pointer-events: none;
       z-index: 0;
     }
@@ -316,19 +278,9 @@
       margin-bottom: 5px;
     }
 
-    .auth-banner h1 span {
-      color: var(--gold-bright);
-    }
-
-    .auth-banner p {
-      font-size: 13.5px;
-      color: #ECFDF5;
-      line-height: 1.45;
-    }
-
-    .auth-body {
-      padding: 22px;
-    }
+    .auth-banner h1 span { color: var(--gold-bright); }
+    .auth-banner p { font-size: 13.5px; color: #ECFDF5; line-height: 1.45; }
+    .auth-body { padding: 22px; }
 
     .mode-switch {
       display: grid;
@@ -358,10 +310,7 @@
       box-shadow: 0 2px 6px rgba(6, 78, 59, 0.25);
     }
 
-    .form-group {
-      margin-bottom: 14px;
-    }
-
+    .form-group { margin-bottom: 14px; }
     .form-group label {
       display: block;
       font-size: 13px;
@@ -411,10 +360,7 @@
       text-align: center;
     }
 
-    .btn-primary-gold:active {
-      transform: scale(0.99);
-      filter: brightness(0.96);
-    }
+    .btn-primary-gold:active { transform: scale(0.99); filter: brightness(0.96); }
 
     .btn-emerald {
       width: 100%;
@@ -452,9 +398,7 @@
       transition: background 0.15s ease;
     }
 
-    .btn-whatsapp:hover {
-      background: var(--whatsapp-hover);
-    }
+    .btn-whatsapp:hover { background: var(--whatsapp-hover); }
 
     .alert-box {
       padding: 11px 13px;
@@ -507,15 +451,8 @@
       flex-wrap: wrap;
     }
 
-    .app-logo-title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .app-logo-title span {
-      color: var(--gold-bright);
-    }
+    .app-logo-title { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+    .app-logo-title span { color: var(--gold-bright); }
 
     .plan-pro-btn {
       border: 1.5px solid var(--gold-bright);
@@ -543,9 +480,7 @@
       gap: 8px;
     }
 
-    .user-strip strong {
-      color: var(--gold-bright);
-    }
+    .user-strip strong { color: var(--gold-bright); }
 
     .sync-status-pill {
       display: inline-flex;
@@ -633,12 +568,7 @@
       background: #FFF8F8;
     }
 
-    .kpi-label {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
+    .kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 700; }
     .kpi-val {
       font-size: 16px;
       font-weight: 800;
@@ -647,16 +577,9 @@
       word-break: break-word;
       line-height: 1.25;
     }
+    .kpi-box.debt-border .kpi-val { color: var(--danger); }
 
-    .kpi-box.debt-border .kpi-val {
-      color: var(--danger);
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .fiado-filter-bar {
       display: grid;
@@ -737,23 +660,11 @@
       white-space: nowrap;
     }
 
-    .btn-mini.gold {
-      background: var(--gold);
-      color: #05261D;
-    }
+    .btn-mini.gold { background: var(--gold); color: #05261D; }
+    .btn-mini.danger { background: var(--danger); color: #FFFFFF; }
 
-    .btn-mini.danger {
-      background: var(--danger);
-      color: #FFFFFF;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     .bottom-nav {
       position: fixed;
@@ -817,26 +728,10 @@
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
 
-    .leat-info h3 {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      margin-bottom: 4px;
-    }
+    .leat-info h3 { font-size: 17px; font-weight: 800; color: var(--gold-bright); margin-bottom: 4px; }
+    .leat-info p { font-size: 13px; color: #F1F5F9; line-height: 1.42; }
 
-    .leat-info p {
-      font-size: 13px;
-      color: #F1F5F9;
-      line-height: 1.42;
-    }
-
-    .faq-chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
+    .faq-chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .faq-chip {
       border: 1px solid rgba(212, 175, 55, 0.75);
       background: var(--gold-soft);
@@ -859,54 +754,15 @@
       margin-bottom: 10px;
     }
 
-    .msg {
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      line-height: 1.48;
-      margin-bottom: 8px;
-    }
+    .msg { padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.48; margin-bottom: 8px; }
+    .msg-leat { background: #FFFFFF; border: 1px solid rgba(212, 175, 55, 0.6); color: var(--text-main); }
+    .msg-user { background: var(--emerald-dark); color: #FFFFFF; margin-left: 24px; }
 
-    .msg-leat {
-      background: #FFFFFF;
-      border: 1px solid rgba(212, 175, 55, 0.6);
-      color: var(--text-main);
-    }
+    .faq-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 9px; background: #FFFFFF; }
+    .faq-q { font-weight: 800; font-size: 13.5px; color: var(--emerald-dark); margin-bottom: 4px; }
+    .faq-a { font-size: 13px; color: var(--text-muted); line-height: 1.48; }
 
-    .msg-user {
-      background: var(--emerald-dark);
-      color: #FFFFFF;
-      margin-left: 24px;
-    }
-
-    .faq-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 9px;
-      background: #FFFFFF;
-    }
-
-    .faq-q {
-      font-weight: 800;
-      font-size: 13.5px;
-      color: var(--emerald-dark);
-      margin-bottom: 4px;
-    }
-
-    .faq-a {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.48;
-    }
-
-    .copyright-footer {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-      padding: 10px 14px;
-      line-height: 1.45;
-    }
+    .copyright-footer { text-align: center; font-size: 12px; color: var(--text-muted); padding: 10px 14px; line-height: 1.45; }
 
     .modal-backdrop {
       display: none;
@@ -919,9 +775,7 @@
       padding: 16px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
       width: 100%;
@@ -944,23 +798,9 @@
       border: 1px solid var(--gold-bright);
     }
 
-    .benefits-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      margin-bottom: 6px;
-    }
-
-    .benefits-list {
-      list-style: none;
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: #ECFDF5;
-    }
-
-    .benefits-list li {
-      margin-bottom: 4px;
-    }
+    .benefits-title { font-size: 13px; font-weight: 800; color: var(--gold-bright); margin-bottom: 6px; }
+    .benefits-list { list-style: none; font-size: 12.5px; line-height: 1.55; color: #ECFDF5; }
+    .benefits-list li { margin-bottom: 4px; }
 
     .pm-box {
       background: #FFFDF7;
@@ -992,56 +832,18 @@
     }
 
     @media (max-width: 640px) {
-      .auth-pillars-strip {
-        grid-template-columns: 1fr;
-        max-width: 460px;
-      }
-      .row-2 {
-        grid-template-columns: 1fr;
-      }
+      .auth-pillars-strip { grid-template-columns: 1fr; max-width: 460px; }
+      .row-2 { grid-template-columns: 1fr; }
     }
 
     @media (min-width: 900px) {
-      body {
-        font-size: 15.5px;
-        padding-bottom: 44px;
-      }
-
-      .auth-card {
-        max-width: 900px;
-        display: grid;
-        grid-template-columns: 0.92fr 1.08fr;
-        border-radius: 26px;
-      }
-
-      .auth-banner {
-        border-bottom: none;
-        border-right: 3px solid var(--gold);
-        padding: 32px 26px;
-      }
-
-      .auth-body {
-        padding: 30px 32px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-      }
-
-      #app-shell {
-        max-width: 1040px;
-        padding: 22px 24px 36px;
-      }
-
-      .top-header {
-        padding: 20px 24px;
-        border-radius: 24px;
-      }
-
-      .kpi-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 14px;
-      }
-
+      body { font-size: 15.5px; padding-bottom: 44px; }
+      .auth-card { max-width: 900px; display: grid; grid-template-columns: 0.92fr 1.08fr; border-radius: 26px; }
+      .auth-banner { border-bottom: none; border-right: 3px solid var(--gold); padding: 32px 26px; }
+      .auth-body { padding: 30px 32px; display: flex; flex-direction: column; justify-content: center; }
+      #app-shell { max-width: 1040px; padding: 22px 24px 36px; }
+      .top-header { padding: 20px 24px; border-radius: 24px; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
       #tab-caja.tab-panel.active,
       #tab-inventario.tab-panel.active,
       #tab-fiados.tab-panel.active,
@@ -1052,23 +854,16 @@
         gap: 16px;
         align-items: start;
       }
-
       #tab-caja.tab-panel.active > .kpi-grid,
       #tab-caja.tab-panel.active > #libros-contables-card,
-      #tab-ayuda.tab-panel.active > .leat-card {
-        grid-column: 1 / -1;
-      }
-
+      #tab-ayuda.tab-panel.active > .leat-card { grid-column: 1 / -1; }
       #tab-caja.tab-panel.active > .card,
       #tab-caja.tab-panel.active > .kpi-grid,
       #tab-inventario.tab-panel.active > .card,
       #tab-fiados.tab-panel.active > .card,
       #tab-ayuda.tab-panel.active > .card,
       #tab-ayuda.tab-panel.active > .leat-card,
-      #tab-usuario.tab-panel.active > .card {
-        margin-bottom: 0;
-      }
-
+      #tab-usuario.tab-panel.active > .card { margin-bottom: 0; }
       .bottom-nav {
         position: static;
         max-width: 1040px;
@@ -1078,36 +873,20 @@
         box-shadow: var(--shadow);
         padding: 8px 12px;
       }
-
-      .nav-btn {
-        font-size: 13px;
-        padding: 10px 12px;
-      }
+      .nav-btn { font-size: 13px; padding: 10px 12px; }
     }
 
     @media print {
-      body {
-        background: #FFFFFF !important;
-        padding-bottom: 0 !important;
-      }
+      body { background: #FFFFFF !important; padding-bottom: 0 !important; }
       .top-header,
       .bottom-nav,
       .modal-backdrop,
       #toast-banner,
       .card-gold-accent form,
       #lista-movimientos .btn-mini,
-      #lista-movimientos .btn-outline-gold {
-        display: none !important;
-      }
-      #app-shell {
-        display: block !important;
-        max-width: 100% !important;
-        padding: 0 !important;
-      }
-      .card {
-        box-shadow: none !important;
-        border: 1px solid #CBD5E1 !important;
-      }
+      #lista-movimientos .btn-outline-gold { display: none !important; }
+      #app-shell { display: block !important; max-width: 100% !important; padding: 0 !important; }
+      .card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
     }
   </style>
 </head>
@@ -1165,12 +944,8 @@
                 <rect x="226" y="214" width="44" height="84" rx="2" stroke-width="4"/>
                 <line x1="234" y1="254" x2="242" y2="254" stroke-width="3.2"/>
               </g>
-              <text x="200" y="338" text-anchor="middle" fill="url(#goldShiningLine)" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" letter-spacing="2">
-                MI NEGOCIO
-              </text>
-              <text x="200" y="374" text-anchor="middle" fill="url(#goldShiningLine)" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-weight="700" letter-spacing="3">
-                FÁCIL
-              </text>
+              <text x="200" y="338" text-anchor="middle" fill="url(#goldShiningLine)" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" letter-spacing="2">MI NEGOCIO</text>
+              <text x="200" y="374" text-anchor="middle" fill="url(#goldShiningLine)" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-weight="700" letter-spacing="3">FÁCIL</text>
             </svg>
           </div>
           <div class="brand-pill">✦ Control Diario • $ y Bs.</div>
@@ -1799,7 +1574,7 @@
       supabaseUrl: 'https://tngcejejglxtoytszibbl.supabase.co',
       supabasePublishableKey: 'sb_publishable_3ZLc3SgkK-I-z_kjmuqMqg_7mvFnsyv',
       requestApiEndpoint: 'https://tngcejejglxtoytszibbl.supabase.co/functions/v1/solicitudes',
-      cloudBackupEndpoint: '' // Opcional: URL de Edge Function o tabla REST para respaldo en nube
+      cloudBackupEndpoint: ''
     };
   </script>
 
@@ -1872,7 +1647,6 @@
         const key = String(CLIENT_RUNTIME_CONFIG.supabasePublishableKey || '').trim();
         if (key) {
           headers['apikey'] = key;
-          // Evita enviar Bearer con clave no-JWT si la Edge Function espera solo apikey o JWT válido
           if (key.split('.').length === 3) {
             headers['Authorization'] = `Bearer ${key}`;
           }
@@ -1946,10 +1720,9 @@
           clearTimeout(timeoutId);
 
           if (!response.ok) {
-            const errText = await response.text().catch(() => '');
             queuePendingRequest(payload);
             showToast(`Supabase respondió HTTP ${response.status}. Solicitud guardada en cola local.`);
-            return { ok: false, queued: true, detail: errText };
+            return { ok: false, queued: true };
           }
           return { ok: true, queued: false };
         } catch (err) {
@@ -2663,7 +2436,6 @@
 
       function matchesMonthYear(fechaHoraStr, targetMonth, targetYear) {
         if (!fechaHoraStr) return true;
-        // Formato esperado es-VE: DD/MM/YYYY • HH:MM:SS o YYYY-MM-DD
         const veMatch = String(fechaHoraStr).match(/(\d{2})\/(\d{2})\/(\d{4})/);
         if (veMatch) {
           const m = Number(veMatch[2]) - 1;
@@ -2701,7 +2473,6 @@
 
         const filteredMovs = wsData.movimientos.filter((m) => matchesMonthYear(m.fechaHora, monthIdx, yearVal));
 
-        // 1. Libro Diario
         const diarioRows = filteredMovs.map((m) => {
           const totalUsd = Number(m.monto || 0);
           const totalBs = Number((totalUsd * rate).toFixed(2));
@@ -2717,7 +2488,6 @@
           };
         });
 
-        // 2. Libro Mayor por cuentas solicitadas
         const sumIngUsd = filteredMovs.filter((m) => m.tipo === 'ingreso').reduce((a, m) => a + Number(m.monto || 0), 0);
         const sumGasUsd = filteredMovs.filter((m) => m.tipo !== 'ingreso').reduce((a, m) => a + Number(m.monto || 0), 0);
         const sumCobrarUsd = wsData.fiados.filter((f) => f.direccion !== 'yo_debo').reduce((a, f) => a + Number(f.monto || 0), 0);
@@ -2732,7 +2502,6 @@
           { cuenta: 'Cuentas por Pagar', debeBs: 0, haberBs: Number((sumPagarUsd * rate).toFixed(2)), saldoBs: Number((sumPagarUsd * rate).toFixed(2)) }
         ];
 
-        // 3. Resumen IVA (16%)
         let baseVentasUsd = 0;
         let ivaDebitoUsd = 0;
         let baseComprasUsd = 0;
@@ -2755,7 +2524,6 @@
 
         const ivaNetoUsd = ivaDebitoUsd - ivaCreditoUsd;
 
-        // Exportar Excel multi-pestaña
         if (typeof XLSX !== 'undefined') {
           const wb = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(
@@ -2799,7 +2567,6 @@
           XLSX.writeFile(wb, `Paquete_Contador_${safeBiz}_${periodTitle.replace(/\s+/g, '_')}.xlsx`);
         }
 
-        // Exportar PDF consolidado
         if (window.jspdf && window.jspdf.jsPDF) {
           const { jsPDF } = window.jspdf;
           const doc = new jsPDF();
