@@ -1059,7 +1059,7 @@
             </div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-            <span class="sync-status-pill" id="cloud-sync-pill" onclick="syncCloudWorkspaceNow(true)" style="cursor:pointer;" title="Toca para sincronizar ahora">
+            <span class="sync-status-pill" id="cloud-sync-pill" onclick="syncCloudWorkspaceNow(true)" style="cursor:pointer;" title="Toca para sincronizar con la nube ahora">
               <span class="sync-dot offline" id="cloud-sync-dot"></span>
               <span id="cloud-sync-label">Guardado localmente</span>
             </span>
@@ -1421,9 +1421,12 @@
             </div>
             <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:var(--emerald-dark); margin-bottom:8px; cursor:pointer;">
               <input type="checkbox" id="cloud-auto-sync-toggle" checked onchange="toggleCloudAutoSync(this.checked)" />
-              <span>Sincronización automática en la nube al guardar cambios</span>
+              <span>Respaldo instantáneo en la nube (Supabase) al guardar cambios</span>
             </label>
-            <button type="button" class="btn-primary-gold" onclick="saveCommercePagoMovil()">Guardar Pago Móvil y sincronizar</button>
+            <div class="row-2">
+              <button type="button" class="btn-primary-gold" onclick="saveCommercePagoMovil()">Guardar y respaldar ahora</button>
+              <button type="button" class="btn-emerald" onclick="restoreCloudWorkspaceNow(true)">Restaurar desde la nube</button>
+            </div>
           </div>
 
           <div class="row-2">
@@ -1462,7 +1465,7 @@
         <div class="card">
           <div class="card-title"><span>Privacidad y derechos de autor</span></div>
           <p style="font-size:13px; color:var(--text-muted); line-height:1.55; margin-bottom:10px;">
-            Tus registros de caja, inventario, precios y cuentas de Me deben / Yo debo se guardan localmente en tu navegador y se respaldan en la nube asociada a tu correo cuando la sincronización está activa.
+            Tus registros de caja, inventario, precios y cuentas de Me deben / Yo debo se guardan localmente en tu navegador y se respaldan automáticamente en tu nube de Supabase asociada a tu correo.
           </p>
           <p style="font-size:12.5px; color:var(--emerald-dark); font-weight:700;">
             © 2026 MiNegocio Fácil — Desarrollada por Grebis Del Valle Ramos Chinchilla. Todos los derechos reservados.
@@ -1574,7 +1577,7 @@
       supabaseUrl: 'https://bngcjejglxtoytszlbbl.supabase.co',
       supabasePublishableKey: 'sb_publishable_3ZLc3SgkK-I-z_kjmuqMqg_7mvFnsyv',
       requestApiEndpoint: 'https://bngcjejglxtoytszlbbl.supabase.co/functions/v1/bright-task',
-      cloudBackupEndpoint: ''
+      cloudBackupEndpoint: 'https://bngcjejglxtoytszlbbl.supabase.co/rest/v1/workspaces_nube'
     };
   </script>
 
@@ -1622,6 +1625,7 @@
       let selectedProTier = 'pro';
       let isSyncingRemotePlan = false;
       let isSendingRequest = false;
+      let isSyncingCloudWorkspace = false;
       let cloudSyncTimer = null;
 
       function syncBodyAuthState(isLoggedIn) {
@@ -1642,8 +1646,8 @@
         return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
       }
 
-      function getSupabaseHeaders() {
-        const headers = { 'Content-Type': 'application/json' };
+      function getSupabaseHeaders(extraHeaders = {}) {
+        const headers = { 'Content-Type': 'application/json', ...extraHeaders };
         const key = String(CLIENT_RUNTIME_CONFIG.supabasePublishableKey || '').trim();
         if (key) {
           headers['apikey'] = key;
@@ -1652,6 +1656,13 @@
           }
         }
         return headers;
+      }
+
+      function getWorkspacesNubeUrl() {
+        const explicit = String(CLIENT_RUNTIME_CONFIG.cloudBackupEndpoint || '').trim();
+        if (explicit) return explicit;
+        const base = String(CLIENT_RUNTIME_CONFIG.supabaseUrl || '').trim().replace(/\/+$/, '');
+        return base ? `${base}/rest/v1/workspaces_nube` : '';
       }
 
       function queuePendingRequest(payload) {
@@ -1675,10 +1686,10 @@
         const ms = Date.now() - Date.parse(isoStr);
         if (isNaN(ms) || ms < 0) return 'Guardado localmente';
         const mins = Math.floor(ms / 60000);
-        if (mins < 1) return 'Sincronizado hace <1 min';
-        if (mins < 60) return `Sincronizado hace ${mins} min`;
+        if (mins < 1) return 'Nube OK • hace <1 min';
+        if (mins < 60) return `Nube OK • hace ${mins} min`;
         const hrs = Math.floor(mins / 60);
-        return `Sincronizado hace ${hrs} h`;
+        return `Nube OK • hace ${hrs} h`;
       }
 
       async function sendRequestToEndpoint({ email, name, plan, eventName }) {
@@ -1738,56 +1749,198 @@
         }
       }
 
+      function normalizeWorkspaceObject(rawObj) {
+        const parsed = rawObj && typeof rawObj === 'object' ? rawObj : {};
+        const rawFiados = Array.isArray(parsed.fiados) ? parsed.fiados : [];
+        const normalizedFiados = rawFiados.map((f) => ({
+          ...f,
+          telefono: (f && f.telefono) || '',
+          direccion: f && f.direccion === 'yo_debo' ? 'yo_debo' : 'me_deben'
+        }));
+        const pm = parsed.pagoMovil && typeof parsed.pagoMovil === 'object' ? parsed.pagoMovil : {};
+        return {
+          name: parsed.name || '',
+          plan: parsed.plan || 'Plan Gratuito',
+          isPro: Boolean(parsed.isPro),
+          isRegisteredMerchantPro: Boolean(parsed.isRegisteredMerchantPro),
+          requestedTier: parsed.requestedTier || '',
+          proRequested: Boolean(parsed.proRequested),
+          proActivatedAt: parsed.proActivatedAt || '',
+          proExpiresAt: parsed.proExpiresAt || '',
+          bcvRate: Number(parsed.bcvRate || 0),
+          cloudAutoSync: parsed.cloudAutoSync !== false,
+          lastCloudSyncAt: parsed.lastCloudSyncAt || '',
+          pagoMovil: {
+            bank: pm.bank || '',
+            phone: pm.phone || '',
+            idNumber: pm.idNumber || '',
+            whatsapp: pm.whatsapp || ''
+          },
+          movimientos: Array.isArray(parsed.movimientos) ? parsed.movimientos : [],
+          productos: Array.isArray(parsed.productos) ? parsed.productos : [],
+          fiados: normalizedFiados
+        };
+      }
+
+      function workspaceHasContent(ws) {
+        if (!ws) return false;
+        return (
+          (Array.isArray(ws.movimientos) && ws.movimientos.length > 0) ||
+          (Array.isArray(ws.productos) && ws.productos.length > 0) ||
+          (Array.isArray(ws.fiados) && ws.fiados.length > 0) ||
+          Number(ws.bcvRate || 0) > 0 ||
+          Boolean(ws.pagoMovil && (ws.pagoMovil.bank || ws.pagoMovil.phone || ws.pagoMovil.idNumber))
+        );
+      }
+
       async function syncCloudWorkspaceNow(showFeedback = false) {
         const email = getSessionEmail();
-        if (!email) return;
-        const ws = loadUserWorkspace(email);
+        if (!email || isSyncingCloudWorkspace) return;
+        const cleanEmail = email.trim().toLowerCase();
+        const ws = loadUserWorkspace(cleanEmail);
         const nowIso = new Date().toISOString();
 
         if (ws.cloudAutoSync === false) {
           updateCloudSyncBadge('offline', 'Guardado localmente');
-          if (showFeedback) showToast('Sincronización en la nube desactivada en Mi Perfil.');
+          if (showFeedback) showToast('Respaldo automático en la nube desactivado en Mi Perfil.');
           return;
         }
 
-        updateCloudSyncBadge('pending', 'Sincronizando...');
-        const backupUrl = String(CLIENT_RUNTIME_CONFIG.cloudBackupEndpoint || '').trim();
-
-        if (backupUrl) {
-          const controller = new AbortController();
-          const tid = setTimeout(() => controller.abort(), 10000);
-          try {
-            const res = await fetch(backupUrl, {
-              method: 'POST',
-              mode: 'cors',
-              signal: controller.signal,
-              headers: getSupabaseHeaders(),
-              body: JSON.stringify({
-                email: email.toLowerCase(),
-                updated_at: nowIso,
-                workspace: ws
-              })
-            });
-            clearTimeout(tid);
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            ws.lastCloudSyncAt = nowIso;
-            saveUserWorkspace(email, ws);
-            updateCloudSyncBadge('', formatMinutesAgo(nowIso));
-            if (showFeedback) showToast('Respaldo en la nube actualizado.');
-            return;
-          } catch {
-            clearTimeout(tid);
-            updateCloudSyncBadge('error', 'Error nube • Local OK');
-            if (showFeedback) showToast('Sin conexión a nube; tus datos están seguros localmente.');
-            return;
-          }
+        const tableUrl = getWorkspacesNubeUrl();
+        if (!tableUrl) {
+          updateCloudSyncBadge('offline', 'Guardado localmente');
+          return;
         }
 
-        ws.lastCloudSyncAt = nowIso;
-        saveUserWorkspace(email, ws);
-        updateCloudSyncBadge('', formatMinutesAgo(nowIso));
-        if (showFeedback) showToast('Datos guardados y listos para respaldo en la nube.');
+        isSyncingCloudWorkspace = true;
+        updateCloudSyncBadge('pending', 'Respaldando en nube...');
+
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 12000);
+
+        try {
+          const workspaceSnapshot = { ...ws, lastCloudSyncAt: nowIso };
+          const upsertUrl = `${tableUrl}?on_conflict=email`;
+          const res = await fetch(upsertUrl, {
+            method: 'POST',
+            mode: 'cors',
+            signal: controller.signal,
+            headers: getSupabaseHeaders({
+              Prefer: 'resolution=merge-duplicates,return=minimal'
+            }),
+            body: JSON.stringify({
+              email: cleanEmail,
+              updated_at: nowIso,
+              workspace: workspaceSnapshot
+            })
+          });
+          clearTimeout(tid);
+
+          if (!res.ok) {
+            throw new Error('HTTP ' + res.status);
+          }
+
+          saveUserWorkspace(cleanEmail, workspaceSnapshot, false);
+          updateCloudSyncBadge('', formatMinutesAgo(nowIso));
+          if (showFeedback) {
+            showToast('Respaldo instantáneo guardado en Supabase (workspaces_nube).');
+          }
+        } catch (err) {
+          clearTimeout(tid);
+          updateCloudSyncBadge('error', 'Error nube • Local OK');
+          if (showFeedback) {
+            showToast('No se pudo conectar con Supabase ahora; tus datos siguen seguros localmente.');
+          }
+        } finally {
+          isSyncingCloudWorkspace = false;
+        }
       }
+      window.syncCloudWorkspaceNow = syncCloudWorkspaceNow;
+
+      async function restoreCloudWorkspaceNow(forceOverwrite = false) {
+        const email = getSessionEmail();
+        if (!email) return false;
+        const cleanEmail = email.trim().toLowerCase();
+        const tableUrl = getWorkspacesNubeUrl();
+        if (!tableUrl) return false;
+
+        updateCloudSyncBadge('pending', 'Consultando nube...');
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 12000);
+
+        try {
+          const queryUrl = `${tableUrl}?email=eq.${encodeURIComponent(cleanEmail)}&select=email,updated_at,workspace&limit=1`;
+          const res = await fetch(queryUrl, {
+            method: 'GET',
+            mode: 'cors',
+            signal: controller.signal,
+            headers: getSupabaseHeaders()
+          });
+          clearTimeout(tid);
+
+          if (!res.ok) {
+            throw new Error('HTTP ' + res.status);
+          }
+
+          const rows = await res.json().catch(() => []);
+          if (!Array.isArray(rows) || !rows.length || !rows[0] || !rows[0].workspace) {
+            const localWs = loadUserWorkspace(cleanEmail);
+            if (workspaceHasContent(localWs)) {
+              await syncCloudWorkspaceNow(false);
+            } else {
+              updateCloudSyncBadge('', 'Nube conectada • Sin respaldo previo');
+            }
+            if (forceOverwrite) {
+              showToast('Aún no había un respaldo previo en la nube para este correo.');
+            }
+            return false;
+          }
+
+          const remoteRow = rows[0];
+          const remoteWs = normalizeWorkspaceObject(remoteRow.workspace);
+          const localWs = loadUserWorkspace(cleanEmail);
+
+          const remoteTs = Date.parse(remoteRow.updated_at || remoteWs.lastCloudSyncAt || '');
+          const localTs = Date.parse(localWs.lastCloudSyncAt || '');
+          const localIsEmpty = !workspaceHasContent(localWs);
+          const remoteIsNewer = !isNaN(remoteTs) && (isNaN(localTs) || remoteTs > localTs);
+
+          if (forceOverwrite || localIsEmpty || remoteIsNewer) {
+            const mergedWs = {
+              ...remoteWs,
+              name: remoteWs.name || localWs.name,
+              isPro: remoteWs.isPro || localWs.isPro,
+              isRegisteredMerchantPro: remoteWs.isRegisteredMerchantPro || localWs.isRegisteredMerchantPro,
+              plan: (localWs.isPro && !remoteWs.isPro) ? localWs.plan : (remoteWs.plan || localWs.plan),
+              proExpiresAt: remoteWs.proExpiresAt || localWs.proExpiresAt,
+              lastCloudSyncAt: remoteRow.updated_at || new Date().toISOString()
+            };
+            if (Number(mergedWs.bcvRate) > 0) {
+              writeStoreItem(STORAGE_KEYS.bcvRate, String(mergedWs.bcvRate));
+            }
+            saveUserWorkspace(cleanEmail, mergedWs, false);
+            if (getSessionEmail().toLowerCase() === cleanEmail) {
+              renderAll();
+            }
+            updateCloudSyncBadge('', formatMinutesAgo(mergedWs.lastCloudSyncAt));
+            if (forceOverwrite || localIsEmpty) {
+              showToast('Datos restaurados desde tu respaldo en Supabase.');
+            }
+            return true;
+          } else {
+            updateCloudSyncBadge('', formatMinutesAgo(localWs.lastCloudSyncAt));
+            return false;
+          }
+        } catch {
+          clearTimeout(tid);
+          updateCloudSyncBadge('error', 'Sin conexión nube • Local OK');
+          if (forceOverwrite) {
+            showToast('No se pudo leer el respaldo en la nube en este momento.');
+          }
+          return false;
+        }
+      }
+      window.restoreCloudWorkspaceNow = restoreCloudWorkspaceNow;
 
       function scheduleCloudSync() {
         const email = getSessionEmail();
@@ -1797,11 +1950,11 @@
           updateCloudSyncBadge('offline', 'Guardado localmente');
           return;
         }
-        updateCloudSyncBadge('pending', 'Guardando...');
+        updateCloudSyncBadge('pending', 'Guardando en nube...');
         if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
         cloudSyncTimer = setTimeout(() => {
           syncCloudWorkspaceNow(false);
-        }, 1200);
+        }, 700);
       }
 
       function isApprovedStatus(statusVal) {
@@ -2119,55 +2272,11 @@
           try {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
-              const rawFiados = Array.isArray(parsed.fiados) ? parsed.fiados : [];
-              const normalizedFiados = rawFiados.map((f) => ({
-                ...f,
-                telefono: (f && f.telefono) || '',
-                direccion: f && f.direccion === 'yo_debo' ? 'yo_debo' : 'me_deben'
-              }));
-              const pm = parsed.pagoMovil && typeof parsed.pagoMovil === 'object' ? parsed.pagoMovil : {};
-              return {
-                name: parsed.name || '',
-                plan: parsed.plan || 'Plan Gratuito',
-                isPro: Boolean(parsed.isPro),
-                isRegisteredMerchantPro: Boolean(parsed.isRegisteredMerchantPro),
-                requestedTier: parsed.requestedTier || '',
-                proRequested: Boolean(parsed.proRequested),
-                proActivatedAt: parsed.proActivatedAt || '',
-                proExpiresAt: parsed.proExpiresAt || '',
-                bcvRate: Number(parsed.bcvRate || 0),
-                cloudAutoSync: parsed.cloudAutoSync !== false,
-                lastCloudSyncAt: parsed.lastCloudSyncAt || '',
-                pagoMovil: {
-                  bank: pm.bank || '',
-                  phone: pm.phone || '',
-                  idNumber: pm.idNumber || '',
-                  whatsapp: pm.whatsapp || ''
-                },
-                movimientos: Array.isArray(parsed.movimientos) ? parsed.movimientos : [],
-                productos: Array.isArray(parsed.productos) ? parsed.productos : [],
-                fiados: normalizedFiados
-              };
+              return normalizeWorkspaceObject(parsed);
             }
           } catch {}
         }
-        return {
-          name: '',
-          plan: 'Plan Gratuito',
-          isPro: false,
-          isRegisteredMerchantPro: false,
-          requestedTier: '',
-          proRequested: false,
-          proActivatedAt: '',
-          proExpiresAt: '',
-          bcvRate: 0,
-          cloudAutoSync: true,
-          lastCloudSyncAt: '',
-          pagoMovil: { bank: '', phone: '', idNumber: '', whatsapp: '' },
-          movimientos: [],
-          productos: [],
-          fiados: []
-        };
+        return normalizeWorkspaceObject({});
       }
 
       function saveUserWorkspace(email, data, triggerSync = true) {
@@ -2271,8 +2380,13 @@
           whatsapp: (document.getElementById('pm-whatsapp')?.value || '').trim()
         };
         ws.cloudAutoSync = Boolean(document.getElementById('cloud-auto-sync-toggle')?.checked);
-        saveUserWorkspace(email, ws, true);
-        showToast('Datos de Pago Móvil y sincronización guardados.');
+        saveUserWorkspace(email, ws, false);
+        if (ws.cloudAutoSync) {
+          syncCloudWorkspaceNow(true);
+        } else {
+          updateCloudSyncBadge('offline', 'Guardado localmente');
+          showToast('Datos de Pago Móvil guardados localmente.');
+        }
       };
 
       window.toggleCloudAutoSync = function (enabled) {
@@ -2857,7 +2971,7 @@
             proRequested: true,
             requestedTier: isReg ? 'registered' : 'pro',
             plan: isWorkspaceProActive(ws) ? ws.plan : pendingLabel
-          }, false);
+          }, true);
 
           const res = await sendRequestToEndpoint({
             email,
@@ -3037,14 +3151,24 @@
           const joinedAt = new Date().toLocaleDateString('es-VE');
           users.push({ name: displayName, email, passHash, joinedAt });
           saveUsers(users);
-          saveUserWorkspace(email, { ...loadUserWorkspace(email), name: displayName });
+          saveUserWorkspace(email, { ...loadUserWorkspace(email), name: displayName }, false);
           setSessionEmail(email);
           enterApp();
-          showToast('Cuenta registrada y guardada.');
+          showToast('Cuenta registrada. Sincronizando con la nube...');
+          await restoreCloudWorkspaceNow(false);
           syncPlanFromEndpoint(email, { notifyOnActivation: true });
         } else {
           if (!existing) {
-            showAuthAlert('No encontramos ese correo registrado. Selecciona "Crear cuenta" primero.');
+            const displayName = nameInput || email.split('@')[0];
+            users.push({ name: displayName, email, passHash, joinedAt: new Date().toLocaleDateString('es-VE') });
+            saveUsers(users);
+            setSessionEmail(email);
+            enterApp();
+            const restored = await restoreCloudWorkspaceNow(true);
+            if (!restored) {
+              showToast('Cuenta creada y conectada con la nube.');
+            }
+            syncPlanFromEndpoint(email, { notifyOnActivation: true });
             return;
           }
           if (existing.passHash && existing.passHash !== passHash) {
@@ -3052,8 +3176,8 @@
             return;
           }
           setSessionEmail(email);
-          saveUserWorkspace(email, loadUserWorkspace(email));
           enterApp();
+          await restoreCloudWorkspaceNow(false);
           syncPlanFromEndpoint(email, { notifyOnActivation: true });
         }
       };
@@ -3144,7 +3268,7 @@
         };
 
         ws.movimientos.unshift(nuevoMov);
-        saveUserWorkspace(email, ws);
+        saveUserWorkspace(email, ws, true);
 
         document.getElementById('mov-monto').value = '';
         document.getElementById('mov-desc').value = '';
@@ -3158,7 +3282,7 @@
         if (!email) return;
         const ws = loadUserWorkspace(email);
         ws.movimientos = ws.movimientos.filter((m) => m.id !== id);
-        saveUserWorkspace(email, ws);
+        saveUserWorkspace(email, ws, true);
         renderAll();
       };
 
@@ -3167,7 +3291,7 @@
         if (!email) return;
         const ws = loadUserWorkspace(email);
         if (!isWorkspaceProActive(ws)) {
-          showToast('El respaldo de transacciones está disponible en Plan PRO ($5/mes) y PRO Comercios ($10/mes).');
+          showToast('El respaldo JSON está disponible en Plan PRO ($5/mes) y PRO Comercios ($10/mes).');
           openProModal('pro');
           return;
         }
@@ -3189,7 +3313,7 @@
         a.download = `respaldo-minegocio-facil-${Date.now()}.json`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Respaldo descargado.');
+        showToast('Respaldo JSON descargado.');
       };
 
       window.triggerClientJsonImport = function () {
@@ -3235,7 +3359,7 @@
             if (parsed.cuenta && String(parsed.cuenta).toLowerCase() !== email.toLowerCase()) {
               showToast(`Nota: el respaldo era de ${parsed.cuenta}; se restauró en tu cuenta activa (${email}).`);
             } else {
-              showToast('Respaldo JSON restaurado correctamente.');
+              showToast('Respaldo JSON restaurado y sincronizado con la nube.');
             }
 
             const restoredFiados = hasFiados
@@ -3248,7 +3372,7 @@
               movimientos: hasMovs ? parsed.movimientos : ws.movimientos,
               productos: hasProds ? parsed.productos : ws.productos,
               fiados: restoredFiados
-            });
+            }, true);
             renderAll();
           } catch {
             showToast('No se pudo leer el JSON: verifica que el archivo no esté dañado.');
@@ -3300,7 +3424,7 @@
           precioVenta,
           stock
         });
-        saveUserWorkspace(email, ws);
+        saveUserWorkspace(email, ws, true);
 
         document.getElementById('prod-nombre').value = '';
         document.getElementById('prod-costo').value = '';
@@ -3320,7 +3444,7 @@
           }
           return p;
         });
-        saveUserWorkspace(email, ws);
+        saveUserWorkspace(email, ws, true);
         renderAll();
       };
 
@@ -3329,7 +3453,7 @@
         if (!email) return;
         const ws = loadUserWorkspace(email);
         ws.productos = ws.productos.filter((p) => p.id !== id);
-        saveUserWorkspace(email, ws);
+        saveUserWorkspace(email, ws, true);
         renderAll();
       };
 
@@ -3354,7 +3478,7 @@
           nota,
           fechaHora: formatCurrentDateTime()
         });
-        saveUserWorkspace(email, ws);
+        saveUserWorkspace(email, ws, true);
 
         document.getElementById('fiado-cliente').value = '';
         document.getElementById('fiado-monto').value = '';
@@ -3388,7 +3512,7 @@
           desc: detalleMov,
           fechaHora: formatCurrentDateTime()
         });
-        saveUserWorkspace(email, ws);
+        saveUserWorkspace(email, ws, true);
         renderAll();
         showToast(
           isYoDebo
@@ -3402,7 +3526,7 @@
         if (!email) return;
         const ws = loadUserWorkspace(email);
         ws.fiados = ws.fiados.filter((f) => f.id !== id);
-        saveUserWorkspace(email, ws);
+        saveUserWorkspace(email, ws, true);
         renderAll();
       };
 
@@ -3418,7 +3542,7 @@
           return 'El <strong>Plan PRO ($5/mes • 30 días)</strong> ofrece movimientos ilimitados, respaldo, restauración, impresión y soporte. Toca <strong>Plan PRO $5/mes</strong> para ver los datos de Pago Móvil y enviar tu comprobante por WhatsApp al <strong>0412-7359474</strong>.';
         }
         if (q.includes('correo') || q.includes('clave') || q.includes('cuenta') || q.includes('sesión') || q.includes('sesion')) {
-          return 'Tu cuenta se guarda con tu correo y clave personal. Desde la pestaña <strong>Usuario</strong> también puedes cambiar tu clave y configurar tus datos de Pago Móvil.';
+          return 'Tu cuenta se guarda con tu correo y clave personal, y tus datos se respaldan automáticamente en tu nube de Supabase (<strong>workspaces_nube</strong>). Desde <strong>Usuario</strong> también puedes restaurar desde la nube cuando lo necesites.';
         }
         if (q.includes('deben') || q.includes('debo') || q.includes('fiado') || q.includes('cobrar') || q.includes('pagar')) {
           return 'En <strong>Me deben / Yo debo</strong> anotas quién te debe (<strong>Me deben</strong>) y puedes usar <strong>Cobrar por WhatsApp</strong> con monto en $ y Bs. a tasa BCV + Pago Móvil. Al tocar <strong>Cobrar</strong> entra como <strong>Ingreso (+)</strong> y al tocar <strong>Pagar</strong> sale como <strong>Gasto (-)</strong>.';
@@ -3532,7 +3656,7 @@
         } else if (ws.lastCloudSyncAt) {
           updateCloudSyncBadge('', formatMinutesAgo(ws.lastCloudSyncAt));
         } else {
-          updateCloudSyncBadge('', 'Nube lista • Local OK');
+          updateCloudSyncBadge('', 'Nube Supabase lista');
         }
 
         const displayName = (currentUser && currentUser.name) || ws.name || email.split('@')[0];
@@ -3741,6 +3865,7 @@
         const savedUsers = getUsers();
         if (savedSession && savedUsers.some((u) => String(u.email || '').toLowerCase() === savedSession.toLowerCase())) {
           enterApp();
+          restoreCloudWorkspaceNow(false);
           syncPlanFromEndpoint(savedSession, { notifyOnActivation: false });
         } else {
           applyProTheme(null);
