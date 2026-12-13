@@ -9,6 +9,10 @@
   <meta name="theme-color" content="#064E3B" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Librerías para Excel (.xlsx multi-hoja) y PDF con tablas profesionales -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
       --emerald-dark: #064E3B;
@@ -24,6 +28,8 @@
       --border: #CBD5E1;
       --danger: #B91C1C;
       --danger-soft: #FEF2F2;
+      --whatsapp: #16A34A;
+      --whatsapp-hover: #15803D;
       --shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.09), 0 4px 10px -3px rgba(15, 23, 42, 0.05);
       --gold-glow: 0 0 0 1px rgba(212, 175, 55, 0.45), 0 8px 20px -4px rgba(212, 175, 55, 0.24);
     }
@@ -433,6 +439,23 @@
       color: #5C4300;
     }
 
+    .btn-whatsapp {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--whatsapp);
+      color: #FFFFFF;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--whatsapp-hover);
+    }
+
     .alert-box {
       padding: 11px 13px;
       border-radius: 10px;
@@ -523,6 +546,31 @@
     .user-strip strong {
       color: var(--gold-bright);
     }
+
+    .sync-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(4, 34, 26, 0.65);
+      border: 1px solid rgba(229, 193, 88, 0.5);
+      color: #FDE68A;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10B981;
+      display: inline-block;
+    }
+
+    .sync-dot.pending { background: #F59E0B; }
+    .sync-dot.offline { background: #94A3B8; }
+    .sync-dot.error { background: #EF4444; }
 
     .card {
       background: var(--surface);
@@ -646,6 +694,7 @@
       margin-bottom: 9px;
       gap: 10px;
       font-size: 13.5px;
+      flex-wrap: wrap;
     }
 
     .list-item small {
@@ -947,6 +996,9 @@
         grid-template-columns: 1fr;
         max-width: 460px;
       }
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (min-width: 900px) {
@@ -1043,7 +1095,8 @@
       .modal-backdrop,
       #toast-banner,
       .card-gold-accent form,
-      #lista-movimientos .btn-mini {
+      #lista-movimientos .btn-mini,
+      #lista-movimientos .btn-outline-gold {
         display: none !important;
       }
       #app-shell {
@@ -1231,6 +1284,10 @@
             </div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <span class="sync-status-pill" id="cloud-sync-pill" onclick="syncCloudWorkspaceNow(true)" style="cursor:pointer;" title="Toca para sincronizar ahora">
+              <span class="sync-dot offline" id="cloud-sync-dot"></span>
+              <span id="cloud-sync-label">Guardado localmente</span>
+            </span>
             <button type="button" class="plan-pro-btn" onclick="openProModal('pro')">★ Plan PRO $5/mes</button>
             <button type="button" class="plan-pro-btn" style="font-size:11.5px; padding:6px 11px;" onclick="openProModal('registered')">✦ PRO Comercios $10/mes</button>
           </div>
@@ -1320,7 +1377,9 @@
           <div class="card-title">
             <span>Movimientos (fecha y hora)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn-outline-gold" onclick="handleProBackupTransactions()">Respaldar</button>
+              <button type="button" class="btn-outline-gold" onclick="exportGeneralExcel()">Exportar Excel (.xlsx / .csv)</button>
+              <button type="button" class="btn-mini gold" onclick="exportGeneralPDF()">Exportar PDF</button>
+              <button type="button" class="btn-outline-gold" onclick="handleProBackupTransactions()">Respaldar JSON</button>
               <button type="button" class="btn-outline-gold" onclick="triggerClientJsonImport()">Importar</button>
               <button type="button" class="btn-mini" onclick="handleProPrintMovements()">Imprimir</button>
               <input type="file" id="client-import-json-input" accept=".json,application/json" style="display:none;" onchange="handleProImportTransactions(event)" />
@@ -1331,12 +1390,41 @@
 
         <div class="card card-gold-accent" id="libros-contables-card">
           <div class="card-title">
-            <span>Libro Diario y Libro Mayor</span>
+            <span>Libro Diario, Libro Mayor y Paquete Contador</span>
             <span class="badge-gold" id="libros-tier-badge">PRO Comercios ($10/mes)</span>
           </div>
           <p class="helper-note" style="margin-bottom:10px;">
             Herramienta organizativa y referencial para comercios registrados. Valida tus obligaciones fiscales y contables formales con tu contador o normativa vigente.
           </p>
+
+          <div class="row-2" style="margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="accountant-month">Mes</label>
+              <select id="accountant-month" class="input-control">
+                <option value="0">Enero</option>
+                <option value="1">Febrero</option>
+                <option value="2">Marzo</option>
+                <option value="3">Abril</option>
+                <option value="4">Mayo</option>
+                <option value="5">Junio</option>
+                <option value="6">Julio</option>
+                <option value="7">Agosto</option>
+                <option value="8">Septiembre</option>
+                <option value="9">Octubre</option>
+                <option value="10">Noviembre</option>
+                <option value="11">Diciembre</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="accountant-year">Año</label>
+              <input type="number" id="accountant-year" class="input-control" value="2026" min="2023" max="2035" />
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary-gold" style="margin-bottom:12px;" onclick="downloadAccountantPackage()">
+            Descargar Paquete Mensual para Contador (Excel + PDF)
+          </button>
+
           <div class="row-2" style="margin-bottom:12px;">
             <button type="button" class="btn-emerald" id="btn-ver-libro-diario" onclick="switchLibroView('diario')">Libro Diario</button>
             <button type="button" class="btn-outline-gold" id="btn-ver-libro-mayor" onclick="switchLibroView('mayor')">Libro Mayor</button>
@@ -1379,7 +1467,13 @@
         </div>
 
         <div class="card">
-          <div class="card-title"><span>Inventario de productos</span></div>
+          <div class="card-title">
+            <span>Inventario de productos</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-outline-gold" onclick="exportGeneralExcel()">Exportar Excel (.xlsx / .csv)</button>
+              <button type="button" class="btn-mini gold" onclick="exportGeneralPDF()">Exportar PDF</button>
+            </div>
+          </div>
           <div id="lista-inventario"></div>
         </div>
       </section>
@@ -1408,9 +1502,15 @@
               <label for="fiado-cliente" id="fiado-cliente-label">Cliente que me debe</label>
               <input type="text" id="fiado-cliente" class="input-control" required placeholder="Nombre del cliente o proveedor" />
             </div>
-            <div class="form-group">
-              <label for="fiado-nota">Detalle</label>
-              <input type="text" id="fiado-nota" class="input-control" placeholder="Ej. 2 productos pendientes o compra de mercancía" />
+            <div class="row-2">
+              <div class="form-group">
+                <label for="fiado-telefono">Teléfono WhatsApp (opcional)</label>
+                <input type="tel" id="fiado-telefono" class="input-control" placeholder="Ej. 0414-1234567" />
+              </div>
+              <div class="form-group">
+                <label for="fiado-nota">Detalle</label>
+                <input type="text" id="fiado-nota" class="input-control" placeholder="Ej. 2 productos pendientes" />
+              </div>
             </div>
             <button type="submit" class="btn-primary-gold" id="fiado-submit-btn">Guardar en Me deben</button>
           </form>
@@ -1515,12 +1615,41 @@
       <section id="tab-usuario" class="tab-panel">
         <div class="card card-gold-accent">
           <div class="card-title">
-            <span>Mi perfil</span>
+            <span>Mi perfil, nube y Pago Móvil</span>
             <span class="badge-gold" id="profile-plan-pill">Gratuito</span>
           </div>
           <p style="font-size:13.5px; margin-bottom:7px;"><strong>Nombre / Negocio:</strong> <span id="prof-name">-</span></p>
           <p style="font-size:13.5px; margin-bottom:7px;"><strong>Correo de acceso:</strong> <span id="prof-email">-</span></p>
-          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;" id="prof-subscription-detail">Plan Gratuito: hasta 15 movimientos registrados. Activa el Plan PRO ($5/mes) para 1 mes ilimitado (30 días).</p>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;" id="prof-subscription-detail">Plan Gratuito: hasta 15 movimientos registrados. Activa el Plan PRO ($5/mes) para 1 mes ilimitado (30 días).</p>
+
+          <div style="margin-bottom:14px; padding:12px; border-radius:12px; background:var(--gold-soft); border:1px solid rgba(212,175,55,0.65);">
+            <div style="font-size:13px; font-weight:800; color:var(--emerald-dark); margin-bottom:8px;">Datos de Pago Móvil del comercio (para cobros por WhatsApp)</div>
+            <div class="row-2" style="margin-bottom:8px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="pm-bank">Banco</label>
+                <input type="text" id="pm-bank" class="input-control" placeholder="Ej. 0102 - Banco de Venezuela" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="pm-phone">Teléfono Pago Móvil</label>
+                <input type="tel" id="pm-phone" class="input-control" placeholder="Ej. 0414-1234567" />
+              </div>
+            </div>
+            <div class="row-2" style="margin-bottom:8px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="pm-id">Cédula / RIF</label>
+                <input type="text" id="pm-id" class="input-control" placeholder="Ej. V-12345678 o J-12345678-0" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="pm-whatsapp">WhatsApp del comercio</label>
+                <input type="tel" id="pm-whatsapp" class="input-control" placeholder="Ej. 0414-1234567" />
+              </div>
+            </div>
+            <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:var(--emerald-dark); margin-bottom:8px; cursor:pointer;">
+              <input type="checkbox" id="cloud-auto-sync-toggle" checked onchange="toggleCloudAutoSync(this.checked)" />
+              <span>Sincronización automática en la nube al guardar cambios</span>
+            </label>
+            <button type="button" class="btn-primary-gold" onclick="saveCommercePagoMovil()">Guardar Pago Móvil y sincronizar</button>
+          </div>
 
           <div class="row-2">
             <button type="button" class="btn-primary-gold" onclick="openProModal('pro')">Activar Plan PRO</button>
@@ -1558,7 +1687,7 @@
         <div class="card">
           <div class="card-title"><span>Privacidad y derechos de autor</span></div>
           <p style="font-size:13px; color:var(--text-muted); line-height:1.55; margin-bottom:10px;">
-            Tus registros de caja, inventario, precios y cuentas de Me deben / Yo debo pertenecen únicamente a tu cuenta en este dispositivo.
+            Tus registros de caja, inventario, precios y cuentas de Me deben / Yo debo se guardan localmente en tu navegador y se respaldan en la nube asociada a tu correo cuando la sincronización está activa.
           </p>
           <p style="font-size:12.5px; color:var(--emerald-dark); font-weight:700;">
             © 2026 MiNegocio Fácil — Desarrollada por Grebis Del Valle Ramos Chinchilla. Todos los derechos reservados.
@@ -1640,7 +1769,7 @@
         Número para enviar el comprobante por WhatsApp: <strong>0412-7359474</strong>
       </div>
 
-      <button type="button" class="btn-emerald" onclick="simulateProActivation()">
+      <button type="button" class="btn-emerald" id="btn-submit-pro-request" onclick="simulateProActivation()">
         Solicitar activación PRO (registrar solicitud)
       </button>
     </div>
@@ -1669,7 +1798,8 @@
     window.__MNF_CLIENT_CONFIG__ = {
       supabaseUrl: 'https://tngcejejglxtoytszibbl.supabase.co',
       supabasePublishableKey: 'sb_publishable_3ZLc3SgkK-I-z_kjmuqMqg_7mvFnsyv',
-      requestApiEndpoint: 'https://tngcejejglxtoytszibbl.supabase.co/functions/v1/solicitudes'
+      requestApiEndpoint: 'https://tngcejejglxtoytszibbl.supabase.co/functions/v1/solicitudes',
+      cloudBackupEndpoint: '' // Opcional: URL de Edge Function o tabla REST para respaldo en nube
     };
   </script>
 
@@ -1678,19 +1808,23 @@
       const CLIENT_RUNTIME_CONFIG = window.__MNF_CLIENT_CONFIG__ || {
         supabaseUrl: '',
         supabasePublishableKey: '',
-        requestApiEndpoint: ''
+        requestApiEndpoint: '',
+        cloudBackupEndpoint: ''
       };
 
       const WHATSAPP_NUMBER = '584127359474';
       const SYNC_CHANNEL_NAME = 'mnf_sync_channel_v1';
       const FREE_MOVEMENTS_LIMIT = 15;
       const PRO_DURATION_DAYS = 30;
+      const LEGAL_ACCOUNTANT_NOTICE =
+        'AVISO LEGAL: Este paquete mensual es una herramienta de apoyo administrativo y referencial generada por MiNegocio Fácil. Sus cálculos de Libro Diario, Libro Mayor e IVA (16%) deben ser revisados y validados por un Contador Público Colegiado conforme a la normativa vigente.';
 
       const STORAGE_KEYS = {
         users: 'mnf_users_v1',
         session: 'mnf_session_v1',
         dataPrefix: 'mnf_data_',
-        bcvRate: 'mnf_control_bcv_v4'
+        bcvRate: 'mnf_control_bcv_v4',
+        pendingRequests: 'mnf_pending_requests_v1'
       };
 
       const MEMORY_STORE = {
@@ -1712,6 +1846,8 @@
       let activeFiadoFilter = 'todos';
       let selectedProTier = 'pro';
       let isSyncingRemotePlan = false;
+      let isSendingRequest = false;
+      let cloudSyncTimer = null;
 
       function syncBodyAuthState(isLoggedIn) {
         if (document.body) {
@@ -1736,9 +1872,39 @@
         const key = String(CLIENT_RUNTIME_CONFIG.supabasePublishableKey || '').trim();
         if (key) {
           headers['apikey'] = key;
-          headers['Authorization'] = `Bearer ${key}`;
+          // Evita enviar Bearer con clave no-JWT si la Edge Function espera solo apikey o JWT válido
+          if (key.split('.').length === 3) {
+            headers['Authorization'] = `Bearer ${key}`;
+          }
         }
         return headers;
+      }
+
+      function queuePendingRequest(payload) {
+        try {
+          const list = JSON.parse(readStoreItem(STORAGE_KEYS.pendingRequests) || '[]');
+          const safeList = Array.isArray(list) ? list : [];
+          safeList.push({ ...payload, queuedAt: new Date().toISOString() });
+          writeStoreItem(STORAGE_KEYS.pendingRequests, JSON.stringify(safeList));
+        } catch {}
+      }
+
+      function updateCloudSyncBadge(stateClass, labelText) {
+        const dot = document.getElementById('cloud-sync-dot');
+        const lbl = document.getElementById('cloud-sync-label');
+        if (dot) dot.className = `sync-dot ${stateClass || 'offline'}`;
+        if (lbl) lbl.textContent = labelText || 'Guardado localmente';
+      }
+
+      function formatMinutesAgo(isoStr) {
+        if (!isoStr) return 'Guardado localmente';
+        const ms = Date.now() - Date.parse(isoStr);
+        if (isNaN(ms) || ms < 0) return 'Guardado localmente';
+        const mins = Math.floor(ms / 60000);
+        if (mins < 1) return 'Sincronizado hace <1 min';
+        if (mins < 60) return `Sincronizado hace ${mins} min`;
+        const hrs = Math.floor(mins / 60);
+        return `Sincronizado hace ${hrs} h`;
       }
 
       async function sendRequestToEndpoint({ email, name, plan, eventName }) {
@@ -1750,40 +1916,119 @@
 
         if (!cleanEmail) {
           showToast('No se encontró un correo válido para registrar la solicitud.');
-          return false;
+          return { ok: false, queued: false };
         }
 
+        const payload = {
+          email: cleanEmail,
+          name: cleanName,
+          plan: cleanPlan,
+          event: cleanEvent,
+          status: 'pendiente',
+          source: window.location.origin || 'web'
+        };
+
         if (!endpoint) {
-          return true;
+          return { ok: true, queued: false };
         }
 
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
 
         try {
           const response = await fetch(endpoint, {
             method: 'POST',
+            mode: 'cors',
             signal: controller.signal,
             headers: getSupabaseHeaders(),
-            body: JSON.stringify({
-              email: cleanEmail,
-              name: cleanName,
-              plan: cleanPlan,
-              event: cleanEvent,
-              status: 'pendiente'
-            })
+            body: JSON.stringify(payload)
           });
           clearTimeout(timeoutId);
+
           if (!response.ok) {
-            showToast('No se pudo enviar la solicitud al servicio remoto.');
-            return false;
+            const errText = await response.text().catch(() => '');
+            queuePendingRequest(payload);
+            showToast(`Supabase respondió HTTP ${response.status}. Solicitud guardada en cola local.`);
+            return { ok: false, queued: true, detail: errText };
           }
-          return true;
-        } catch {
+          return { ok: true, queued: false };
+        } catch (err) {
           clearTimeout(timeoutId);
-          showToast('Error de red al enviar la solicitud.');
-          return false;
+          queuePendingRequest(payload);
+          const isTimeout = err && err.name === 'AbortError';
+          showToast(
+            isTimeout
+              ? 'Tiempo de espera agotado con Supabase. Solicitud guardada localmente.'
+              : 'Error de red/CORS con Supabase. Solicitud guardada localmente; envía tu capture por WhatsApp.'
+          );
+          return { ok: false, queued: true };
         }
+      }
+
+      async function syncCloudWorkspaceNow(showFeedback = false) {
+        const email = getSessionEmail();
+        if (!email) return;
+        const ws = loadUserWorkspace(email);
+        const nowIso = new Date().toISOString();
+
+        if (ws.cloudAutoSync === false) {
+          updateCloudSyncBadge('offline', 'Guardado localmente');
+          if (showFeedback) showToast('Sincronización en la nube desactivada en Mi Perfil.');
+          return;
+        }
+
+        updateCloudSyncBadge('pending', 'Sincronizando...');
+        const backupUrl = String(CLIENT_RUNTIME_CONFIG.cloudBackupEndpoint || '').trim();
+
+        if (backupUrl) {
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 10000);
+          try {
+            const res = await fetch(backupUrl, {
+              method: 'POST',
+              mode: 'cors',
+              signal: controller.signal,
+              headers: getSupabaseHeaders(),
+              body: JSON.stringify({
+                email: email.toLowerCase(),
+                updated_at: nowIso,
+                workspace: ws
+              })
+            });
+            clearTimeout(tid);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            ws.lastCloudSyncAt = nowIso;
+            saveUserWorkspace(email, ws);
+            updateCloudSyncBadge('', formatMinutesAgo(nowIso));
+            if (showFeedback) showToast('Respaldo en la nube actualizado.');
+            return;
+          } catch {
+            clearTimeout(tid);
+            updateCloudSyncBadge('error', 'Error nube • Local OK');
+            if (showFeedback) showToast('Sin conexión a nube; tus datos están seguros localmente.');
+            return;
+          }
+        }
+
+        ws.lastCloudSyncAt = nowIso;
+        saveUserWorkspace(email, ws);
+        updateCloudSyncBadge('', formatMinutesAgo(nowIso));
+        if (showFeedback) showToast('Datos guardados y listos para respaldo en la nube.');
+      }
+
+      function scheduleCloudSync() {
+        const email = getSessionEmail();
+        if (!email) return;
+        const ws = loadUserWorkspace(email);
+        if (ws.cloudAutoSync === false) {
+          updateCloudSyncBadge('offline', 'Guardado localmente');
+          return;
+        }
+        updateCloudSyncBadge('pending', 'Guardando...');
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => {
+          syncCloudWorkspaceNow(false);
+        }, 1200);
       }
 
       function isApprovedStatus(statusVal) {
@@ -1811,6 +2056,7 @@
           const url = `${endpoint}${endpoint.includes('?') ? '&' : '?'}email=${encodeURIComponent(cleanEmail)}`;
           const response = await fetch(url, {
             method: 'GET',
+            mode: 'cors',
             signal: controller.signal,
             headers: getSupabaseHeaders()
           });
@@ -1875,7 +2121,7 @@
           if (toastTimer) clearTimeout(toastTimer);
           toastTimer = setTimeout(() => {
             el.style.display = 'none';
-          }, 3600);
+          }, 4200);
         } catch {}
       }
 
@@ -2103,8 +2349,10 @@
               const rawFiados = Array.isArray(parsed.fiados) ? parsed.fiados : [];
               const normalizedFiados = rawFiados.map((f) => ({
                 ...f,
+                telefono: (f && f.telefono) || '',
                 direccion: f && f.direccion === 'yo_debo' ? 'yo_debo' : 'me_deben'
               }));
+              const pm = parsed.pagoMovil && typeof parsed.pagoMovil === 'object' ? parsed.pagoMovil : {};
               return {
                 name: parsed.name || '',
                 plan: parsed.plan || 'Plan Gratuito',
@@ -2115,6 +2363,14 @@
                 proActivatedAt: parsed.proActivatedAt || '',
                 proExpiresAt: parsed.proExpiresAt || '',
                 bcvRate: Number(parsed.bcvRate || 0),
+                cloudAutoSync: parsed.cloudAutoSync !== false,
+                lastCloudSyncAt: parsed.lastCloudSyncAt || '',
+                pagoMovil: {
+                  bank: pm.bank || '',
+                  phone: pm.phone || '',
+                  idNumber: pm.idNumber || '',
+                  whatsapp: pm.whatsapp || ''
+                },
                 movimientos: Array.isArray(parsed.movimientos) ? parsed.movimientos : [],
                 productos: Array.isArray(parsed.productos) ? parsed.productos : [],
                 fiados: normalizedFiados
@@ -2132,13 +2388,16 @@
           proActivatedAt: '',
           proExpiresAt: '',
           bcvRate: 0,
+          cloudAutoSync: true,
+          lastCloudSyncAt: '',
+          pagoMovil: { bank: '', phone: '', idNumber: '', whatsapp: '' },
           movimientos: [],
           productos: [],
           fiados: []
         };
       }
 
-      function saveUserWorkspace(email, data) {
+      function saveUserWorkspace(email, data, triggerSync = true) {
         if (!email) return;
         const users = getUsers();
         const foundUser = users.find((u) => String(u.email || '').toLowerCase() === String(email).toLowerCase());
@@ -2147,6 +2406,7 @@
           name: (foundUser && foundUser.name) || data.name || String(email).split('@')[0]
         };
         writeStoreItem(getUserDataKey(email), JSON.stringify(enriched));
+        if (triggerSync) scheduleCloudSync();
       }
 
       function getBcvRate() {
@@ -2171,6 +2431,433 @@
         const bsStr = fmtBs(num);
         return bsStr ? `${usdStr} (${bsStr})` : usdStr;
       }
+
+      function sanitizeVzPhone(rawPhone) {
+        if (!rawPhone) return '';
+        let digits = String(rawPhone).replace(/\D/g, '');
+        if (digits.startsWith('0')) {
+          digits = '58' + digits.slice(1);
+        } else if (digits.length === 10 && digits.startsWith('4')) {
+          digits = '58' + digits;
+        }
+        return digits;
+      }
+
+      window.chargeDebtByWhatsApp = function (fiadoId) {
+        const email = getSessionEmail();
+        if (!email) return;
+        const ws = loadUserWorkspace(email);
+        const debt = ws.fiados.find((f) => f.id === fiadoId);
+        if (!debt) return;
+
+        const rate = getBcvRate() || 1;
+        const usdVal = Number(debt.monto || 0);
+        const bsFormatted = (usdVal * rate).toLocaleString('es-VE', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+
+        const users = getUsers();
+        const currentUser = users.find((u) => String(u.email || '').toLowerCase() === email.toLowerCase());
+        const businessName = (currentUser && currentUser.name) || ws.name || 'MiNegocio Fácil';
+        const pm = ws.pagoMovil || {};
+
+        const lines = [
+          `Hola *${debt.cliente}*, te saludamos de *${businessName}*. 👋`,
+          ``,
+          `Te compartimos el recordatorio de tu saldo pendiente:`,
+          `• *Concepto:* ${debt.nota || 'Saldo pendiente'}`,
+          `• *Monto en USD:* $${usdVal.toFixed(2)}`,
+          `• *Monto en Bs. (Tasa BCV Bs. ${rate.toFixed(2)}):* Bs. ${bsFormatted}`,
+          ``,
+          `📲 *Datos para Pago Móvil:*`,
+          `• *Banco:* ${pm.bank || 'Por confirmar'}`,
+          `• *Teléfono:* ${pm.phone || 'Por confirmar'}`,
+          `• *Cédula / RIF:* ${pm.idNumber || 'Por confirmar'}`,
+          `• *Monto a transferir:* Bs. ${bsFormatted}`,
+          ``,
+          `¡Muchas gracias! Quedamos atentos a tu comprobante. 🙏`
+        ];
+
+        const cleanPhone = sanitizeVzPhone(debt.telefono);
+        const url = cleanPhone
+          ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(lines.join('\n'))}`
+          : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+
+        window.open(url, '_blank', 'noopener,noreferrer');
+      };
+
+      window.saveCommercePagoMovil = function () {
+        const email = getSessionEmail();
+        if (!email) return;
+        const ws = loadUserWorkspace(email);
+        ws.pagoMovil = {
+          bank: (document.getElementById('pm-bank')?.value || '').trim(),
+          phone: (document.getElementById('pm-phone')?.value || '').trim(),
+          idNumber: (document.getElementById('pm-id')?.value || '').trim(),
+          whatsapp: (document.getElementById('pm-whatsapp')?.value || '').trim()
+        };
+        ws.cloudAutoSync = Boolean(document.getElementById('cloud-auto-sync-toggle')?.checked);
+        saveUserWorkspace(email, ws, true);
+        showToast('Datos de Pago Móvil y sincronización guardados.');
+      };
+
+      window.toggleCloudAutoSync = function (enabled) {
+        const email = getSessionEmail();
+        if (!email) return;
+        const ws = loadUserWorkspace(email);
+        ws.cloudAutoSync = Boolean(enabled);
+        saveUserWorkspace(email, ws, Boolean(enabled));
+        if (!enabled) {
+          updateCloudSyncBadge('offline', 'Guardado localmente');
+        }
+      };
+
+      function getExecutiveTotals(ws) {
+        const rate = getBcvRate() || 0;
+        const ingresos = ws.movimientos.filter((m) => m.tipo === 'ingreso').reduce((a, m) => a + Number(m.monto || 0), 0);
+        const gastos = ws.movimientos.filter((m) => m.tipo !== 'ingreso').reduce((a, m) => a + Number(m.monto || 0), 0);
+        const balance = ingresos - gastos;
+        const porCobrar = ws.fiados.filter((f) => f.direccion !== 'yo_debo').reduce((a, f) => a + Number(f.monto || 0), 0);
+        const porPagar = ws.fiados.filter((f) => f.direccion === 'yo_debo').reduce((a, f) => a + Number(f.monto || 0), 0);
+        const valorInventario = ws.productos.reduce((a, p) => a + Number(p.stock || 0) * Number(p.precioVenta || 0), 0);
+        return { rate, ingresos, gastos, balance, porCobrar, porPagar, valorInventario };
+      }
+
+      window.exportGeneralExcel = function () {
+        const email = getSessionEmail();
+        if (!email) return;
+        const wsData = loadUserWorkspace(email);
+        if (typeof XLSX === 'undefined') {
+          showToast('Librería Excel no disponible en este momento.');
+          return;
+        }
+        const users = getUsers();
+        const u = users.find((x) => String(x.email || '').toLowerCase() === email.toLowerCase());
+        const bizName = (u && u.name) || wsData.name || 'MiNegocio Fácil';
+        const tot = getExecutiveTotals(wsData);
+        const wb = XLSX.utils.book_new();
+
+        const resumenAoa = [
+          [`REPORTE GENERAL — ${bizName.toUpperCase()}`],
+          ['Fecha generación:', new Date().toLocaleDateString('es-VE'), 'Tasa BCV:', tot.rate > 0 ? `Bs. ${tot.rate.toFixed(2)}` : 'No configurada'],
+          [],
+          ['INDICADOR', 'MONTO USD ($)', 'MONTO BOLÍVARES (Bs.)'],
+          ['Ingresos', tot.ingresos, tot.rate ? Number((tot.ingresos * tot.rate).toFixed(2)) : 'N/A'],
+          ['Gastos / Salidas', tot.gastos, tot.rate ? Number((tot.gastos * tot.rate).toFixed(2)) : 'N/A'],
+          ['Balance Neto', tot.balance, tot.rate ? Number((tot.balance * tot.rate).toFixed(2)) : 'N/A'],
+          ['Me deben (Por cobrar)', tot.porCobrar, tot.rate ? Number((tot.porCobrar * tot.rate).toFixed(2)) : 'N/A'],
+          ['Yo debo (Por pagar)', tot.porPagar, tot.rate ? Number((tot.porPagar * tot.rate).toFixed(2)) : 'N/A'],
+          ['Inventario Valorizado', tot.valorInventario, tot.rate ? Number((tot.valorInventario * tot.rate).toFixed(2)) : 'N/A']
+        ];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resumenAoa), 'Resumen');
+
+        const movAoa = [
+          ['Fecha y Hora', 'Tipo', 'Concepto', 'Subtotal ($)', 'IVA ($)', 'Total ($)', 'Total (Bs.)'],
+          ...wsData.movimientos.map((m) => [
+            m.fechaHora || '',
+            m.tipo === 'ingreso' ? 'INGRESO' : 'GASTO',
+            m.desc || '',
+            Number(m.subtotal ?? m.monto ?? 0),
+            Number(m.ivaMonto || 0),
+            Number(m.monto || 0),
+            tot.rate ? Number((Number(m.monto || 0) * tot.rate).toFixed(2)) : 'N/A'
+          ])
+        ];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(movAoa), 'Movimientos');
+
+        const invAoa = [
+          ['Producto', 'Stock', 'Costo Unit ($)', 'Ganancia (%)', 'Precio Venta ($)', 'Precio Venta (Bs.)', 'Total Valor ($)'],
+          ...wsData.productos.map((p) => [
+            p.nombre || '',
+            Number(p.stock || 0),
+            Number(p.costo || 0),
+            Number(p.margen || 0),
+            Number(p.precioVenta || 0),
+            tot.rate ? Number((Number(p.precioVenta || 0) * tot.rate).toFixed(2)) : 'N/A',
+            Number((Number(p.stock || 0) * Number(p.precioVenta || 0)).toFixed(2))
+          ])
+        ];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(invAoa), 'Inventario');
+
+        const safeName = bizName.replace(/[^a-zA-Z0-9]/g, '_');
+        XLSX.writeFile(wb, `MiNegocioFacil_${safeName}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        showToast('Archivo Excel (.xlsx) descargado.');
+      };
+
+      window.exportGeneralPDF = function () {
+        const email = getSessionEmail();
+        if (!email) return;
+        const wsData = loadUserWorkspace(email);
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('Librería PDF no disponible en este momento.');
+          return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const users = getUsers();
+        const u = users.find((x) => String(x.email || '').toLowerCase() === email.toLowerCase());
+        const bizName = (u && u.name) || wsData.name || 'MiNegocio Fácil';
+        const tot = getExecutiveTotals(wsData);
+        const rateStr = tot.rate > 0 ? `Bs. ${tot.rate.toFixed(2)}` : 'No configurada';
+
+        doc.setFillColor(6, 78, 59);
+        doc.rect(0, 0, 210, 30, 'F');
+        doc.setTextColor(229, 193, 88);
+        doc.setFontSize(16);
+        doc.text(bizName.toUpperCase(), 14, 14);
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(9.5);
+        doc.text(`Fecha: ${new Date().toLocaleDateString('es-VE')} | Tasa BCV: ${rateStr}`, 14, 23);
+
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(11.5);
+        doc.text('Resumen Financiero y Cuentas', 14, 39);
+
+        doc.autoTable({
+          startY: 43,
+          head: [['Rubro', 'Monto en $ y Bs.']],
+          body: [
+            ['Ingresos', fmtMoney(tot.ingresos)],
+            ['Gastos / Salidas', fmtMoney(tot.gastos)],
+            ['Balance Neto', fmtMoney(tot.balance)],
+            ['Me deben (Por cobrar)', fmtMoney(tot.porCobrar)],
+            ['Yo debo (Por pagar)', fmtMoney(tot.porPagar)],
+            ['Inventario Valorizado', fmtMoney(tot.valorInventario)]
+          ],
+          headStyles: { fillColor: [212, 175, 55], textColor: [6, 46, 35] }
+        });
+
+        doc.text('Movimientos Registrados', 14, doc.lastAutoTable.finalY + 9);
+        doc.autoTable({
+          startY: doc.lastAutoTable.finalY + 13,
+          head: [['Fecha/Hora', 'Tipo', 'Concepto', 'Monto']],
+          body: wsData.movimientos.map((m) => [
+            m.fechaHora || '',
+            m.tipo === 'ingreso' ? 'Ingreso (+)' : 'Gasto (-)',
+            m.desc || '',
+            fmtMoney(m.monto)
+          ]),
+          headStyles: { fillColor: [6, 78, 59], textColor: [255, 255, 255] },
+          styles: { fontSize: 8 }
+        });
+
+        doc.text('Inventario Detallado', 14, doc.lastAutoTable.finalY + 9);
+        doc.autoTable({
+          startY: doc.lastAutoTable.finalY + 13,
+          head: [['Producto', 'Stock', 'Precio Venta', 'Total']],
+          body: wsData.productos.map((p) => [
+            p.nombre || '',
+            String(p.stock || 0),
+            fmtMoney(p.precioVenta),
+            fmtMoney(Number(p.stock || 0) * Number(p.precioVenta || 0))
+          ]),
+          headStyles: { fillColor: [212, 175, 55], textColor: [6, 46, 35] },
+          styles: { fontSize: 8 }
+        });
+
+        const safeName = bizName.replace(/[^a-zA-Z0-9]/g, '_');
+        doc.save(`Reporte_${safeName}_${new Date().toISOString().slice(0, 10)}.pdf`);
+        showToast('Reporte PDF descargado.');
+      };
+
+      function matchesMonthYear(fechaHoraStr, targetMonth, targetYear) {
+        if (!fechaHoraStr) return true;
+        // Formato esperado es-VE: DD/MM/YYYY • HH:MM:SS o YYYY-MM-DD
+        const veMatch = String(fechaHoraStr).match(/(\d{2})\/(\d{2})\/(\d{4})/);
+        if (veMatch) {
+          const m = Number(veMatch[2]) - 1;
+          const y = Number(veMatch[3]);
+          return m === Number(targetMonth) && y === Number(targetYear);
+        }
+        const isoMatch = String(fechaHoraStr).match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (isoMatch) {
+          const y = Number(isoMatch[1]);
+          const m = Number(isoMatch[2]) - 1;
+          return m === Number(targetMonth) && y === Number(targetYear);
+        }
+        return true;
+      }
+
+      window.downloadAccountantPackage = function () {
+        const email = getSessionEmail();
+        if (!email) return;
+        const wsData = loadUserWorkspace(email);
+        if (!isRegisteredMerchantPro(wsData)) {
+          showToast('El Paquete Mensual para Contador es exclusivo de PRO Comercios ($10/mes).');
+          openProModal('registered');
+          return;
+        }
+
+        const monthIdx = Number(document.getElementById('accountant-month')?.value ?? new Date().getMonth());
+        const yearVal = Number(document.getElementById('accountant-year')?.value ?? new Date().getFullYear());
+        const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        const periodTitle = `${monthNames[monthIdx] || 'Mes'} ${yearVal}`;
+
+        const users = getUsers();
+        const u = users.find((x) => String(x.email || '').toLowerCase() === email.toLowerCase());
+        const bizName = (u && u.name) || wsData.name || 'MiNegocio Fácil';
+        const rate = getBcvRate() || 1;
+
+        const filteredMovs = wsData.movimientos.filter((m) => matchesMonthYear(m.fechaHora, monthIdx, yearVal));
+
+        // 1. Libro Diario
+        const diarioRows = filteredMovs.map((m) => {
+          const totalUsd = Number(m.monto || 0);
+          const totalBs = Number((totalUsd * rate).toFixed(2));
+          const esIng = m.tipo === 'ingreso';
+          return {
+            fechaHora: m.fechaHora || '',
+            concepto: m.desc || '',
+            cuenta: esIng ? 'Caja / Ingresos por Ventas' : 'Gastos / Salidas Operativas',
+            debeBs: esIng ? totalBs : 0,
+            haberBs: esIng ? 0 : totalBs,
+            usd: totalUsd,
+            tasa: rate
+          };
+        });
+
+        // 2. Libro Mayor por cuentas solicitadas
+        const sumIngUsd = filteredMovs.filter((m) => m.tipo === 'ingreso').reduce((a, m) => a + Number(m.monto || 0), 0);
+        const sumGasUsd = filteredMovs.filter((m) => m.tipo !== 'ingreso').reduce((a, m) => a + Number(m.monto || 0), 0);
+        const sumCobrarUsd = wsData.fiados.filter((f) => f.direccion !== 'yo_debo').reduce((a, f) => a + Number(f.monto || 0), 0);
+        const sumPagarUsd = wsData.fiados.filter((f) => f.direccion === 'yo_debo').reduce((a, f) => a + Number(f.monto || 0), 0);
+        const cajaNetoUsd = sumIngUsd - sumGasUsd;
+
+        const mayorRows = [
+          { cuenta: 'Caja', debeBs: Number((sumIngUsd * rate).toFixed(2)), haberBs: Number((sumGasUsd * rate).toFixed(2)), saldoBs: Number((cajaNetoUsd * rate).toFixed(2)) },
+          { cuenta: 'Ventas', debeBs: 0, haberBs: Number((sumIngUsd * rate).toFixed(2)), saldoBs: Number((sumIngUsd * rate).toFixed(2)) },
+          { cuenta: 'Gastos', debeBs: Number((sumGasUsd * rate).toFixed(2)), haberBs: 0, saldoBs: Number((sumGasUsd * rate).toFixed(2)) },
+          { cuenta: 'Cuentas por Cobrar', debeBs: Number((sumCobrarUsd * rate).toFixed(2)), haberBs: 0, saldoBs: Number((sumCobrarUsd * rate).toFixed(2)) },
+          { cuenta: 'Cuentas por Pagar', debeBs: 0, haberBs: Number((sumPagarUsd * rate).toFixed(2)), saldoBs: Number((sumPagarUsd * rate).toFixed(2)) }
+        ];
+
+        // 3. Resumen IVA (16%)
+        let baseVentasUsd = 0;
+        let ivaDebitoUsd = 0;
+        let baseComprasUsd = 0;
+        let ivaCreditoUsd = 0;
+
+        filteredMovs.forEach((m) => {
+          const total = Number(m.monto || 0);
+          const ratePct = Number(m.ivaRate || 16);
+          const hasIva = Number(m.ivaMonto || 0) > 0;
+          const base = hasIva ? total / (1 + ratePct / 100) : total;
+          const iva = hasIva ? total - base : 0;
+          if (m.tipo === 'ingreso') {
+            baseVentasUsd += base;
+            ivaDebitoUsd += iva;
+          } else {
+            baseComprasUsd += base;
+            ivaCreditoUsd += iva;
+          }
+        });
+
+        const ivaNetoUsd = ivaDebitoUsd - ivaCreditoUsd;
+
+        // Exportar Excel multi-pestaña
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(
+            wb,
+            XLSX.utils.aoa_to_sheet([
+              [`LIBRO DIARIO — ${bizName} (${periodTitle})`],
+              ['Fecha/Hora', 'Concepto', 'Cuenta', 'Debe (Bs.)', 'Haber (Bs.)', 'Monto ($)', 'Tasa BCV'],
+              ...diarioRows.map((r) => [r.fechaHora, r.concepto, r.cuenta, r.debeBs, r.haberBs, r.usd, r.tasa]),
+              [],
+              [LEGAL_ACCOUNTANT_NOTICE]
+            ]),
+            'Libro Diario'
+          );
+          XLSX.utils.book_append_sheet(
+            wb,
+            XLSX.utils.aoa_to_sheet([
+              [`LIBRO MAYOR — ${bizName} (${periodTitle})`],
+              ['Cuenta', 'Debe (Bs.)', 'Haber (Bs.)', 'Saldo (Bs.)'],
+              ...mayorRows.map((m) => [m.cuenta, m.debeBs, m.haberBs, m.saldoBs]),
+              [],
+              [LEGAL_ACCOUNTANT_NOTICE]
+            ]),
+            'Libro Mayor'
+          );
+          XLSX.utils.book_append_sheet(
+            wb,
+            XLSX.utils.aoa_to_sheet([
+              [`RESUMEN IVA (16%) — ${bizName} (${periodTitle})`],
+              ['Concepto', 'Monto ($)', 'Monto (Bs.)'],
+              ['Base Imponible Ventas', Number(baseVentasUsd.toFixed(2)), Number((baseVentasUsd * rate).toFixed(2))],
+              ['IVA Débito Fiscal', Number(ivaDebitoUsd.toFixed(2)), Number((ivaDebitoUsd * rate).toFixed(2))],
+              ['Base Imponible Compras/Gastos', Number(baseComprasUsd.toFixed(2)), Number((baseComprasUsd * rate).toFixed(2))],
+              ['IVA Crédito Fiscal', Number(ivaCreditoUsd.toFixed(2)), Number((ivaCreditoUsd * rate).toFixed(2))],
+              ['IVA Neto Estimado', Number(ivaNetoUsd.toFixed(2)), Number((ivaNetoUsd * rate).toFixed(2))],
+              [],
+              [LEGAL_ACCOUNTANT_NOTICE]
+            ]),
+            'Resumen IVA 16%'
+          );
+          const safeBiz = bizName.replace(/[^a-zA-Z0-9]/g, '_');
+          XLSX.writeFile(wb, `Paquete_Contador_${safeBiz}_${periodTitle.replace(/\s+/g, '_')}.xlsx`);
+        }
+
+        // Exportar PDF consolidado
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF();
+          doc.setFillColor(6, 78, 59);
+          doc.rect(0, 0, 210, 28, 'F');
+          doc.setTextColor(229, 193, 88);
+          doc.setFontSize(14);
+          doc.text(`PAQUETE CONTABLE — ${periodTitle.toUpperCase()}`, 14, 13);
+          doc.setTextColor(255, 255, 255);
+          doc.setFontSize(9.5);
+          doc.text(`${bizName} | Tasa BCV ref.: Bs. ${rate.toFixed(2)}`, 14, 22);
+
+          doc.setTextColor(15, 23, 42);
+          doc.setFontSize(11);
+          doc.text('1. Resumen de IVA (16%)', 14, 36);
+          doc.autoTable({
+            startY: 40,
+            head: [['Concepto', 'Monto ($) / (Bs.)']],
+            body: [
+              ['Base Imponible Ventas', `$${baseVentasUsd.toFixed(2)} / Bs. ${(baseVentasUsd * rate).toFixed(2)}`],
+              ['IVA Débito Fiscal', `$${ivaDebitoUsd.toFixed(2)} / Bs. ${(ivaDebitoUsd * rate).toFixed(2)}`],
+              ['Base Imponible Compras/Gastos', `$${baseComprasUsd.toFixed(2)} / Bs. ${(baseComprasUsd * rate).toFixed(2)}`],
+              ['IVA Crédito Fiscal', `$${ivaCreditoUsd.toFixed(2)} / Bs. ${(ivaCreditoUsd * rate).toFixed(2)}`],
+              ['IVA Neto Estimado', `$${ivaNetoUsd.toFixed(2)} / Bs. ${(ivaNetoUsd * rate).toFixed(2)}`]
+            ],
+            headStyles: { fillColor: [212, 175, 55], textColor: [6, 46, 35] },
+            styles: { fontSize: 8.5 }
+          });
+
+          doc.text('2. Libro Mayor', 14, doc.lastAutoTable.finalY + 8);
+          doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 12,
+            head: [['Cuenta', 'Debe (Bs.)', 'Haber (Bs.)', 'Saldo (Bs.)']],
+            body: mayorRows.map((m) => [m.cuenta, m.debeBs.toFixed(2), m.haberBs.toFixed(2), m.saldoBs.toFixed(2)]),
+            headStyles: { fillColor: [6, 78, 59], textColor: [255, 255, 255] },
+            styles: { fontSize: 8.5 }
+          });
+
+          doc.text('3. Libro Diario', 14, doc.lastAutoTable.finalY + 8);
+          doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 12,
+            head: [['Fecha/Hora', 'Concepto', 'Debe (Bs.)', 'Haber (Bs.)', 'Tasa']],
+            body: diarioRows.map((r) => [r.fechaHora, r.concepto, r.debeBs.toFixed(2), r.haberBs.toFixed(2), r.tasa.toFixed(2)]),
+            headStyles: { fillColor: [212, 175, 55], textColor: [6, 46, 35] },
+            styles: { fontSize: 7.5 }
+          });
+
+          const yNotice = Math.min(doc.lastAutoTable.finalY + 8, 272);
+          doc.setFontSize(7.5);
+          doc.setTextColor(71, 85, 105);
+          doc.text(doc.splitTextToSize(LEGAL_ACCOUNTANT_NOTICE, 182), 14, yNotice);
+
+          const safeBiz = bizName.replace(/[^a-zA-Z0-9]/g, '_');
+          doc.save(`Paquete_Contador_${safeBiz}_${periodTitle.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        showToast(`Paquete mensual (${periodTitle}) descargado.`);
+      };
 
       window.updateFiadoFormLabels = function () {
         const dir = document.getElementById('fiado-direccion')?.value || 'me_deben';
@@ -2250,7 +2937,7 @@
             listEl.innerHTML = `
               <li>✔ <strong>Todo lo del Plan PRO ($5/mes)</strong>: 1 mes ilimitado (30 días), respaldo, restauración e impresión.</li>
               <li>✔ <strong>Cálculo de IVA configurable</strong> con desglose de subtotal, IVA y total a pagar.</li>
-              <li>✔ <strong>Libro Diario</strong> cronológico de movimientos y <strong>Libro Mayor</strong> agrupado por cuenta.</li>
+              <li>✔ <strong>Libro Diario</strong>, <strong>Libro Mayor</strong> y <strong>Paquete Mensual para Contador</strong>.</li>
               <li>✔ Ideal para <strong>comerciantes registrados</strong> que requieren mayor orden contable referencial.</li>
             `;
           }
@@ -2374,39 +3061,55 @@
       };
 
       window.simulateProActivation = async function () {
+        if (isSendingRequest) return;
         const email = getSessionEmail();
         if (!email) {
           showToast('Inicia sesión primero para solicitar tu plan.');
           return;
         }
-        const ws = loadUserWorkspace(email);
-        const users = getUsers();
-        const user = users.find((u) => String(u.email || '').toLowerCase() === String(email).toLowerCase());
-        const name = (user && user.name) || ws.name || email.split('@')[0];
-        const isReg = selectedProTier === 'registered';
-        const planLabel = isReg ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
-        const pendingLabel = isReg
-          ? 'PRO Comercios Registrados ($10/mes — Pendiente verificación)'
-          : 'Plan PRO (Pendiente verificación)';
+        const btn = document.getElementById('btn-submit-pro-request');
+        isSendingRequest = true;
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Enviando solicitud...';
+        }
 
-        saveUserWorkspace(email, {
-          ...ws,
-          proRequested: true,
-          requestedTier: isReg ? 'registered' : 'pro',
-          plan: isWorkspaceProActive(ws) ? ws.plan : pendingLabel
-        });
+        try {
+          const ws = loadUserWorkspace(email);
+          const users = getUsers();
+          const user = users.find((u) => String(u.email || '').toLowerCase() === String(email).toLowerCase());
+          const name = (user && user.name) || ws.name || email.split('@')[0];
+          const isReg = selectedProTier === 'registered';
+          const planLabel = isReg ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
+          const pendingLabel = isReg
+            ? 'PRO Comercios Registrados ($10/mes — Pendiente verificación)'
+            : 'Plan PRO (Pendiente verificación)';
 
-        const sent = await sendRequestToEndpoint({
-          email,
-          name,
-          plan: planLabel,
-          eventName: isReg ? 'solicitud_pro_comercios' : 'solicitud_pro'
-        });
+          saveUserWorkspace(email, {
+            ...ws,
+            proRequested: true,
+            requestedTier: isReg ? 'registered' : 'pro',
+            plan: isWorkspaceProActive(ws) ? ws.plan : pendingLabel
+          }, false);
 
-        closeProModal();
-        renderAll();
-        if (sent) {
-          showToast(`Solicitud registrada para ${planLabel}. Envía tu capture por WhatsApp.`);
+          const res = await sendRequestToEndpoint({
+            email,
+            name,
+            plan: planLabel,
+            eventName: isReg ? 'solicitud_pro_comercios' : 'solicitud_pro'
+          });
+
+          closeProModal();
+          renderAll();
+          if (res.ok) {
+            showToast(`Solicitud enviada para ${planLabel}. Envía tu capture por WhatsApp.`);
+          }
+        } finally {
+          isSendingRequest = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Solicitar activación PRO (registrar solicitud)';
+          }
         }
       };
 
@@ -2707,6 +3410,7 @@
           exportadoEn: formatCurrentDateTime(),
           cuenta: email,
           plan: ws.plan,
+          pagoMovil: ws.pagoMovil,
           movimientos: ws.movimientos,
           productos: ws.productos,
           fiados: ws.fiados
@@ -2768,11 +3472,12 @@
             }
 
             const restoredFiados = hasFiados
-              ? parsed.fiados.map((f) => ({ ...f, direccion: f && f.direccion === 'yo_debo' ? 'yo_debo' : 'me_deben' }))
+              ? parsed.fiados.map((f) => ({ ...f, telefono: (f && f.telefono) || '', direccion: f && f.direccion === 'yo_debo' ? 'yo_debo' : 'me_deben' }))
               : ws.fiados;
 
             saveUserWorkspace(email, {
               ...ws,
+              pagoMovil: parsed.pagoMovil && typeof parsed.pagoMovil === 'object' ? parsed.pagoMovil : ws.pagoMovil,
               movimientos: hasMovs ? parsed.movimientos : ws.movimientos,
               productos: hasProds ? parsed.productos : ws.productos,
               fiados: restoredFiados
@@ -2868,6 +3573,7 @@
         const direccion = document.getElementById('fiado-direccion')?.value === 'yo_debo' ? 'yo_debo' : 'me_deben';
         const cliente = (document.getElementById('fiado-cliente')?.value || '').trim();
         const monto = parseFloat(document.getElementById('fiado-monto')?.value || '0');
+        const telefono = (document.getElementById('fiado-telefono')?.value || '').trim();
         const nota = (document.getElementById('fiado-nota')?.value || '').trim();
         if (!cliente || isNaN(monto) || monto <= 0) return;
 
@@ -2877,6 +3583,7 @@
           direccion,
           cliente,
           monto,
+          telefono,
           nota,
           fechaHora: formatCurrentDateTime()
         });
@@ -2884,6 +3591,7 @@
 
         document.getElementById('fiado-cliente').value = '';
         document.getElementById('fiado-monto').value = '';
+        document.getElementById('fiado-telefono').value = '';
         document.getElementById('fiado-nota').value = '';
         renderAll();
         showToast(direccion === 'yo_debo' ? 'Anotado en Yo debo.' : 'Anotado en Me deben.');
@@ -2937,16 +3645,16 @@
           return 'Para configurar la tasa del día BCV, toca el botón dorado <strong>Tasa BCV</strong> arriba, escribe cuántos bolívares equivale $1 y guarda. Así verás tus montos en <strong>$</strong> y <strong>Bs.</strong>';
         }
         if (q.includes('10') || q.includes('comercio') || q.includes('iva') || q.includes('diario') || q.includes('mayor')) {
-          return 'El plan <strong>PRO Comercios Registrados ($10/mes • 30 días)</strong> incluye todo el Plan PRO más el cálculo de <strong>IVA</strong>, <strong>Libro Diario</strong> y <strong>Libro Mayor</strong> referencial.';
+          return 'El plan <strong>PRO Comercios Registrados ($10/mes • 30 días)</strong> incluye todo el Plan PRO más el cálculo de <strong>IVA</strong>, <strong>Libro Diario</strong>, <strong>Libro Mayor</strong> y descarga del <strong>Paquete Mensual para Contador</strong>.';
         }
         if (q.includes('pro') || q.includes('5') || q.includes('beneficio') || q.includes('activar') || q.includes('pago')) {
           return 'El <strong>Plan PRO ($5/mes • 30 días)</strong> ofrece movimientos ilimitados, respaldo, restauración, impresión y soporte. Toca <strong>Plan PRO $5/mes</strong> para ver los datos de Pago Móvil y enviar tu comprobante por WhatsApp al <strong>0412-7359474</strong>.';
         }
         if (q.includes('correo') || q.includes('clave') || q.includes('cuenta') || q.includes('sesión') || q.includes('sesion')) {
-          return 'Tu cuenta se guarda con tu correo y clave personal. Desde la pestaña <strong>Usuario</strong> también puedes cambiar tu clave cuando lo desees.';
+          return 'Tu cuenta se guarda con tu correo y clave personal. Desde la pestaña <strong>Usuario</strong> también puedes cambiar tu clave y configurar tus datos de Pago Móvil.';
         }
         if (q.includes('deben') || q.includes('debo') || q.includes('fiado') || q.includes('cobrar') || q.includes('pagar')) {
-          return 'En <strong>Me deben / Yo debo</strong> anotas quién te debe (<strong>Me deben</strong>) y a quién le debes tú (<strong>Yo debo</strong>). Al tocar <strong>Cobrar</strong> entra como <strong>Ingreso (+)</strong> y al tocar <strong>Pagar</strong> sale como <strong>Gasto (-)</strong> en tu caja.';
+          return 'En <strong>Me deben / Yo debo</strong> anotas quién te debe (<strong>Me deben</strong>) y puedes usar <strong>Cobrar por WhatsApp</strong> con monto en $ y Bs. a tasa BCV + Pago Móvil. Al tocar <strong>Cobrar</strong> entra como <strong>Ingreso (+)</strong> y al tocar <strong>Pagar</strong> sale como <strong>Gasto (-)</strong>.';
         }
         return 'Estoy aquí para ayudarte con tu <strong>caja</strong>, <strong>inventario</strong>, <strong>Me deben / Yo debo</strong>, <strong>tasa BCV</strong> y <strong>planes PRO</strong>. Toca cualquiera de los botones rápidos de arriba para una guía directa.';
       }
@@ -2983,7 +3691,7 @@
             <div class="list-item" style="flex-direction:column; align-items:flex-start; gap:8px;">
               <div>
                 <strong>Disponible en PRO Comercios Registrados ($10/mes)</strong>
-                <small>Activa este nivel para ver el Libro Diario cronológico y el Libro Mayor agrupado por cuentas.</small>
+                <small>Activa este nivel para ver el Libro Diario, Libro Mayor y descargar el Paquete Mensual para Contador.</small>
               </div>
               <button type="button" class="btn-mini gold" onclick="openProModal('registered')">Ver Plan $10/mes</button>
             </div>`;
@@ -3051,6 +3759,14 @@
 
         applyProTheme(ws);
         syncWhatsAppLink();
+
+        if (ws.cloudAutoSync === false) {
+          updateCloudSyncBadge('offline', 'Guardado localmente');
+        } else if (ws.lastCloudSyncAt) {
+          updateCloudSyncBadge('', formatMinutesAgo(ws.lastCloudSyncAt));
+        } else {
+          updateCloudSyncBadge('', 'Nube lista • Local OK');
+        }
 
         const displayName = (currentUser && currentUser.name) || ws.name || email.split('@')[0];
         const proActive = isWorkspaceProActive(ws);
@@ -3183,6 +3899,10 @@
               const tagText = isYoDebo ? 'Yo debo' : 'Me deben';
               const actionText = isYoDebo ? 'Pagar' : 'Cobrar';
               const actionClass = isYoDebo ? 'btn-mini gold' : 'btn-mini';
+              const waBtnHtml = !isYoDebo
+                ? `<button type="button" class="btn-whatsapp" onclick="chargeDebtByWhatsApp(${f.id})">Cobrar por WhatsApp</button>`
+                : '';
+              const telText = f.telefono ? ` • Tel: ${f.telefono}` : '';
               return `
                 <div class="list-item">
                   <div>
@@ -3190,10 +3910,11 @@
                       <span class="pill-tag ${tagClass}">${tagText}</span>
                       <strong>${escapeHTML(f.cliente)}</strong>
                     </div>
-                    <small>${escapeHTML(f.nota || 'Sin detalle')} • ${escapeHTML(f.fechaHora || '')}</small>
+                    <small>${escapeHTML(f.nota || 'Sin detalle')}${escapeHTML(telText)} • ${escapeHTML(f.fechaHora || '')}</small>
                   </div>
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
                     <strong style="color:${isYoDebo ? 'var(--danger)' : 'var(--emerald-dark)'};">${fmtMoney(f.monto)}</strong>
+                    ${waBtnHtml}
                     <button type="button" class="${actionClass}" onclick="resolverFiado(${f.id})">${actionText}</button>
                     <button type="button" class="btn-mini danger" onclick="deleteFiado(${f.id})">✕</button>
                   </div>
@@ -3205,6 +3926,18 @@
         document.getElementById('prof-name').textContent = displayName;
         document.getElementById('prof-email').textContent = email;
         document.getElementById('profile-plan-pill').textContent = planLabel;
+
+        const pmBankEl = document.getElementById('pm-bank');
+        const pmPhoneEl = document.getElementById('pm-phone');
+        const pmIdEl = document.getElementById('pm-id');
+        const pmWaEl = document.getElementById('pm-whatsapp');
+        const syncToggleEl = document.getElementById('cloud-auto-sync-toggle');
+        if (pmBankEl) pmBankEl.value = ws.pagoMovil?.bank || '';
+        if (pmPhoneEl) pmPhoneEl.value = ws.pagoMovil?.phone || '';
+        if (pmIdEl) pmIdEl.value = ws.pagoMovil?.idNumber || '';
+        if (pmWaEl) pmWaEl.value = ws.pagoMovil?.whatsapp || '';
+        if (syncToggleEl) syncToggleEl.checked = ws.cloudAutoSync !== false;
+
         const subDetail = document.getElementById('prof-subscription-detail');
         if (subDetail) {
           if (proActive && ws.proExpiresAt) {
@@ -3231,6 +3964,11 @@
         updatePrecioSugeridoPreview();
         updateCajaIvaPreview();
         updateFiadoFormLabels();
+
+        const monthSelect = document.getElementById('accountant-month');
+        const yearInput = document.getElementById('accountant-year');
+        if (monthSelect) monthSelect.value = String(new Date().getMonth());
+        if (yearInput) yearInput.value = String(new Date().getFullYear());
 
         const savedSession = getSessionEmail();
         const savedUsers = getUsers();
