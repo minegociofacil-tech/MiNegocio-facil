@@ -1577,7 +1577,7 @@
       supabaseUrl: 'https://bngcjejglxtoytszlbbl.supabase.co',
       supabasePublishableKey: 'sb_publishable_3ZLc3SgkK-I-z_kjmuqMqg_7mvFnsyv',
       requestApiEndpoint: 'https://bngcjejglxtoytszlbbl.supabase.co/functions/v1/bright-task',
-      cloudBackupEndpoint: 'https://bngcjejglxtoytszlbbl.supabase.co/rest/v1/workspaces_nube'
+      cloudBackupEndpoint: 'https://bngcjejglxtoytszlbbl.supabase.co/functions/v1/bright-task'
     };
   </script>
 
@@ -1658,11 +1658,13 @@
         return headers;
       }
 
-      function getWorkspacesNubeUrl() {
+      function getWorkspacesFunctionUrl() {
         const explicit = String(CLIENT_RUNTIME_CONFIG.cloudBackupEndpoint || '').trim();
         if (explicit) return explicit;
+        const reqEp = String(CLIENT_RUNTIME_CONFIG.requestApiEndpoint || '').trim();
+        if (reqEp) return reqEp;
         const base = String(CLIENT_RUNTIME_CONFIG.supabaseUrl || '').trim().replace(/\/+$/, '');
-        return base ? `${base}/rest/v1/workspaces_nube` : '';
+        return base ? `${base}/functions/v1/bright-task` : '';
       }
 
       function queuePendingRequest(payload) {
@@ -1806,8 +1808,8 @@
           return;
         }
 
-        const tableUrl = getWorkspacesNubeUrl();
-        if (!tableUrl) {
+        const fnUrl = getWorkspacesFunctionUrl();
+        if (!fnUrl) {
           updateCloudSyncBadge('offline', 'Guardado localmente');
           return;
         }
@@ -1820,17 +1822,14 @@
 
         try {
           const workspaceSnapshot = { ...ws, lastCloudSyncAt: nowIso };
-          const upsertUrl = `${tableUrl}?on_conflict=email`;
-          const res = await fetch(upsertUrl, {
+          const res = await fetch(fnUrl, {
             method: 'POST',
             mode: 'cors',
             signal: controller.signal,
-            headers: getSupabaseHeaders({
-              Prefer: 'resolution=merge-duplicates,return=minimal'
-            }),
+            headers: getSupabaseHeaders(),
             body: JSON.stringify({
+              action: 'backup_workspace',
               email: cleanEmail,
-              updated_at: nowIso,
               workspace: workspaceSnapshot
             })
           });
@@ -1843,9 +1842,9 @@
           saveUserWorkspace(cleanEmail, workspaceSnapshot, false);
           updateCloudSyncBadge('', formatMinutesAgo(nowIso));
           if (showFeedback) {
-            showToast('Respaldo instantáneo guardado en Supabase (workspaces_nube).');
+            showToast('Respaldo instantáneo guardado en Supabase vía solicitudes.');
           }
-        } catch (err) {
+        } catch {
           clearTimeout(tid);
           updateCloudSyncBadge('error', 'Error nube • Local OK');
           if (showFeedback) {
@@ -1861,15 +1860,16 @@
         const email = getSessionEmail();
         if (!email) return false;
         const cleanEmail = email.trim().toLowerCase();
-        const tableUrl = getWorkspacesNubeUrl();
-        if (!tableUrl) return false;
+        const fnUrl = getWorkspacesFunctionUrl();
+        if (!fnUrl) return false;
 
         updateCloudSyncBadge('pending', 'Consultando nube...');
         const controller = new AbortController();
         const tid = setTimeout(() => controller.abort(), 12000);
 
         try {
-          const queryUrl = `${tableUrl}?email=eq.${encodeURIComponent(cleanEmail)}&select=email,updated_at,workspace&limit=1`;
+          const sep = fnUrl.includes('?') ? '&' : '?';
+          const queryUrl = `${fnUrl}${sep}action=workspace&email=${encodeURIComponent(cleanEmail)}`;
           const res = await fetch(queryUrl, {
             method: 'GET',
             mode: 'cors',
@@ -1882,8 +1882,10 @@
             throw new Error('HTTP ' + res.status);
           }
 
-          const rows = await res.json().catch(() => []);
-          if (!Array.isArray(rows) || !rows.length || !rows[0] || !rows[0].workspace) {
+          const payload = await res.json().catch(() => null);
+          const remoteRow = Array.isArray(payload) ? payload[0] : payload;
+
+          if (!remoteRow || !remoteRow.workspace) {
             const localWs = loadUserWorkspace(cleanEmail);
             if (workspaceHasContent(localWs)) {
               await syncCloudWorkspaceNow(false);
@@ -1896,7 +1898,6 @@
             return false;
           }
 
-          const remoteRow = rows[0];
           const remoteWs = normalizeWorkspaceObject(remoteRow.workspace);
           const localWs = loadUserWorkspace(cleanEmail);
 
@@ -1979,7 +1980,7 @@
         const timeoutId = setTimeout(() => controller.abort(), 10000);
 
         try {
-          const url = `${endpoint}${endpoint.includes('?') ? '&' : '?'}email=${encodeURIComponent(cleanEmail)}`;
+          const url = `${endpoint}${endpoint.includes('?') ? '&' : '?'}action=plan&email=${encodeURIComponent(cleanEmail)}`;
           const response = await fetch(url, {
             method: 'GET',
             mode: 'cors',
