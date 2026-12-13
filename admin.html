@@ -255,7 +255,7 @@
             </span>
             <h2 class="text-base font-black text-[#064E3B]">Solicitudes y activación de Planes PRO ($5 y $10)</h2>
             <p class="text-xs text-slate-600">
-              Al activar aquí por 30 días, se habilita el plan en la cuenta local y se registra la aprobación en tu flujo de gestión.
+              Al activar aquí por 30 días, se habilita el plan en la cuenta local y se notifica la aprobación al servicio remoto.
             </p>
           </div>
           <span id="pro-requests-badge" class="text-xs font-extrabold bg-[#064E3B] text-[#E5C158] px-3 py-1 rounded-full border border-[#D4AF37]/60">
@@ -363,13 +363,12 @@
 
   <script>
     window.__MNF_ADMIN_CONFIG__ = {
-      adminApiEndpoint: 'https://tngcejejglxtoytszibbl.supabase.co/functions/v1/solicitudes'
+      adminApiEndpoint: 'https://bngcjejglxtoytszlbbl.supabase.co/functions/v1/bright-task'
     };
   </script>
 
   <script>
     (function () {
-      // Configuración inyectada en despliegue o provista por ventana/backend (sin claves ni secretos en el repo)
       const RUNTIME_CONFIG = window.__MNF_ADMIN_CONFIG__ || {
         adminApiEndpoint: ''
       };
@@ -655,29 +654,70 @@
         return clean === 'aprobado' || clean === 'aprobada' || clean === 'approved' || clean === 'activo' || clean === 'activa';
       }
 
-      async function fetchRemoteSolicitudes(notifyOnError = false) {
+      function collectKnownEmails() {
+        const emails = new Set();
+        getUsers().forEach((u) => {
+          const em = String(u.email || '').trim().toLowerCase();
+          if (em) emails.add(em);
+        });
+        try {
+          if (typeof window.localStorage !== 'undefined') {
+            for (let i = 0; i < window.localStorage.length; i++) {
+              const k = window.localStorage.key(i);
+              if (k && k.startsWith(ADMIN_KEYS.dataPrefix)) {
+                const em = decodeURIComponent(k.slice(ADMIN_KEYS.dataPrefix.length)).trim().toLowerCase();
+                if (em) emails.add(em);
+              }
+            }
+          }
+        } catch {}
+        return Array.from(emails);
+      }
+
+      async function fetchRemoteSolicitudesForEmail(email, notifyOnError = false) {
         const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
-        if (!endpoint || isFetchingRemote) return remoteRequests;
-        isFetchingRemote = true;
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        if (!endpoint || !cleanEmail) return [];
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
         try {
-          const response = await fetch(endpoint, {
+          const url = `${endpoint}?action=plan&email=${encodeURIComponent(cleanEmail)}`;
+          const response = await fetch(url, {
             method: 'GET',
             signal: controller.signal
           });
           clearTimeout(timeoutId);
           if (!response.ok) {
-            if (notifyOnError) showToast('No se pudieron sincronizar las solicitudes remotas.');
-            return remoteRequests;
+            if (notifyOnError) showToast(`No se pudieron consultar solicitudes de ${cleanEmail}.`);
+            return [];
           }
           const rows = await response.json().catch(() => []);
-          if (Array.isArray(rows)) {
-            remoteRequests = rows;
-          }
-          return remoteRequests;
+          return Array.isArray(rows) ? rows : [];
         } catch {
           clearTimeout(timeoutId);
+          if (notifyOnError) showToast('Error de red al consultar el servicio remoto.');
+          return [];
+        }
+      }
+
+      async function fetchRemoteSolicitudes(notifyOnError = false) {
+        const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
+        if (!endpoint || isFetchingRemote) return remoteRequests;
+        const emails = collectKnownEmails();
+        if (!emails.length) return remoteRequests;
+
+        isFetchingRemote = true;
+        try {
+          const results = await Promise.all(
+            emails.map((em) => fetchRemoteSolicitudesForEmail(em, false))
+          );
+          const merged = [];
+          results.forEach((rows) => {
+            if (Array.isArray(rows)) merged.push(...rows);
+          });
+          remoteRequests = merged;
+          return remoteRequests;
+        } catch {
           if (notifyOnError) showToast('Error de red al consultar el servicio remoto.');
           return remoteRequests;
         } finally {
@@ -691,6 +731,9 @@
         if (!endpoint || !cleanEmail) return false;
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
+        const planLabel = tier === 'registered'
+          ? 'PRO Comercios Registrados ($10/mes)'
+          : 'Plan PRO ($5/mes)';
         try {
           const response = await fetch(endpoint, {
             method: 'POST',
@@ -699,6 +742,7 @@
             body: JSON.stringify({
               action: 'approve',
               email: cleanEmail,
+              plan: planLabel,
               tier,
               status: 'aprobado'
             })
@@ -961,6 +1005,14 @@
       }
 
       window.refreshAccountsNow = async function () {
+        const typedEmail = (document.getElementById('quick-client-email')?.value || '').trim().toLowerCase();
+        if (typedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail)) {
+          const rows = await fetchRemoteSolicitudesForEmail(typedEmail, true);
+          if (rows.length) {
+            const others = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== typedEmail);
+            remoteRequests = [...others, ...rows];
+          }
+        }
         await fetchRemoteSolicitudes(true);
         renderAdminDashboard();
         showToast('Lista y solicitudes actualizadas.');
