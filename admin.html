@@ -255,13 +255,26 @@
             </span>
             <h2 class="text-base font-black text-[#064E3B]">Solicitudes y activación de Planes PRO ($5 y $10)</h2>
             <p class="text-xs text-slate-600">
-              Al activar aquí por 30 días, se habilita el plan en la cuenta local y se notifica la aprobación al servicio remoto.
+              Consulta solicitudes en Supabase por correo y activa planes por 30 días sincronizando el estado en <code class="text-[11px]">solicitudes_planes</code>.
             </p>
           </div>
           <span id="pro-requests-badge" class="text-xs font-extrabold bg-[#064E3B] text-[#E5C158] px-3 py-1 rounded-full border border-[#D4AF37]/60">
             0 pendientes
           </span>
         </div>
+
+        <form onsubmit="handleLookupEmailRemote(event)" class="flex flex-col sm:flex-row gap-2 bg-white/90 p-3 rounded-xl border border-amber-300/80">
+          <input
+            type="email"
+            id="lookup-remote-email"
+            class="input-field flex-1"
+            required
+            placeholder="Buscar solicitudes y respaldo por correo (ej. greyramos1107@gmail.com)"
+          />
+          <button type="submit" class="btn-emerald px-4 py-2.5 rounded-xl text-xs shrink-0">
+            Consultar en nube
+          </button>
+        </form>
 
         <div id="pro-requests-list" class="space-y-2.5"></div>
       </section>
@@ -323,12 +336,12 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-black text-[#064E3B]">Notas de versión y lanzamiento</h2>
-            <span class="text-[10px] font-extrabold bg-[#FFFBEB] text-[#9A7712] border border-[#D4AF37] px-2.5 py-0.5 rounded-full">v1.7</span>
+            <span class="text-[10px] font-extrabold bg-[#FFFBEB] text-[#9A7712] border border-[#D4AF37] px-2.5 py-0.5 rounded-full">v1.8</span>
           </div>
           <div class="space-y-2 text-xs text-slate-700">
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-              <strong class="text-[#064E3B] block">v1.7 — Blindaje de configuración en frontend</strong>
-              <span class="text-slate-600">Sin claves ni secretos expuestos en el código HTML público; conectado a la Edge Function de solicitudes.</span>
+              <strong class="text-[#064E3B] block">v1.8 — Consulta directa por correo y sincronización de estado</strong>
+              <span class="text-slate-600">Busca solicitudes en <code class="text-[11px]">solicitudes_planes</code> por correo y sincroniza aprobaciones hacia la Edge Function.</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
               <strong class="text-[#064E3B] block">Control de movimientos, inventario y Planes PRO</strong>
@@ -575,6 +588,26 @@
         writeStoreItem(ADMIN_KEYS.users, JSON.stringify(users));
       }
 
+      function ensureEmailInUsers(email, name = '') {
+        const clean = String(email || '').trim().toLowerCase();
+        if (!clean) return;
+        const users = getUsers();
+        const idx = users.findIndex((u) => String(u.email || '').toLowerCase() === clean);
+        const displayName = String(name || '').trim() || clean.split('@')[0];
+        if (idx < 0) {
+          users.push({
+            name: displayName,
+            email: clean,
+            passHash: '',
+            joinedAt: new Date().toLocaleDateString('es-VE')
+          });
+          saveUsers(users);
+        } else if (name && !users[idx].name) {
+          users[idx] = { ...users[idx], name: displayName };
+          saveUsers(users);
+        }
+      }
+
       function getUserDataKey(email) {
         return ADMIN_KEYS.dataPrefix + encodeURIComponent(String(email || '').toLowerCase());
       }
@@ -654,10 +687,24 @@
         return clean === 'aprobado' || clean === 'aprobada' || clean === 'approved' || clean === 'activo' || clean === 'activa';
       }
 
+      function extractRowsFromPayload(payload) {
+        if (Array.isArray(payload)) return payload;
+        if (payload && typeof payload === 'object') {
+          for (const key of ['data', 'rows', 'solicitudes', 'items']) {
+            if (Array.isArray(payload[key])) return payload[key];
+          }
+        }
+        return [];
+      }
+
       function collectKnownEmails() {
         const emails = new Set();
         getUsers().forEach((u) => {
           const em = String(u.email || '').trim().toLowerCase();
+          if (em) emails.add(em);
+        });
+        remoteRequests.forEach((r) => {
+          const em = String(r.email || '').trim().toLowerCase();
           if (em) emails.add(em);
         });
         try {
@@ -672,6 +719,37 @@
           }
         } catch {}
         return Array.from(emails);
+      }
+
+      async function fetchRemoteWorkspaceForEmail(email) {
+        const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        if (!endpoint || !cleanEmail) return null;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        try {
+          const url = `${endpoint}?action=workspace&email=${encodeURIComponent(cleanEmail)}`;
+          const response = await fetch(url, { method: 'GET', signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (!response.ok) return null;
+          const payload = await response.json().catch(() => null);
+          const wsRecord = payload && typeof payload === 'object' ? (payload.workspace || payload) : null;
+          if (wsRecord && typeof wsRecord === 'object') {
+            const currentWs = loadUserWorkspace(cleanEmail);
+            saveUserWorkspace(cleanEmail, {
+              ...currentWs,
+              name: wsRecord.name || wsRecord.nombreNegocio || currentWs.name,
+              plan: wsRecord.plan || currentWs.plan,
+              movimientos: Array.isArray(wsRecord.movimientos) ? wsRecord.movimientos : currentWs.movimientos,
+              productos: Array.isArray(wsRecord.productos) ? wsRecord.productos : currentWs.productos,
+              fiados: Array.isArray(wsRecord.fiados) ? wsRecord.fiados : currentWs.fiados
+            });
+          }
+          return wsRecord;
+        } catch {
+          clearTimeout(timeoutId);
+          return null;
+        }
       }
 
       async function fetchRemoteSolicitudesForEmail(email, notifyOnError = false) {
@@ -691,8 +769,16 @@
             if (notifyOnError) showToast(`No se pudieron consultar solicitudes de ${cleanEmail}.`);
             return [];
           }
-          const rows = await response.json().catch(() => []);
-          return Array.isArray(rows) ? rows : [];
+          const payload = await response.json().catch(() => []);
+          const rows = extractRowsFromPayload(payload).map((r) => ({
+            ...r,
+            email: String(r.email || cleanEmail).trim().toLowerCase()
+          }));
+          if (rows.length > 0) {
+            ensureEmailInUsers(cleanEmail, rows[0].name || '');
+            await fetchRemoteWorkspaceForEmail(cleanEmail);
+          }
+          return rows;
         } catch {
           clearTimeout(timeoutId);
           if (notifyOnError) showToast('Error de red al consultar el servicio remoto.');
@@ -724,6 +810,25 @@
           isFetchingRemote = false;
         }
       }
+
+      window.handleLookupEmailRemote = async function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const input = document.getElementById('lookup-remote-email');
+        const cleanEmail = String(input?.value || '').trim().toLowerCase();
+        if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+          showToast('Ingresa un correo electrónico válido.');
+          return;
+        }
+        const rows = await fetchRemoteSolicitudesForEmail(cleanEmail, true);
+        const others = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== cleanEmail);
+        remoteRequests = [...others, ...rows];
+        renderAdminDashboard();
+        if (rows.length > 0) {
+          showToast(`Se encontraron ${rows.length} solicitud(es) para ${cleanEmail}.`);
+        } else {
+          showToast(`Sin solicitudes remotas registradas para ${cleanEmail}.`);
+        }
+      };
 
       async function notifyRemoteApproval(email, tier) {
         const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
@@ -935,16 +1040,7 @@
       window.activateUserPro30Days = async function (email, tier = 'pro') {
         const target = String(email || '').trim().toLowerCase();
         if (!target) return;
-        const users = getUsers();
-        if (!users.some((u) => String(u.email || '').toLowerCase() === target)) {
-          users.push({
-            name: target.split('@')[0],
-            email: target,
-            passHash: '',
-            joinedAt: new Date().toLocaleDateString('es-VE')
-          });
-          saveUsers(users);
-        }
+        ensureEmailInUsers(target);
         const ws = loadUserWorkspace(target);
         const now = new Date();
         const expires = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -966,7 +1062,13 @@
         const synced = await notifyRemoteApproval(target, tier);
         if (synced) {
           remoteRequests = remoteRequests.map((r) =>
-            String(r.email || '').trim().toLowerCase() === target ? { ...r, status: 'aprobado' } : r
+            String(r.email || '').trim().toLowerCase() === target
+              ? {
+                ...r,
+                status: 'aprobado',
+                plan: isReg ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)'
+              }
+              : r
           );
         }
 
@@ -1005,14 +1107,16 @@
       }
 
       window.refreshAccountsNow = async function () {
-        const typedEmail = (document.getElementById('quick-client-email')?.value || '').trim().toLowerCase();
-        if (typedEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail)) {
-          const rows = await fetchRemoteSolicitudesForEmail(typedEmail, true);
-          if (rows.length) {
-            const others = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== typedEmail);
-            remoteRequests = [...others, ...rows];
-          }
+        const lookupVal = (document.getElementById('lookup-remote-email')?.value || '').trim().toLowerCase();
+        const quickVal = (document.getElementById('quick-client-email')?.value || '').trim().toLowerCase();
+        const extraEmails = [lookupVal, quickVal].filter((em) => em && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em));
+
+        for (const em of extraEmails) {
+          const rows = await fetchRemoteSolicitudesForEmail(em, true);
+          const others = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== em);
+          remoteRequests = [...others, ...rows];
         }
+
         await fetchRemoteSolicitudes(true);
         renderAdminDashboard();
         showToast('Lista y solicitudes actualizadas.');
@@ -1030,20 +1134,14 @@
         const planVal = document.getElementById('quick-client-plan')?.value || 'Plan Gratuito';
         if (!emailVal) return;
 
+        ensureEmailInUsers(emailVal, nameVal);
         const users = getUsers();
         const idx = users.findIndex((u) => String(u.email || '').toLowerCase() === emailVal);
         const displayName = nameVal || (idx >= 0 && users[idx].name) || emailVal.split('@')[0];
         if (idx >= 0) {
           users[idx] = { ...users[idx], name: displayName };
-        } else {
-          users.push({
-            name: displayName,
-            email: emailVal,
-            passHash: '',
-            joinedAt: new Date().toLocaleDateString('es-VE')
-          });
+          saveUsers(users);
         }
-        saveUsers(users);
 
         const ws = loadUserWorkspace(emailVal);
         const isRegPlan = planVal.includes('10') || planVal.toLowerCase().includes('comercio');
@@ -1067,6 +1165,13 @@
         document.getElementById('quick-client-name').value = '';
         document.getElementById('quick-client-email').value = '';
         renderAdminDashboard();
+        fetchRemoteSolicitudesForEmail(emailVal, false).then((rows) => {
+          if (rows.length) {
+            const others = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== emailVal);
+            remoteRequests = [...others, ...rows];
+            renderAdminDashboard();
+          }
+        });
         showToast('Cliente guardado en el registro.');
       };
 
@@ -1289,7 +1394,7 @@
         const pendingAccounts = accounts.filter((a) => !isWorkspaceProActive(a.ws) && (a.ws.proRequested || String(a.ws.plan || '').toLowerCase().includes('pendiente')));
         if (reqList) {
           if (!pendingAccounts.length) {
-            reqList.innerHTML = '<div class="text-xs text-slate-600 bg-white/80 p-3 rounded-xl border border-amber-200">No hay solicitudes pendientes en este momento. Usa <strong>Actualizar lista</strong>, <strong>Registrar cliente</strong> o <strong>Importar JSON</strong> para gestionar cuentas.</div>';
+            reqList.innerHTML = '<div class="text-xs text-slate-600 bg-white/80 p-3 rounded-xl border border-amber-200">No hay solicitudes pendientes en este momento. Escribe un correo arriba y toca <strong>Consultar en nube</strong>, o usa <strong>Registrar cliente</strong> / <strong>Importar JSON</strong>.</div>';
           } else {
             reqList.innerHTML = pendingAccounts.map((acc) => {
               const wantsReg = acc.ws.requestedTier === 'registered' || String(acc.ws.plan || '').toLowerCase().includes('10') || String(acc.ws.plan || '').toLowerCase().includes('comercio');
