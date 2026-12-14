@@ -1423,10 +1423,13 @@
               <input type="checkbox" id="cloud-auto-sync-toggle" checked onchange="toggleCloudAutoSync(this.checked)" />
               <span>Respaldo instantáneo en la nube (Supabase) al guardar cambios</span>
             </label>
-            <div class="row-2">
+            <div class="row-2" style="margin-bottom:8px;">
               <button type="button" class="btn-primary-gold" onclick="saveCommercePagoMovil()">Guardar y respaldar ahora</button>
               <button type="button" class="btn-emerald" onclick="restoreCloudWorkspaceNow(true)">Restaurar desde la nube</button>
             </div>
+            <button type="button" class="btn-outline-gold" style="width:100%;" onclick="checkRemotePlanApprovalNow()">
+              Revisar aprobación de plan en la nube
+            </button>
           </div>
 
           <div class="row-2">
@@ -1676,6 +1679,35 @@
         } catch {}
       }
 
+      async function flushPendingRequests() {
+        const endpoint = String(CLIENT_RUNTIME_CONFIG.requestApiEndpoint || '').trim();
+        if (!endpoint) return;
+        let list = [];
+        try {
+          list = JSON.parse(readStoreItem(STORAGE_KEYS.pendingRequests) || '[]');
+        } catch {
+          list = [];
+        }
+        if (!Array.isArray(list) || !list.length) return;
+
+        const remaining = [];
+        for (const item of list) {
+          try {
+            const { queuedAt, ...bodyPayload } = item;
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              mode: 'cors',
+              headers: getSupabaseHeaders(),
+              body: JSON.stringify(bodyPayload)
+            });
+            if (!res.ok) remaining.push(item);
+          } catch {
+            remaining.push(item);
+          }
+        }
+        writeStoreItem(STORAGE_KEYS.pendingRequests, JSON.stringify(remaining));
+      }
+
       function updateCloudSyncBadge(stateClass, labelText) {
         const dot = document.getElementById('cloud-sync-dot');
         const lbl = document.getElementById('cloud-sync-label');
@@ -1737,6 +1769,7 @@
             showToast(`Supabase respondió HTTP ${response.status}. Solicitud guardada en cola local.`);
             return { ok: false, queued: true };
           }
+          flushPendingRequests();
           return { ok: true, queued: false };
         } catch (err) {
           clearTimeout(timeoutId);
@@ -1841,8 +1874,9 @@
 
           saveUserWorkspace(cleanEmail, workspaceSnapshot, false);
           updateCloudSyncBadge('', formatMinutesAgo(nowIso));
+          flushPendingRequests();
           if (showFeedback) {
-            showToast('Respaldo instantáneo guardado en Supabase vía solicitudes.');
+            showToast('Respaldo instantáneo guardado en Supabase.');
           }
         } catch {
           clearTimeout(tid);
@@ -1883,9 +1917,12 @@
           }
 
           const payload = await res.json().catch(() => null);
-          const remoteRow = Array.isArray(payload) ? payload[0] : payload;
+          const candidate = Array.isArray(payload) ? payload[0] : payload;
+          const rawWorkspace = candidate && typeof candidate === 'object'
+            ? (candidate.workspace || (candidate.data && candidate.data.workspace) || null)
+            : null;
 
-          if (!remoteRow || !remoteRow.workspace) {
+          if (!rawWorkspace) {
             const localWs = loadUserWorkspace(cleanEmail);
             if (workspaceHasContent(localWs)) {
               await syncCloudWorkspaceNow(false);
@@ -1898,10 +1935,11 @@
             return false;
           }
 
-          const remoteWs = normalizeWorkspaceObject(remoteRow.workspace);
+          const remoteWs = normalizeWorkspaceObject(rawWorkspace);
           const localWs = loadUserWorkspace(cleanEmail);
+          const updatedAtMeta = (candidate && candidate.updated_at) || '';
 
-          const remoteTs = Date.parse(remoteRow.updated_at || remoteWs.lastCloudSyncAt || '');
+          const remoteTs = Date.parse(updatedAtMeta || remoteWs.lastCloudSyncAt || '');
           const localTs = Date.parse(localWs.lastCloudSyncAt || '');
           const localIsEmpty = !workspaceHasContent(localWs);
           const remoteIsNewer = !isNaN(remoteTs) && (isNaN(localTs) || remoteTs > localTs);
@@ -1914,7 +1952,7 @@
               isRegisteredMerchantPro: remoteWs.isRegisteredMerchantPro || localWs.isRegisteredMerchantPro,
               plan: (localWs.isPro && !remoteWs.isPro) ? localWs.plan : (remoteWs.plan || localWs.plan),
               proExpiresAt: remoteWs.proExpiresAt || localWs.proExpiresAt,
-              lastCloudSyncAt: remoteRow.updated_at || new Date().toISOString()
+              lastCloudSyncAt: updatedAtMeta || remoteWs.lastCloudSyncAt || new Date().toISOString()
             };
             if (Number(mergedWs.bcvRate) > 0) {
               writeStoreItem(STORAGE_KEYS.bcvRate, String(mergedWs.bcvRate));
@@ -1990,8 +2028,11 @@
           clearTimeout(timeoutId);
 
           if (!response.ok) return false;
-          const rows = await response.json().catch(() => []);
-          if (!Array.isArray(rows) || !rows.length) return false;
+          const payload = await response.json().catch(() => []);
+          const rows = Array.isArray(payload)
+            ? payload
+            : (payload && Array.isArray(payload.data) ? payload.data : []);
+          if (!rows.length) return false;
 
           const approvedRow = rows.find((r) => isApprovedStatus(r && r.status));
           if (!approvedRow) return false;
@@ -2022,12 +2063,12 @@
             proRequested: false,
             proActivatedAt: ws.proActivatedAt || new Date().toISOString(),
             proExpiresAt: nextExpiresAt
-          });
+          }, true);
 
           if (getSessionEmail().toLowerCase() === cleanEmail) {
             renderAll();
-            if (!alreadySamePlan && options.notifyOnActivation) {
-              showToast(`¡${nextPlanLabel} activado por 30 días!`);
+            if ((!alreadySamePlan || options.forceToast) && options.notifyOnActivation !== false) {
+              showToast(`¡${nextPlanLabel} activo por 30 días!`);
             }
           }
           return true;
@@ -2038,6 +2079,19 @@
           isSyncingRemotePlan = false;
         }
       }
+
+      window.checkRemotePlanApprovalNow = async function () {
+        const email = getSessionEmail();
+        if (!email) return;
+        showToast('Consultando estado de tu plan en la nube...');
+        const foundApproved = await syncPlanFromEndpoint(email, {
+          notifyOnActivation: true,
+          forceToast: true
+        });
+        if (!foundApproved) {
+          showToast('Aún no figura aprobado en la nube para este correo.');
+        }
+      };
 
       function showToast(msg) {
         try {
@@ -3543,7 +3597,7 @@
           return 'El <strong>Plan PRO ($5/mes • 30 días)</strong> ofrece movimientos ilimitados, respaldo, restauración, impresión y soporte. Toca <strong>Plan PRO $5/mes</strong> para ver los datos de Pago Móvil y enviar tu comprobante por WhatsApp al <strong>0412-7359474</strong>.';
         }
         if (q.includes('correo') || q.includes('clave') || q.includes('cuenta') || q.includes('sesión') || q.includes('sesion')) {
-          return 'Tu cuenta se guarda con tu correo y clave personal, y tus datos se respaldan automáticamente en tu nube de Supabase (<strong>workspaces_nube</strong>). Desde <strong>Usuario</strong> también puedes restaurar desde la nube cuando lo necesites.';
+          return 'Tu cuenta se guarda con tu correo y clave personal, y tus datos se respaldan automáticamente en tu nube de Supabase asociada a tu correo. Desde <strong>Usuario</strong> también puedes restaurar desde la nube o revisar si tu plan ya fue aprobado.';
         }
         if (q.includes('deben') || q.includes('debo') || q.includes('fiado') || q.includes('cobrar') || q.includes('pagar')) {
           return 'En <strong>Me deben / Yo debo</strong> anotas quién te debe (<strong>Me deben</strong>) y puedes usar <strong>Cobrar por WhatsApp</strong> con monto en $ y Bs. a tasa BCV + Pago Móvil. Al tocar <strong>Cobrar</strong> entra como <strong>Ingreso (+)</strong> y al tocar <strong>Pagar</strong> sale como <strong>Gasto (-)</strong>.';
@@ -3856,6 +3910,7 @@
         updatePrecioSugeridoPreview();
         updateCajaIvaPreview();
         updateFiadoFormLabels();
+        flushPendingRequests();
 
         const monthSelect = document.getElementById('accountant-month');
         const yearInput = document.getElementById('accountant-year');
@@ -3867,7 +3922,7 @@
         if (savedSession && savedUsers.some((u) => String(u.email || '').toLowerCase() === savedSession.toLowerCase())) {
           enterApp();
           restoreCloudWorkspaceNow(false);
-          syncPlanFromEndpoint(savedSession, { notifyOnActivation: false });
+          syncPlanFromEndpoint(savedSession, { notifyOnActivation: true });
         } else {
           applyProTheme(null);
           syncBodyAuthState(false);
