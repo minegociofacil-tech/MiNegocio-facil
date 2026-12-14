@@ -1141,10 +1141,7 @@
         </p>
         <div class="landing-cta-row">
           <button type="button" class="btn-cta-primary" onclick="scrollToAuthForm('register')">
-            Empezar gratis (sin tarjeta)
-          </button>
-          <button type="button" class="btn-cta-secondary" onclick="openLandingPlansModal()">
-            Ver planes desde $5/mes
+            Entrar gratis
           </button>
         </div>
       </header>
@@ -1929,7 +1926,7 @@
       };
 
       window.openLandingPlansModal = function () {
-        window.openProModal('pro');
+        window.scrollToAuthForm('register');
       };
 
       function syncBodyAuthState(isLoggedIn) {
@@ -3517,16 +3514,7 @@
           syncPlanFromEndpoint(email, { notifyOnActivation: true });
         } else {
           if (!existing) {
-            const displayName = nameInput || email.split('@')[0];
-            users.push({ name: displayName, email, passHash, joinedAt: new Date().toLocaleDateString('es-VE') });
-            saveUsers(users);
-            setSessionEmail(email);
-            enterApp();
-            const restored = await restoreCloudWorkspaceNow(true);
-            if (!restored) {
-              showToast('Cuenta creada y conectada con la nube.');
-            }
-            syncPlanFromEndpoint(email, { notifyOnActivation: true });
+            showAuthAlert('No encontramos una cuenta registrada con ese correo. Crea una cuenta nueva primero.');
             return;
           }
           if (existing.passHash && existing.passHash !== passHash) {
