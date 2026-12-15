@@ -2024,7 +2024,7 @@
         return `Nube OK • hace ${hrs} h`;
       }
 
-      async function sendRequestToEndpoint({ email, name, plan, eventName }) {
+      async function sendRequestToEndpoint({ email, name, plan, eventName, silentOnError = false }) {
         const cleanEmail = String(email || '').trim().toLowerCase();
         const cleanName = String(name || '').trim();
         const cleanPlan = String(plan || '').trim();
@@ -2032,7 +2032,7 @@
         const endpoint = String(CLIENT_RUNTIME_CONFIG.requestApiEndpoint || '').trim();
 
         if (!cleanEmail) {
-          showToast('No se encontró un correo válido para registrar la solicitud.');
+          if (!silentOnError) showToast('No se encontró un correo válido para registrar la solicitud.');
           return { ok: false, queued: false };
         }
 
@@ -2041,7 +2041,7 @@
           name: cleanName,
           plan: cleanPlan,
           event: cleanEvent,
-          status: 'pendiente',
+          status: cleanEvent === 'nuevo_registro' ? 'registrado' : 'pendiente',
           source: window.location.origin || 'web'
         };
 
@@ -2064,7 +2064,9 @@
 
           if (!response.ok) {
             queuePendingRequest(payload);
-            showToast(`Supabase respondió HTTP ${response.status}. Solicitud guardada en cola local.`);
+            if (!silentOnError) {
+              showToast(`Supabase respondió HTTP ${response.status}. Solicitud guardada en cola local.`);
+            }
             return { ok: false, queued: true };
           }
           flushPendingRequests();
@@ -2072,12 +2074,14 @@
         } catch (err) {
           clearTimeout(timeoutId);
           queuePendingRequest(payload);
-          const isTimeout = err && err.name === 'AbortError';
-          showToast(
-            isTimeout
-              ? 'Tiempo de espera agotado con Supabase. Solicitud guardada localmente.'
-              : 'Error de red/CORS con Supabase. Solicitud guardada localmente; envía tu capture por WhatsApp.'
-          );
+          if (!silentOnError) {
+            const isTimeout = err && err.name === 'AbortError';
+            showToast(
+              isTimeout
+                ? 'Tiempo de espera agotado con Supabase. Solicitud guardada localmente.'
+                : 'Error de red/CORS con Supabase. Solicitud guardada localmente; envía tu capture por WhatsApp.'
+            );
+          }
           return { ok: false, queued: true };
         }
       }
@@ -3508,6 +3512,16 @@
           saveUsers(users);
           saveUserWorkspace(email, { ...loadUserWorkspace(email), name: displayName }, false);
           setSessionEmail(email);
+
+          // Registra la cuenta nueva en Supabase sin bloquear el acceso del usuario
+          sendRequestToEndpoint({
+            email,
+            name: displayName,
+            plan: 'Plan Gratuito',
+            eventName: 'nuevo_registro',
+            silentOnError: true
+          }).catch(() => {});
+
           enterApp();
           showToast('Cuenta registrada. Sincronizando con la nube...');
           await restoreCloudWorkspaceNow(false);
