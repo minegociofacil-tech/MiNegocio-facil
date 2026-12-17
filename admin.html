@@ -283,7 +283,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-black text-[#064E3B]">Registro de clientes y correos electrónicos</h2>
-            <p class="text-xs text-slate-600">Consulta quiénes se registraron, su correo, activa su plan o importa/exporta respaldos.</p>
+            <p class="text-xs text-slate-600">Consulta quiénes se registraron, su correo, activa su plan, borra suscriptores o importa/exporta respaldos.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="refreshAccountsNow()" class="bg-white hover:bg-amber-50 text-[#064E3B] border border-[#D4AF37] font-extrabold px-3 py-2 rounded-xl text-xs cursor-pointer">
@@ -336,12 +336,12 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-black text-[#064E3B]">Notas de versión y lanzamiento</h2>
-            <span class="text-[10px] font-extrabold bg-[#FFFBEB] text-[#9A7712] border border-[#D4AF37] px-2.5 py-0.5 rounded-full">v1.8</span>
+            <span class="text-[10px] font-extrabold bg-[#FFFBEB] text-[#9A7712] border border-[#D4AF37] px-2.5 py-0.5 rounded-full">v1.9</span>
           </div>
           <div class="space-y-2 text-xs text-slate-700">
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-              <strong class="text-[#064E3B] block">v1.8 — Consulta directa por correo y sincronización de estado</strong>
-              <span class="text-slate-600">Busca solicitudes en <code class="text-[11px]">solicitudes_planes</code> por correo y sincroniza aprobaciones hacia la Edge Function.</span>
+              <strong class="text-[#064E3B] block">v1.9 — Eliminación de suscriptores y limpieza de datos locales</strong>
+              <span class="text-slate-600">Botón para borrar cuentas/suscriptores con confirmación y limpieza de su espacio y solicitudes asociadas.</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
               <strong class="text-[#064E3B] block">Control de movimientos, inventario y Planes PRO</strong>
@@ -551,6 +551,11 @@
           window.name = 'MNF_STATE:' + JSON.stringify(state);
         } catch {}
         removeCookieItem(key);
+        try {
+          if (syncChannel) {
+            syncChannel.postMessage({ type: 'storage_delete', key });
+          }
+        } catch {}
       }
 
       function fallbackHash(str) {
@@ -860,6 +865,30 @@
         }
       }
 
+      async function notifyRemoteDeleteAccount(email) {
+        const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        if (!endpoint || !cleanEmail) return false;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            signal: controller.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'delete_account',
+              email: cleanEmail
+            })
+          });
+          clearTimeout(timeoutId);
+          return response.ok;
+        } catch {
+          clearTimeout(timeoutId);
+          return false;
+        }
+      }
+
       function updateHashStatusBadge() {
         const label = document.getElementById('hash-status-label');
         if (!label) return;
@@ -1093,6 +1122,31 @@
         showToast(`Cuenta de ${target} pasada a Plan Gratuito.`);
       };
 
+      window.deleteSubscriberAccount = async function (email) {
+        const target = String(email || '').trim().toLowerCase();
+        if (!target) return;
+        const confirmed = window.confirm(
+          `¿Seguro que deseas borrar al suscriptor/cliente "${target}" y sus datos locales asociados? Esta acción no se puede deshacer.`
+        );
+        if (!confirmed) return;
+
+        const remainingUsers = getUsers().filter((u) => String(u.email || '').trim().toLowerCase() !== target);
+        saveUsers(remainingUsers);
+        removeStoreItem(getUserDataKey(target));
+
+        const currentSession = String(readStoreItem(ADMIN_KEYS.session) || '').trim().toLowerCase();
+        if (currentSession === target) {
+          removeStoreItem(ADMIN_KEYS.session);
+        }
+
+        remoteRequests = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== target);
+
+        notifyRemoteDeleteAccount(target).catch(() => {});
+
+        renderAdminDashboard();
+        showToast(`Suscriptor ${target} eliminado del registro.`);
+      };
+
       function bindAccountActionButtons(container) {
         if (!container) return;
         container.querySelectorAll('[data-action]').forEach((btn) => {
@@ -1102,6 +1156,7 @@
             if (action === 'activate-pro') window.activateUserPro30Days(email, 'pro');
             else if (action === 'activate-registered') window.activateUserPro30Days(email, 'registered');
             else if (action === 'revoke-pro') window.revokeUserPro(email);
+            else if (action === 'delete-account') window.deleteSubscriberAccount(email);
           });
         });
       }
@@ -1437,6 +1492,7 @@
                     <button type="button" data-action="activate-pro" data-email="${escapeHTML(acc.email)}" class="btn-mini gold">${active && !isReg ? 'Renovar $5' : 'Activar $5'}</button>
                     <button type="button" data-action="activate-registered" data-email="${escapeHTML(acc.email)}" class="btn-mini">${active && isReg ? 'Renovar $10' : 'Activar $10'}</button>
                     ${active ? `<button type="button" data-action="revoke-pro" data-email="${escapeHTML(acc.email)}" class="btn-mini danger">Gratuito</button>` : ''}
+                    <button type="button" data-action="delete-account" data-email="${escapeHTML(acc.email)}" class="btn-mini danger">Borrar</button>
                   </div>
                 </div>`;
             }).join('');
@@ -1449,7 +1505,7 @@
 
       if (syncChannel) {
         syncChannel.onmessage = function (ev) {
-          if (ev && ev.data && ev.data.type === 'storage_update') {
+          if (ev && ev.data && (ev.data.type === 'storage_update' || ev.data.type === 'storage_delete')) {
             if (readStoreItem(ADMIN_KEYS.unlocked) === 'true') renderAdminDashboard();
           }
         };
