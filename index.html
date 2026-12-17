@@ -1512,9 +1512,25 @@
                 <input type="number" step="1" min="0" id="prod-margen" class="input-control" required value="30" oninput="updatePrecioSugeridoPreview()" />
               </div>
             </div>
-            <div class="form-group">
-              <label for="prod-stock">Cantidad en inventario</label>
-              <input type="number" step="1" min="0" id="prod-stock" class="input-control" required value="10" />
+            <div class="row-2">
+              <div class="form-group">
+                <label for="prod-stock">Cantidad en inventario</label>
+                <input type="number" step="any" min="0" id="prod-stock" class="input-control" required value="10" placeholder="Ej. 10 o 1.5" />
+              </div>
+              <div class="form-group">
+                <label for="prod-unidad">Unidad de medida</label>
+                <select id="prod-unidad" class="input-control">
+                  <option value="unid">Unidades (unid)</option>
+                  <option value="kg">Kilogramos (kg)</option>
+                  <option value="g">Gramos (g)</option>
+                  <option value="L">Litros (L)</option>
+                  <option value="mL">Mililitros (mL)</option>
+                  <option value="m">Metros (m)</option>
+                  <option value="cm">Centímetros (cm)</option>
+                  <option value="paq">Paquetes (paq)</option>
+                  <option value="caja">Cajas (caja)</option>
+                </select>
+              </div>
             </div>
             <div class="helper-note" style="margin-bottom:12px; font-size:13px;">
               Precio sugerido calculado: <strong id="preview-precio-sugerido">$0.00</strong>
@@ -2094,6 +2110,12 @@
           telefono: (f && f.telefono) || '',
           direccion: f && f.direccion === 'yo_debo' ? 'yo_debo' : 'me_deben'
         }));
+        const normalizedProductos = Array.isArray(parsed.productos)
+          ? parsed.productos.map((p) => ({
+              ...p,
+              unidad: (p && p.unidad) || 'unid'
+            }))
+          : [];
         const pm = parsed.pagoMovil && typeof parsed.pagoMovil === 'object' ? parsed.pagoMovil : {};
         return {
           name: parsed.name || '',
@@ -2114,7 +2136,7 @@
             whatsapp: pm.whatsapp || ''
           },
           movimientos: Array.isArray(parsed.movimientos) ? parsed.movimientos : [],
-          productos: Array.isArray(parsed.productos) ? parsed.productos : [],
+          productos: normalizedProductos,
           fiados: normalizedFiados
         };
       }
@@ -2811,10 +2833,11 @@
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(movAoa), 'Movimientos');
 
         const invAoa = [
-          ['Producto', 'Stock', 'Costo Unit ($)', 'Ganancia (%)', 'Precio Venta ($)', 'Precio Venta (Bs.)', 'Total Valor ($)'],
+          ['Producto', 'Stock', 'Unidad', 'Costo Unit ($)', 'Ganancia (%)', 'Precio Venta ($)', 'Precio Venta (Bs.)', 'Total Valor ($)'],
           ...wsData.productos.map((p) => [
             p.nombre || '',
             Number(p.stock || 0),
+            p.unidad || 'unid',
             Number(p.costo || 0),
             Number(p.margen || 0),
             Number(p.precioVenta || 0),
@@ -2889,10 +2912,10 @@
         doc.text('Inventario Detallado', 14, doc.lastAutoTable.finalY + 9);
         doc.autoTable({
           startY: doc.lastAutoTable.finalY + 13,
-          head: [['Producto', 'Stock', 'Precio Venta', 'Total']],
+          head: [['Producto', 'Cantidad', 'Precio Venta', 'Total']],
           body: wsData.productos.map((p) => [
             p.nombre || '',
-            String(p.stock || 0),
+            `${Number(p.stock || 0)} ${p.unidad || 'unid'}`,
             fmtMoney(p.precioVenta),
             fmtMoney(Number(p.stock || 0) * Number(p.precioVenta || 0))
           ]),
@@ -3513,7 +3536,6 @@
           saveUserWorkspace(email, { ...loadUserWorkspace(email), name: displayName }, false);
           setSessionEmail(email);
 
-          // Registra la cuenta nueva en Supabase sin bloquear el acceso del usuario
           sendRequestToEndpoint({
             email,
             name: displayName,
@@ -3726,11 +3748,15 @@
               ? parsed.fiados.map((f) => ({ ...f, telefono: (f && f.telefono) || '', direccion: f && f.direccion === 'yo_debo' ? 'yo_debo' : 'me_deben' }))
               : ws.fiados;
 
+            const restoredProds = hasProds
+              ? parsed.productos.map((p) => ({ ...p, unidad: (p && p.unidad) || 'unid' }))
+              : ws.productos;
+
             saveUserWorkspace(email, {
               ...ws,
               pagoMovil: parsed.pagoMovil && typeof parsed.pagoMovil === 'object' ? parsed.pagoMovil : ws.pagoMovil,
               movimientos: hasMovs ? parsed.movimientos : ws.movimientos,
-              productos: hasProds ? parsed.productos : ws.productos,
+              productos: restoredProds,
               fiados: restoredFiados
             }, true);
             renderAll();
@@ -3770,7 +3796,8 @@
         const nombre = (document.getElementById('prod-nombre')?.value || '').trim();
         const costo = parseFloat(document.getElementById('prod-costo')?.value || '0');
         const margen = parseFloat(document.getElementById('prod-margen')?.value || '0');
-        const stock = parseInt(document.getElementById('prod-stock')?.value || '0', 10);
+        const stock = parseFloat(document.getElementById('prod-stock')?.value || '0');
+        const unidad = document.getElementById('prod-unidad')?.value || 'unid';
         if (!nombre || isNaN(costo) || costo < 0 || isNaN(stock) || stock < 0) return;
         const safeMargen = isNaN(margen) || margen < 0 ? 0 : margen;
         const precioVenta = costo * (1 + safeMargen / 100);
@@ -3782,7 +3809,8 @@
           costo,
           margen: safeMargen,
           precioVenta,
-          stock
+          stock,
+          unidad
         });
         saveUserWorkspace(email, ws, true);
 
@@ -3800,7 +3828,8 @@
         const ws = loadUserWorkspace(email);
         ws.productos = ws.productos.map((p) => {
           if (p.id === id) {
-            return { ...p, stock: Math.max(0, Number(p.stock || 0) + delta) };
+            const nextVal = Math.max(0, Number((Number(p.stock || 0) + delta).toFixed(4)));
+            return { ...p, stock: nextVal };
           }
           return p;
         });
@@ -4113,18 +4142,22 @@
           if (!ws.productos.length) {
             prodListEl.innerHTML = '<div class="helper-note">Tu inventario está vacío por ahora.</div>';
           } else {
-            prodListEl.innerHTML = ws.productos.map((p) => `
-              <div class="list-item">
-                <div>
-                  <strong>${escapeHTML(p.nombre)}</strong>
-                  <small>Stock: <strong>${Number(p.stock || 0)}</strong> • Costo: ${fmtMoney(p.costo)} • Venta: <strong>${fmtMoney(p.precioVenta)}</strong></small>
-                </div>
-                <div style="display:flex; align-items:center; gap:5px;">
-                  <button type="button" class="btn-mini" onclick="adjustStock(${p.id}, 1)">+1</button>
-                  <button type="button" class="btn-mini gold" onclick="adjustStock(${p.id}, -1)">-1</button>
-                  <button type="button" class="btn-mini danger" onclick="deleteProducto(${p.id})">✕</button>
-                </div>
-              </div>`).join('');
+            prodListEl.innerHTML = ws.productos.map((p) => {
+              const unitLabel = escapeHTML(p.unidad || 'unid');
+              const stockVal = Number(p.stock || 0);
+              return `
+                <div class="list-item">
+                  <div>
+                    <strong>${escapeHTML(p.nombre)}</strong>
+                    <small>Stock: <strong>${stockVal} ${unitLabel}</strong> • Costo: ${fmtMoney(p.costo)} • Venta: <strong>${fmtMoney(p.precioVenta)}</strong></small>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:5px;">
+                    <button type="button" class="btn-mini" onclick="adjustStock(${p.id}, 1)">+1</button>
+                    <button type="button" class="btn-mini gold" onclick="adjustStock(${p.id}, -1)">-1</button>
+                    <button type="button" class="btn-mini danger" onclick="deleteProducto(${p.id})">✕</button>
+                  </div>
+                </div>`;
+            }).join('');
           }
         }
 
