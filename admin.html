@@ -255,7 +255,7 @@
             </span>
             <h2 class="text-base font-black text-[#064E3B]">Solicitudes y activación de Planes PRO ($5 y $10)</h2>
             <p class="text-xs text-slate-600">
-              Consulta solicitudes en Supabase por correo y activa planes por 30 días sincronizando el estado en <code class="text-[11px]">solicitudes_planes</code>.
+              Consulta solicitudes en Supabase por correo, activa planes por 30 días o borra solicitudes pendientes individuales.
             </p>
           </div>
           <span id="pro-requests-badge" class="text-xs font-extrabold bg-[#064E3B] text-[#E5C158] px-3 py-1 rounded-full border border-[#D4AF37]/60">
@@ -340,8 +340,8 @@
           </div>
           <div class="space-y-2 text-xs text-slate-700">
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-              <strong class="text-[#064E3B] block">v1.9 — Eliminación de suscriptores y limpieza de datos locales</strong>
-              <span class="text-slate-600">Botón para borrar cuentas/suscriptores con confirmación y limpieza de su espacio y solicitudes asociadas.</span>
+              <strong class="text-[#064E3B] block">v1.9 — Borrado de solicitudes pendientes y suscriptores</strong>
+              <span class="text-slate-600">Botones para borrar solicitudes pendientes individuales sin afectar la cuenta o eliminar suscriptores por completo.</span>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
               <strong class="text-[#064E3B] block">Control de movimientos, inventario y Planes PRO</strong>
@@ -414,6 +414,7 @@
 
       let toastTimer = null;
       let remoteRequests = [];
+      let dismissedRequestEmails = new Set();
       let isFetchingRemote = false;
 
       function showToast(msg) {
@@ -710,7 +711,7 @@
         });
         remoteRequests.forEach((r) => {
           const em = String(r.email || '').trim().toLowerCase();
-          if (em) emails.add(em);
+          if (em && !dismissedRequestEmails.has(em)) emails.add(em);
         });
         try {
           if (typeof window.localStorage !== 'undefined') {
@@ -779,7 +780,7 @@
             ...r,
             email: String(r.email || cleanEmail).trim().toLowerCase()
           }));
-          if (rows.length > 0) {
+          if (rows.length > 0 && !dismissedRequestEmails.has(cleanEmail)) {
             ensureEmailInUsers(cleanEmail, rows[0].name || '');
             await fetchRemoteWorkspaceForEmail(cleanEmail);
           }
@@ -824,6 +825,7 @@
           showToast('Ingresa un correo electrónico válido.');
           return;
         }
+        dismissedRequestEmails.delete(cleanEmail);
         const rows = await fetchRemoteSolicitudesForEmail(cleanEmail, true);
         const others = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== cleanEmail);
         remoteRequests = [...others, ...rows];
@@ -878,6 +880,30 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               action: 'delete_account',
+              email: cleanEmail
+            })
+          });
+          clearTimeout(timeoutId);
+          return response.ok;
+        } catch {
+          clearTimeout(timeoutId);
+          return false;
+        }
+      }
+
+      async function notifyRemoteDismissRequest(email) {
+        const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        if (!endpoint || !cleanEmail) return false;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            signal: controller.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'dismiss_request',
               email: cleanEmail
             })
           });
@@ -1015,16 +1041,17 @@
           const displayName = (req.name && String(req.name).trim()) || ws.name || em.split('@')[0];
           const isApproved = isApprovedStatus(req.status);
           const isReg = String(req.plan || '').toLowerCase().includes('comercio') || String(req.plan || '').includes('10');
+          const reqStillPending = !isApproved && !isWorkspaceProActive(ws) && !dismissedRequestEmails.has(em);
           const mergedWs = {
             ...ws,
             name: displayName,
-            proRequested: !isApproved && !isWorkspaceProActive(ws),
+            proRequested: reqStillPending,
             requestedTier: isReg ? 'registered' : 'pro',
             plan: isWorkspaceProActive(ws)
               ? ws.plan
               : (isApproved
                 ? (isReg ? 'PRO Comercios Registrados ($10/mes — 30 días)' : 'Plan PRO ($5/mes — 30 días)')
-                : (req.plan || ws.plan || 'Plan Gratuito'))
+                : (reqStillPending ? (req.plan || ws.plan || 'Plan Gratuito') : (String(ws.plan || '').toLowerCase().includes('pendiente') ? 'Plan Gratuito' : (ws.plan || 'Plan Gratuito'))))
           };
           if (!map.has(em)) {
             map.set(em, {
@@ -1069,6 +1096,7 @@
       window.activateUserPro30Days = async function (email, tier = 'pro') {
         const target = String(email || '').trim().toLowerCase();
         if (!target) return;
+        dismissedRequestEmails.delete(target);
         ensureEmailInUsers(target);
         const ws = loadUserWorkspace(target);
         const now = new Date();
@@ -1122,6 +1150,32 @@
         showToast(`Cuenta de ${target} pasada a Plan Gratuito.`);
       };
 
+      window.dismissPendingRequest = async function (email) {
+        const target = String(email || '').trim().toLowerCase();
+        if (!target) return;
+        const confirmed = window.confirm(
+          `¿Seguro que deseas borrar la solicitud pendiente de "${target}"? La cuenta del cliente no se eliminará.`
+        );
+        if (!confirmed) return;
+
+        dismissedRequestEmails.add(target);
+        remoteRequests = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== target);
+
+        const ws = loadUserWorkspace(target);
+        const nextPlan = String(ws.plan || '').toLowerCase().includes('pendiente') ? 'Plan Gratuito' : ws.plan;
+        saveUserWorkspace(target, {
+          ...ws,
+          plan: nextPlan,
+          proRequested: false,
+          requestedTier: ''
+        });
+
+        notifyRemoteDismissRequest(target).catch(() => {});
+
+        renderAdminDashboard();
+        showToast(`Solicitud pendiente de ${target} borrada.`);
+      };
+
       window.deleteSubscriberAccount = async function (email) {
         const target = String(email || '').trim().toLowerCase();
         if (!target) return;
@@ -1140,6 +1194,7 @@
         }
 
         remoteRequests = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== target);
+        dismissedRequestEmails.add(target);
 
         notifyRemoteDeleteAccount(target).catch(() => {});
 
@@ -1156,6 +1211,7 @@
             if (action === 'activate-pro') window.activateUserPro30Days(email, 'pro');
             else if (action === 'activate-registered') window.activateUserPro30Days(email, 'registered');
             else if (action === 'revoke-pro') window.revokeUserPro(email);
+            else if (action === 'dismiss-request') window.dismissPendingRequest(email);
             else if (action === 'delete-account') window.deleteSubscriberAccount(email);
           });
         });
@@ -1167,6 +1223,7 @@
         const extraEmails = [lookupVal, quickVal].filter((em) => em && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em));
 
         for (const em of extraEmails) {
+          dismissedRequestEmails.delete(em);
           const rows = await fetchRemoteSolicitudesForEmail(em, true);
           const others = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== em);
           remoteRequests = [...others, ...rows];
@@ -1204,6 +1261,10 @@
         const isPendingPlan = planVal.toLowerCase().includes('pendiente');
         const now = new Date();
         const expires = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+        if (isPendingPlan) {
+          dismissedRequestEmails.delete(emailVal);
+        }
 
         saveUserWorkspace(emailVal, {
           ...ws,
@@ -1462,6 +1523,7 @@
                   <div class="flex flex-wrap gap-1.5">
                     <button type="button" data-action="activate-pro" data-email="${escapeHTML(acc.email)}" class="btn-mini gold">Activar $5 (30d)</button>
                     <button type="button" data-action="activate-registered" data-email="${escapeHTML(acc.email)}" class="btn-mini">Activar $10 (30d)</button>
+                    <button type="button" data-action="dismiss-request" data-email="${escapeHTML(acc.email)}" class="btn-mini danger">Borrar</button>
                   </div>
                 </div>`;
             }).join('');
