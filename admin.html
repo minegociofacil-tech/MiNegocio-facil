@@ -376,14 +376,16 @@
 
   <script>
     window.__MNF_ADMIN_CONFIG__ = {
-      adminApiEndpoint: 'https://bngcjejglxtoytszlbbl.supabase.co/functions/v1/bright-task'
+      adminApiEndpoint: 'https://bngcjejglxtoytszlbbl.supabase.co/functions/v1/bright-task',
+      adminApiSecret: 'MiNegocioFacil_2026*Admin$11'
     };
   </script>
 
   <script>
     (function () {
       const RUNTIME_CONFIG = window.__MNF_ADMIN_CONFIG__ || {
-        adminApiEndpoint: ''
+        adminApiEndpoint: '',
+        adminApiSecret: ''
       };
 
       const SYNC_CHANNEL_NAME = 'mnf_sync_channel_v1';
@@ -727,6 +729,13 @@
         return Array.from(emails);
       }
 
+      function getAdminPostHeaders() {
+        const headers = { 'Content-Type': 'application/json' };
+        const secret = String(RUNTIME_CONFIG.adminApiSecret || '').trim();
+        if (secret) headers['x-admin-secret'] = secret;
+        return headers;
+      }
+
       async function fetchRemoteWorkspaceForEmail(email) {
         const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
         const cleanEmail = String(email || '').trim().toLowerCase();
@@ -850,7 +859,7 @@
           const response = await fetch(endpoint, {
             method: 'POST',
             signal: controller.signal,
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAdminPostHeaders(),
             body: JSON.stringify({
               action: 'approve',
               email: cleanEmail,
@@ -877,7 +886,7 @@
           const response = await fetch(endpoint, {
             method: 'POST',
             signal: controller.signal,
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAdminPostHeaders(),
             body: JSON.stringify({
               action: 'delete_account',
               email: cleanEmail
@@ -901,7 +910,7 @@
           const response = await fetch(endpoint, {
             method: 'POST',
             signal: controller.signal,
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAdminPostHeaders(),
             body: JSON.stringify({
               action: 'dismiss_request',
               email: cleanEmail
@@ -1130,7 +1139,7 @@
         }
 
         renderAdminDashboard();
-        showToast(`${planName} activado por 30 días para ${target}${synced ? ' (sincronizado)' : ''}.`);
+        showToast(`${planName} activado por 30 días para ${target}${synced ? ' (sincronizado)' : ' (sin sincronizar en nube)'}.`);
       };
 
       window.revokeUserPro = function (email) {
@@ -1170,10 +1179,10 @@
           requestedTier: ''
         });
 
-        notifyRemoteDismissRequest(target).catch(() => {});
+        const synced = await notifyRemoteDismissRequest(target);
 
         renderAdminDashboard();
-        showToast(`Solicitud pendiente de ${target} borrada.`);
+        showToast(`Solicitud pendiente de ${target} borrada${synced ? ' en nube' : ' localmente'}.`);
       };
 
       window.deleteSubscriberAccount = async function (email) {
@@ -1196,10 +1205,10 @@
         remoteRequests = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== target);
         dismissedRequestEmails.add(target);
 
-        notifyRemoteDeleteAccount(target).catch(() => {});
+        const synced = await notifyRemoteDeleteAccount(target);
 
         renderAdminDashboard();
-        showToast(`Suscriptor ${target} eliminado del registro.`);
+        showToast(`Suscriptor ${target} eliminado${synced ? ' en nube y localmente' : ' localmente'}.`);
       };
 
       function bindAccountActionButtons(container) {
