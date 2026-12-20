@@ -55,7 +55,7 @@
     }
 
     body.app-logged-in {
-      background: linear-gradient(160deg, #062E23 0%, #064E3B 42%, #F1F5F9 42%, #F8FAFC 100%);
+      background: #F4F7F5;
     }
 
     body.is-pro-mode {
@@ -66,7 +66,10 @@
       --gold-bright: #34D399;
       --gold-soft: #F3E5AB;
       --border: #10B981;
-      background: linear-gradient(160deg, #C5A059 0%, #D4B475 42%, #F7EED7 42%, #FBF6E9 100%);
+    }
+
+    body.app-logged-in.is-pro-mode {
+      background: #FBF6E9;
     }
 
     body.is-pro-mode .top-header {
@@ -912,7 +915,24 @@
     .faq-q { font-weight: 800; font-size: 13.5px; color: var(--emerald-dark); margin-bottom: 4px; }
     .faq-a { font-size: 13px; color: var(--text-muted); line-height: 1.48; }
 
-    .copyright-footer { text-align: center; font-size: 12px; color: var(--text-muted); padding: 10px 14px; line-height: 1.45; }
+    .copyright-footer {
+      text-align: center;
+      font-size: 12px;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      border-radius: 12px;
+      padding: 10px 14px;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+
+    #auth-screen .copyright-footer {
+      background: transparent;
+      border: none;
+      color: #A7F3D0;
+      margin-top: 0;
+    }
 
     .modal-backdrop {
       display: none;
@@ -988,7 +1008,7 @@
       .row-2 { grid-template-columns: 1fr; }
     }
 
-    @media (min-width: 900px) {
+    @media (min-width: 1024px) {
       body { font-size: 15.5px; padding-bottom: 44px; }
       .landing-hero-box { padding: 28px 32px; }
       .landing-hero-headline { font-size: 30px; }
@@ -1614,20 +1634,21 @@
           <div class="leat-avatar-wrap" aria-label="Ícono de Leat, asistente virtual">
             <svg viewBox="0 0 120 120" width="78" height="78" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Asistente Leat">
               <defs>
-                <linearGradient id="diamondEmerald" x1="0" y1="0" x2="1" y2="1">
+                <linearGradient id="diamondGoldFill" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#D4AF37"/>
+                  <stop offset="55%" stop-color="#F3D678"/>
+                  <stop offset="100%" stop-color="#B88A1E"/>
+                </linearGradient>
+                <linearGradient id="diamondEmeraldStroke" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stop-color="#064E3B"/>
                   <stop offset="100%" stop-color="#047857"/>
                 </linearGradient>
-                <linearGradient id="diamondGold" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#D4AF37"/>
-                  <stop offset="100%" stop-color="#E5C158"/>
-                </linearGradient>
               </defs>
-              <rect width="120" height="120" fill="#FFFDF7"/>
-              <polygon points="60,20 96,46 60,100 24,46" fill="url(#diamondEmerald)" stroke="url(#diamondGold)" stroke-width="3.5" stroke-linejoin="round"/>
-              <polygon points="60,20 77,46 60,100 43,46" fill="#064E3B" opacity="0.42" stroke="#E5C158" stroke-width="1.6" stroke-linejoin="round"/>
-              <line x1="24" y1="46" x2="96" y2="46" stroke="#E5C158" stroke-width="2.2" stroke-linecap="round"/>
-              <polyline points="43,46 60,31 77,46" fill="none" stroke="#E5C158" stroke-width="1.8" stroke-linejoin="round"/>
+              <rect width="120" height="120" fill="#042F24"/>
+              <polygon points="60,20 96,46 60,100 24,46" fill="url(#diamondGoldFill)" stroke="url(#diamondEmeraldStroke)" stroke-width="3.8" stroke-linejoin="round"/>
+              <polygon points="60,20 77,46 60,100 43,46" fill="#E5C158" opacity="0.45" stroke="#064E3B" stroke-width="1.8" stroke-linejoin="round"/>
+              <line x1="24" y1="46" x2="96" y2="46" stroke="#064E3B" stroke-width="2.4" stroke-linecap="round"/>
+              <polyline points="43,46 60,31 77,46" fill="none" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"/>
             </svg>
           </div>
           <div class="leat-info">
@@ -3388,6 +3409,7 @@
         document.getElementById('app-shell').style.display = 'block';
         document.getElementById('bottom-nav').style.display = 'flex';
         updateFiadoFormLabels();
+        updatePrecioSugeridoPreview();
         renderAll();
       }
 
@@ -3826,9 +3848,13 @@
 
         const subDetail = document.getElementById('prof-subscription-detail');
         if (subDetail) {
-          subDetail.textContent = (proActive && ws.proExpiresAt)
-            ? `${planLabel} activo hasta ${new Date(ws.proExpiresAt).toLocaleDateString('es-VE')}.`
-            : 'Plan Gratuito: hasta 15 movimientos registrados. Activa el Plan PRO ($5/mes) o PRO Comercios Registrados ($10/mes) para 1 mes ilimitado (30 días).';
+          if (proActive && ws.proExpiresAt) {
+            subDetail.textContent = `${planLabel} activo hasta ${new Date(ws.proExpiresAt).toLocaleDateString('es-VE')}.`;
+          } else if (ws.proRequested) {
+            subDetail.textContent = `${planLabel}. Solicitud registrada; envía tu capture por WhatsApp para activar 30 días ilimitados.`;
+          } else {
+            subDetail.textContent = 'Plan Gratuito: hasta 15 movimientos registrados. Activa el Plan PRO ($5/mes) o PRO Comercios Registrados ($10/mes) para 1 mes ilimitado (30 días).';
+          }
         }
       }
 
