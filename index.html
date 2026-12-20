@@ -600,6 +600,17 @@
 
     .btn-whatsapp:hover { background: var(--whatsapp-hover); }
 
+    .wa-template-select {
+      border: 1px solid #94A3B8;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+
     .alert-box {
       padding: 11px 13px;
       border-radius: 10px;
@@ -1583,14 +1594,14 @@
 
           <div class="faq-chip-row">
             <button type="button" class="faq-chip" onclick="askLeat('¿Cómo coloco la tasa del día BCV?')">Tasa BCV en Bs. y $</button>
-            <button type="button" class="faq-chip" onclick="askLeat('¿Qué beneficios tiene el Plan PRO de $5 y cómo lo activo?')">Plan PRO y beneficios</button>
-            <button type="button" class="faq-chip" onclick="askLeat('¿Cómo registro mi correo y clave?')">Cuenta y acceso</button>
-            <button type="button" class="faq-chip" onclick="askLeat('¿Cómo funciona Me deben y Yo debo?')">Me deben y Yo debo</button>
+            <button type="button" class="faq-chip" onclick="askLeat('¿Qué beneficios tiene el Plan PRO de $5 y el de $10?')">Planes PRO ($5 y $10)</button>
+            <button type="button" class="faq-chip" onclick="askLeat('¿Cómo funciona la cuenta, respaldos en nube y recuperar clave?')">Cuenta, nube y clave</button>
+            <button type="button" class="faq-chip" onclick="askLeat('¿Cómo funcionan Me deben, Yo debo y las plantillas de WhatsApp?')">Me deben / Yo debo</button>
           </div>
 
           <div id="leat-chat-box" class="chat-box">
             <div class="msg msg-leat">
-              <strong>Leat:</strong> ¡Hola! Soy <strong>Leat</strong>. Toca una pregunta rápida arriba o escríbeme aquí abajo y con gusto te guío.
+              <strong>Leat:</strong> ¡Hola! Soy <strong>Leat</strong>. Toca una de las 4 respuestas rápidas arriba o escríbeme aquí abajo (orientación general; valida tus temas fiscales con tu contador).
             </div>
           </div>
 
@@ -2706,6 +2717,58 @@
         return digits;
       }
 
+      function buildDebtWhatsAppMessage(debt, ws, businessName, templateKey) {
+        const rate = getBcvRate() || 1;
+        const usdVal = Number(debt.monto || 0);
+        const bsFormatted = (usdVal * rate).toLocaleString('es-VE', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        const pm = (ws && ws.pagoMovil) || {};
+        const detalle = debt.nota || 'Saldo pendiente';
+        const tasaLabel = getBcvRate() > 0 ? `Tasa BCV Bs. ${rate.toFixed(2)}` : 'Tasa ref. Bs. 1.00';
+
+        if (templateKey === 'firme') {
+          return [
+            `Hola *${debt.cliente}*, te escribimos de *${businessName}*.`,
+            ``,
+            `Le damos seguimiento a tu saldo pendiente por *${detalle}*:`,
+            `• *Monto:* $${usdVal.toFixed(2)} (Bs. ${bsFormatted} · ${tasaLabel})`,
+            ``,
+            `Por favor confírmanos hoy el horario de pago o envíanos el comprobante de transferencia/Pago Móvil para actualizar tu cuenta.`,
+            ``,
+            `Gracias por tu atención.`
+          ].join('\n');
+        }
+
+        if (templateKey === 'pago_movil') {
+          return [
+            `Hola *${debt.cliente}*, te compartimos los datos para realizar el pago de *${detalle}* en *${businessName}*:`,
+            ``,
+            `• *Monto en USD:* $${usdVal.toFixed(2)}`,
+            `• *Monto en Bs. (${tasaLabel}):* Bs. ${bsFormatted}`,
+            ``,
+            `📲 *Pago Móvil:*`,
+            `• *Banco:* ${pm.bank || 'Por confirmar'}`,
+            `• *Teléfono:* ${pm.phone || 'Por confirmar'}`,
+            `• *Cédula / RIF:* ${pm.idNumber || 'Por confirmar'}`,
+            `• *Monto exacto:* Bs. ${bsFormatted}`,
+            ``,
+            `Al transferir, por favor envía el capture por este chat. 🙏`
+          ].join('\n');
+        }
+
+        return [
+          `Hola *${debt.cliente}*, te saludamos de *${businessName}*. 👋`,
+          ``,
+          `Te recordamos con cariño tu saldo pendiente:`,
+          `• *Concepto:* ${detalle}`,
+          `• *Monto:* $${usdVal.toFixed(2)} (Bs. ${bsFormatted} · ${tasaLabel})`,
+          ``,
+          `Cuando gustes puedes realizar el pago y enviarnos el comprobante. ¡Muchas gracias! 🙏`
+        ].join('\n');
+      }
+
       window.chargeDebtByWhatsApp = function (fiadoId) {
         const email = getSessionEmail();
         if (!email) return;
@@ -2713,41 +2776,39 @@
         const debt = ws.fiados.find((f) => f.id === fiadoId);
         if (!debt) return;
 
-        const rate = getBcvRate() || 1;
-        const usdVal = Number(debt.monto || 0);
-        const bsFormatted = (usdVal * rate).toLocaleString('es-VE', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        });
+        const templateSel = document.getElementById(`wa-tpl-${fiadoId}`);
+        const templateKey = templateSel ? templateSel.value : 'amable';
 
         const users = getUsers();
         const currentUser = users.find((u) => String(u.email || '').toLowerCase() === email.toLowerCase());
         const businessName = (currentUser && currentUser.name) || ws.name || 'MiNegocio Fácil';
-        const pm = ws.pagoMovil || {};
-
-        const lines = [
-          `Hola *${debt.cliente}*, te saludamos de *${businessName}*. 👋`,
-          ``,
-          `Te compartimos el recordatorio de tu saldo pendiente:`,
-          `• *Concepto:* ${debt.nota || 'Saldo pendiente'}`,
-          `• *Monto en USD:* $${usdVal.toFixed(2)}`,
-          `• *Monto en Bs. (Tasa BCV Bs. ${rate.toFixed(2)}):* Bs. ${bsFormatted}`,
-          ``,
-          `📲 *Datos para Pago Móvil:*`,
-          `• *Banco:* ${pm.bank || 'Por confirmar'}`,
-          `• *Teléfono:* ${pm.phone || 'Por confirmar'}`,
-          `• *Cédula / RIF:* ${pm.idNumber || 'Por confirmar'}`,
-          `• *Monto a transferir:* Bs. ${bsFormatted}`,
-          ``,
-          `¡Muchas gracias! Quedamos atentos a tu comprobante. 🙏`
-        ];
+        const messageText = buildDebtWhatsAppMessage(debt, ws, businessName, templateKey);
 
         const cleanPhone = sanitizeVzPhone(debt.telefono);
         const url = cleanPhone
-          ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(lines.join('\n'))}`
-          : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+          ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageText)}`
+          : `https://wa.me/?text=${encodeURIComponent(messageText)}`;
 
         window.open(url, '_blank', 'noopener,noreferrer');
+      };
+
+      window.copyDebtWhatsAppMessage = function (fiadoId) {
+        const email = getSessionEmail();
+        if (!email) return;
+        const ws = loadUserWorkspace(email);
+        const debt = ws.fiados.find((f) => f.id === fiadoId);
+        if (!debt) return;
+
+        const templateSel = document.getElementById(`wa-tpl-${fiadoId}`);
+        const templateKey = templateSel ? templateSel.value : 'amable';
+
+        const users = getUsers();
+        const currentUser = users.find((u) => String(u.email || '').toLowerCase() === email.toLowerCase());
+        const businessName = (currentUser && currentUser.name) || ws.name || 'MiNegocio Fácil';
+        const messageText = buildDebtWhatsAppMessage(debt, ws, businessName, templateKey);
+
+        try { navigator.clipboard.writeText(messageText); } catch {}
+        showToast('Mensaje de cobro copiado.');
       };
 
       window.saveCommercePagoMovil = function () {
@@ -3936,21 +3997,18 @@
       function generateLeatReply(question) {
         const q = String(question || '').toLowerCase();
         if (q.includes('bcv') || q.includes('tasa') || q.includes('bolívar') || q.includes('bolivar')) {
-          return 'Para configurar la tasa del día BCV, toca el botón dorado <strong>Tasa BCV</strong> arriba, escribe cuántos bolívares equivale $1 y guarda. Así verás tus montos en <strong>$</strong> y <strong>Bs.</strong>';
+          return 'Para configurar la tasa del día BCV, toca el botón dorado <strong>Tasa BCV</strong> arriba, escribe cuántos bolívares equivale $1 y guarda. Así verás tus montos en <strong>$</strong> y <strong>Bs.</strong> (recuerda verificar la tasa oficial del día antes de cerrar cobros).';
         }
-        if (q.includes('10') || q.includes('comercio') || q.includes('iva') || q.includes('diario') || q.includes('mayor')) {
-          return 'El plan <strong>PRO Comercios Registrados ($10/mes • 30 días)</strong> incluye todo el Plan PRO más el cálculo de <strong>IVA</strong>, <strong>Libro Diario</strong>, <strong>Libro Mayor</strong> y descarga del <strong>Paquete Mensual para Contador</strong>.';
+        if (q.includes('10') || q.includes('comercio') || q.includes('iva') || q.includes('diario') || q.includes('mayor') || q.includes('pro') || q.includes('5') || q.includes('beneficio') || q.includes('activar') || q.includes('pago')) {
+          return 'El <strong>Plan PRO ($5/mes • 30 días)</strong> habilita movimientos ilimitados, respaldo JSON, restauración e impresión. El <strong>PRO Comercios ($10/mes • 30 días)</strong> suma cálculo de <strong>IVA</strong>, <strong>Libro Diario</strong>, <strong>Libro Mayor</strong> y <strong>Paquete Mensual para Contador</strong> (de apoyo referencial; valida con tu contador). En ambos casos, solicita desde el modal y envía tu capture por WhatsApp al <strong>0412-7359474</strong>.';
         }
-        if (q.includes('pro') || q.includes('5') || q.includes('beneficio') || q.includes('activar') || q.includes('pago')) {
-          return 'El <strong>Plan PRO ($5/mes • 30 días)</strong> ofrece movimientos ilimitados, respaldo, restauración, impresión y soporte. Toca <strong>Plan PRO $5/mes</strong> para ver los datos de Pago Móvil y enviar tu comprobante por WhatsApp al <strong>0412-7359474</strong>.';
+        if (q.includes('correo') || q.includes('clave') || q.includes('cuenta') || q.includes('sesión') || q.includes('sesion') || q.includes('nube') || q.includes('recuperar')) {
+          return 'Tu cuenta usa correo y clave personal, con respaldo automático en la nube asociado a tu correo. Si olvidas tu clave, toca <strong>Iniciar sesión → Recuperar clave</strong>; si ya estás dentro, puedes cambiarla en <strong>Usuario</strong> o usar <strong>Restaurar desde la nube</strong>.';
         }
-        if (q.includes('correo') || q.includes('clave') || q.includes('cuenta') || q.includes('sesión') || q.includes('sesion')) {
-          return 'Tu cuenta se guarda con tu correo y clave personal, y tus datos se respaldan automáticamente en la nube asociados a tu correo. Desde <strong>Usuario</strong> también puedes restaurar desde la nube o revisar si tu plan ya fue aprobado.';
+        if (q.includes('deben') || q.includes('debo') || q.includes('fiado') || q.includes('cobrar') || q.includes('pagar') || q.includes('plantilla')) {
+          return 'En <strong>Me deben / Yo debo</strong> puedes elegir 3 plantillas de WhatsApp (<strong>Amable</strong>, <strong>Firme</strong> y <strong>Con Pago Móvil</strong>), copiar el mensaje o enviarlo en 1 clic con el monto en $ y Bs. Al tocar <strong>Cobrar</strong> entra como <strong>Ingreso (+)</strong> y al tocar <strong>Pagar</strong> sale como <strong>Gasto (-)</strong>.';
         }
-        if (q.includes('deben') || q.includes('debo') || q.includes('fiado') || q.includes('cobrar') || q.includes('pagar')) {
-          return 'En <strong>Me deben / Yo debo</strong> anotas quién te debe (<strong>Me deben</strong>) y puedes usar <strong>Cobrar por WhatsApp</strong> con monto en $ y Bs. a tasa BCV + Pago Móvil. Al tocar <strong>Cobrar</strong> entra como <strong>Ingreso (+)</strong> y al tocar <strong>Pagar</strong> sale como <strong>Gasto (-)</strong>.';
-        }
-        return 'Estoy aquí para ayudarte con tu <strong>caja</strong>, <strong>inventario</strong>, <strong>Me deben / Yo debo</strong>, <strong>tasa BCV</strong> y <strong>planes PRO</strong>. Toca cualquiera de los botones rápidos de arriba para una guía directa.';
+        return 'Orientación general: puedo guiarte con <strong>tasa BCV</strong>, <strong>planes PRO ($5 y $10)</strong>, <strong>cuenta/nube/clave</strong> y <strong>Me deben / Yo debo</strong>. Toca una de las respuestas rápidas arriba.';
       }
 
       window.askLeat = function (pregunta) {
@@ -4197,8 +4255,16 @@
               const tagText = isYoDebo ? 'Yo debo' : 'Me deben';
               const actionText = isYoDebo ? 'Pagar' : 'Cobrar';
               const actionClass = isYoDebo ? 'btn-mini gold' : 'btn-mini';
-              const waBtnHtml = !isYoDebo
-                ? `<button type="button" class="btn-whatsapp" onclick="chargeDebtByWhatsApp(${f.id})">Cobrar por WhatsApp</button>`
+              const waControlsHtml = !isYoDebo
+                ? `
+                  <select id="wa-tpl-${f.id}" class="wa-template-select" title="Plantilla de WhatsApp">
+                    <option value="amable">Amable</option>
+                    <option value="firme">Firme</option>
+                    <option value="pago_movil">Con Pago Móvil</option>
+                  </select>
+                  <button type="button" class="btn-outline-gold" style="padding:6px 9px; font-size:11.5px;" onclick="copyDebtWhatsAppMessage(${f.id})">Copiar</button>
+                  <button type="button" class="btn-whatsapp" onclick="chargeDebtByWhatsApp(${f.id})">WhatsApp</button>
+                `
                 : '';
               const telText = f.telefono ? ` • Tel: ${f.telefono}` : '';
               return `
@@ -4212,7 +4278,7 @@
                   </div>
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
                     <strong style="color:${isYoDebo ? 'var(--danger)' : 'var(--emerald-dark)'};">${fmtMoney(f.monto)}</strong>
-                    ${waBtnHtml}
+                    ${waControlsHtml}
                     <button type="button" class="${actionClass}" onclick="resolverFiado(${f.id})">${actionText}</button>
                     <button type="button" class="btn-mini danger" onclick="deleteFiado(${f.id})">✕</button>
                   </div>
