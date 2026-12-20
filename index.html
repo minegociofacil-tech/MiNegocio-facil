@@ -228,20 +228,6 @@
 
     .btn-cta-primary:hover { filter: brightness(1.04); }
 
-    .btn-cta-secondary {
-      border: 1.5px solid rgba(229, 193, 88, 0.85);
-      border-radius: 12px;
-      padding: 12px 18px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.08);
-      color: #FDE68A;
-      transition: background 0.15s ease;
-    }
-
-    .btn-cta-secondary:hover { background: rgba(229, 193, 88, 0.16); }
-
     .auth-pillars-strip {
       width: 100%;
       max-width: 960px;
@@ -815,6 +801,18 @@
     .btn-mini.gold { background: var(--gold); color: #05261D; }
     .btn-mini.danger { background: var(--danger); color: #FFFFFF; }
 
+    .closing-preview {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-main);
+      white-space: pre-line;
+      margin-bottom: 10px;
+    }
+
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
@@ -1373,7 +1371,19 @@
           </form>
         </div>
 
-        <div class="card">
+        <div class="card card-gold-accent">
+          <div class="card-title">
+            <span>Cierre diario de caja</span>
+            <span class="badge-gold">Resumen $ y Bs.</span>
+          </div>
+          <div id="cierre-diario-preview" class="closing-preview">Cargando cierre diario...</div>
+          <div class="row-2">
+            <button type="button" class="btn-outline-gold" onclick="copyDailyClosing()">Copiar cierre</button>
+            <button type="button" class="btn-whatsapp" style="padding:10px 12px; font-size:13px;" onclick="sendDailyClosingWhatsApp()">Enviar por WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="card" style="grid-column: 1 / -1;">
           <div class="card-title">
             <span>Movimientos (fecha y hora)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1384,6 +1394,11 @@
               <button type="button" class="btn-mini" onclick="handleProPrintMovements()">Imprimir</button>
               <input type="file" id="client-import-json-input" accept=".json,application/json" style="display:none;" onchange="handleProImportTransactions(event)" />
             </div>
+          </div>
+          <div class="fiado-filter-bar" style="margin-bottom:10px;">
+            <button type="button" class="fiado-filter-btn active" id="btn-mov-todos" onclick="setMovFilter('todos')">Todos</button>
+            <button type="button" class="fiado-filter-btn" id="btn-mov-ingreso" onclick="setMovFilter('ingreso')">Ingresos (+)</button>
+            <button type="button" class="fiado-filter-btn" id="btn-mov-gasto" onclick="setMovFilter('gasto')">Gastos (-)</button>
           </div>
           <div id="lista-movimientos"></div>
         </div>
@@ -1482,7 +1497,42 @@
           </form>
         </div>
 
-        <div class="card">
+        <div class="card card-gold-accent">
+          <div class="card-title">
+            <span>Registrar merma o pérdida</span>
+            <span class="badge-gold">Ajuste de Stock</span>
+          </div>
+          <form onsubmit="addMerma(event)">
+            <div class="form-group">
+              <label for="merma-producto">Producto afectado</label>
+              <select id="merma-producto" class="input-control" required>
+                <option value="">Selecciona un producto...</option>
+              </select>
+            </div>
+            <div class="row-2">
+              <div class="form-group">
+                <label for="merma-cantidad">Cantidad perdida</label>
+                <input type="number" step="any" min="0.0001" id="merma-cantidad" class="input-control" required placeholder="Ej. 1 o 0.5" />
+              </div>
+              <div class="form-group">
+                <label for="merma-motivo">Motivo</label>
+                <select id="merma-motivo" class="input-control">
+                  <option value="Vencimiento">Vencimiento</option>
+                  <option value="Rotura / Daño">Rotura / Daño</option>
+                  <option value="Pérdida / Robo">Pérdida / Robo</option>
+                  <option value="Ajuste de conteo">Ajuste de conteo</option>
+                </select>
+              </div>
+            </div>
+            <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:var(--emerald-dark); margin-bottom:12px; cursor:pointer;">
+              <input type="checkbox" id="merma-log-caja" checked />
+              <span>Registrar pérdida valorizada como Gasto (-) en caja</span>
+            </label>
+            <button type="submit" class="btn-mini danger" style="width:100%; padding:10px 14px; font-size:13.5px;">Descontar merma del inventario</button>
+          </form>
+        </div>
+
+        <div class="card" style="grid-column: 1 / -1;">
           <div class="card-title">
             <span>Inventario de productos</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1582,7 +1632,7 @@
           </div>
           <div class="leat-info">
             <h3>Asistente Leat</h3>
-            <p>Tu asistente virtual de <strong>MiNegocio Fácil</strong>. Te ayudo con dudas de caja, inventario, <strong>Me deben / Yo debo</strong>, tasa BCV y activación del Plan PRO.</p>
+            <p>Tu asistente virtual de <strong>MiNegocio Fácil</strong>. Te ayudo con dudas de caja, cierre diario, inventario, mermas, <strong>Me deben / Yo debo</strong>, tasa BCV y activación del Plan PRO.</p>
           </div>
         </div>
 
@@ -1618,8 +1668,8 @@
             <div class="faq-a">Toca el botón dorado <strong>Tasa BCV</strong> en la parte superior, escribe la tasa del día en bolívares por dólar y guarda. Automáticamente verás todos tus montos en <strong>$</strong> y en <strong>Bs.</strong></div>
           </div>
           <div class="faq-item">
-            <div class="faq-q">2. ¿Cómo funciona Me deben y Yo debo?</div>
-            <div class="faq-a">Usa <strong>Me deben</strong> para lo que te deben cobrar a clientes (al tocar <strong>Cobrar</strong> entra como <strong>Ingreso (+)</strong> en caja) y <strong>Yo debo</strong> para lo que debes pagar (al tocar <strong>Pagar</strong> sale como <strong>Gasto (-)</strong> en caja).</div>
+            <div class="faq-q">2. ¿Cómo hago el cierre diario y registro mermas?</div>
+            <div class="faq-a">En <strong>Caja</strong> verás el <strong>Cierre diario de caja</strong> listo para copiar o enviar por WhatsApp. En <strong>Inventario</strong> puedes registrar <strong>mermas</strong> para descontar pérdidas y opcionalmente anotar el gasto valorizado.</div>
           </div>
           <div class="faq-item">
             <div class="faq-q">3. ¿Cómo activo el Plan PRO ($5/mes)?</div>
@@ -1920,6 +1970,7 @@
       let authMode = 'register';
       let activeLibroTab = 'diario';
       let activeFiadoFilter = 'todos';
+      let activeMovFilter = 'todos';
       let selectedProTier = 'pro';
       let isSyncingRemotePlan = false;
       let isSendingRequest = false;
@@ -1952,10 +2003,6 @@
             : (document.getElementById('auth-name') || document.getElementById('auth-email'));
           try { targetInput && targetInput.focus(); } catch {}
         }, 280);
-      };
-
-      window.openLandingPlansModal = function () {
-        window.scrollToAuthForm('register');
       };
 
       function syncBodyAuthState(isLoggedIn) {
@@ -2150,7 +2197,8 @@
           },
           movimientos: Array.isArray(parsed.movimientos) ? parsed.movimientos : [],
           productos: normalizedProductos,
-          fiados: normalizedFiados
+          fiados: normalizedFiados,
+          mermas: Array.isArray(parsed.mermas) ? parsed.mermas : []
         };
       }
 
@@ -2160,6 +2208,7 @@
           (Array.isArray(ws.movimientos) && ws.movimientos.length > 0) ||
           (Array.isArray(ws.productos) && ws.productos.length > 0) ||
           (Array.isArray(ws.fiados) && ws.fiados.length > 0) ||
+          (Array.isArray(ws.mermas) && ws.mermas.length > 0) ||
           Number(ws.bcvRate || 0) > 0 ||
           Boolean(ws.pagoMovil && (ws.pagoMovil.bank || ws.pagoMovil.phone || ws.pagoMovil.idNumber))
         );
@@ -2205,22 +2254,16 @@
           });
           clearTimeout(tid);
 
-          if (!res.ok) {
-            throw new Error('HTTP ' + res.status);
-          }
+          if (!res.ok) throw new Error('HTTP ' + res.status);
 
           saveUserWorkspace(cleanEmail, workspaceSnapshot, false);
           updateCloudSyncBadge('', formatMinutesAgo(nowIso));
           flushPendingRequests();
-          if (showFeedback) {
-            showToast('Respaldo instantáneo guardado en la nube.');
-          }
+          if (showFeedback) showToast('Respaldo instantáneo guardado en la nube.');
         } catch {
           clearTimeout(tid);
           updateCloudSyncBadge('error', 'Error nube • Local OK');
-          if (showFeedback) {
-            showToast('No se pudo conectar con la nube ahora; tus datos siguen seguros localmente.');
-          }
+          if (showFeedback) showToast('No se pudo conectar con la nube ahora; tus datos siguen seguros localmente.');
         } finally {
           isSyncingCloudWorkspace = false;
         }
@@ -2249,9 +2292,7 @@
           });
           clearTimeout(tid);
 
-          if (!res.ok) {
-            throw new Error('HTTP ' + res.status);
-          }
+          if (!res.ok) throw new Error('HTTP ' + res.status);
 
           const payload = await res.json().catch(() => null);
           const candidate = Array.isArray(payload) ? payload[0] : payload;
@@ -2266,9 +2307,7 @@
             } else {
               updateCloudSyncBadge('', 'Nube conectada • Sin respaldo previo');
             }
-            if (forceOverwrite) {
-              showToast('Aún no había un respaldo previo en la nube para este correo.');
-            }
+            if (forceOverwrite) showToast('Aún no había un respaldo previo en la nube para este correo.');
             return false;
           }
 
@@ -2295,24 +2334,17 @@
               writeStoreItem(STORAGE_KEYS.bcvRate, String(mergedWs.bcvRate));
             }
             saveUserWorkspace(cleanEmail, mergedWs, false);
-            if (getSessionEmail().toLowerCase() === cleanEmail) {
-              renderAll();
-            }
+            if (getSessionEmail().toLowerCase() === cleanEmail) renderAll();
             updateCloudSyncBadge('', formatMinutesAgo(mergedWs.lastCloudSyncAt));
-            if (forceOverwrite || localIsEmpty) {
-              showToast('Datos restaurados desde tu respaldo en la nube.');
-            }
+            if (forceOverwrite || localIsEmpty) showToast('Datos restaurados desde tu respaldo en la nube.');
             return true;
-          } else {
-            updateCloudSyncBadge('', formatMinutesAgo(localWs.lastCloudSyncAt));
-            return false;
           }
+          updateCloudSyncBadge('', formatMinutesAgo(localWs.lastCloudSyncAt));
+          return false;
         } catch {
           clearTimeout(tid);
           updateCloudSyncBadge('error', 'Sin conexión nube • Local OK');
-          if (forceOverwrite) {
-            showToast('No se pudo leer el respaldo en la nube en este momento.');
-          }
+          if (forceOverwrite) showToast('No se pudo leer el respaldo en la nube en este momento.');
           return false;
         }
       }
@@ -2346,9 +2378,7 @@
       async function syncPlanFromEndpoint(email, options = {}) {
         const cleanEmail = String(email || '').trim().toLowerCase();
         const endpoint = String(CLIENT_RUNTIME_CONFIG.requestApiEndpoint || '').trim();
-        if (!cleanEmail || !endpoint || isSyncingRemotePlan) {
-          return false;
-        }
+        if (!cleanEmail || !endpoint || isSyncingRemotePlan) return false;
 
         isSyncingRemotePlan = true;
         const controller = new AbortController();
@@ -2366,9 +2396,7 @@
 
           if (!response.ok) return false;
           const payload = await response.json().catch(() => []);
-          const rows = Array.isArray(payload)
-            ? payload
-            : (payload && Array.isArray(payload.data) ? payload.data : []);
+          const rows = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.data) ? payload.data : []);
           if (!rows.length) return false;
 
           const approvedRow = rows.find((r) => isApprovedStatus(r && r.status));
@@ -2376,20 +2404,11 @@
 
           const ws = loadUserWorkspace(cleanEmail);
           const isReg = isRegisteredTierText(approvedRow.plan);
-          const nextPlanLabel = isReg
-            ? 'PRO Comercios Registrados ($10/mes)'
-            : 'Plan PRO ($5/mes)';
-
+          const nextPlanLabel = isReg ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
           const currentExpMs = ws.proExpiresAt ? Date.parse(ws.proExpiresAt) : NaN;
           const hasValidFutureExp = !isNaN(currentExpMs) && currentExpMs > Date.now();
-          const nextExpiresAt = hasValidFutureExp
-            ? ws.proExpiresAt
-            : new Date(Date.now() + PRO_DURATION_DAYS * 24 * 60 * 60 * 1000).toISOString();
-
-          const alreadySamePlan =
-            ws.isPro === true &&
-            Boolean(ws.isRegisteredMerchantPro) === isReg &&
-            hasValidFutureExp;
+          const nextExpiresAt = hasValidFutureExp ? ws.proExpiresAt : new Date(Date.now() + PRO_DURATION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+          const alreadySamePlan = ws.isPro === true && Boolean(ws.isRegisteredMerchantPro) === isReg && hasValidFutureExp;
 
           saveUserWorkspace(cleanEmail, {
             ...ws,
@@ -2421,13 +2440,8 @@
         const email = getSessionEmail();
         if (!email) return;
         showToast('Consultando estado de tu plan en la nube...');
-        const foundApproved = await syncPlanFromEndpoint(email, {
-          notifyOnActivation: true,
-          forceToast: true
-        });
-        if (!foundApproved) {
-          showToast('Aún no figura aprobado en la nube para este correo.');
-        }
+        const foundApproved = await syncPlanFromEndpoint(email, { notifyOnActivation: true, forceToast: true });
+        if (!foundApproved) showToast('Aún no figura aprobado en la nube para este correo.');
       };
 
       function showToast(msg) {
@@ -2437,9 +2451,7 @@
           el.textContent = msg;
           el.style.display = 'block';
           if (toastTimer) clearTimeout(toastTimer);
-          toastTimer = setTimeout(() => {
-            el.style.display = 'none';
-          }, 4200);
+          toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4200);
         } catch {}
       }
 
@@ -2476,9 +2488,7 @@
           const parts = document.cookie.split(';');
           for (let i = 0; i < parts.length; i++) {
             const p = parts[i].trim();
-            if (p.indexOf(prefix) === 0) {
-              return decodeURIComponent(p.slice(prefix.length));
-            }
+            if (p.indexOf(prefix) === 0) return decodeURIComponent(p.slice(prefix.length));
           }
         } catch {}
         return null;
@@ -2489,8 +2499,7 @@
           if (typeof document === 'undefined') return;
           const enc = encodeURIComponent(String(value));
           if (enc.length > 3500) return;
-          const maxAge = 60 * 60 * 24 * 365;
-          document.cookie = encodeURIComponent(key) + '=' + enc + '; path=/; max-age=' + maxAge + '; SameSite=Lax';
+          document.cookie = encodeURIComponent(key) + '=' + enc + '; path=/; max-age=' + (60 * 60 * 24 * 365) + '; SameSite=Lax';
         } catch {}
       }
 
@@ -2515,9 +2524,7 @@
           }
         } catch {}
         const wnState = parseWindowNameState();
-        if (Object.prototype.hasOwnProperty.call(wnState, key)) {
-          return String(wnState[key] ?? '');
-        }
+        if (Object.prototype.hasOwnProperty.call(wnState, key)) return String(wnState[key] ?? '');
         const cVal = readCookieItem(key);
         if (cVal !== null) return cVal;
         if (key === STORAGE_KEYS.users && MEMORY_STORE.users.length) return JSON.stringify(MEMORY_STORE.users);
@@ -2530,16 +2537,8 @@
 
       function writeStoreItem(key, value) {
         const strVal = String(value);
-        try {
-          if (typeof window.localStorage !== 'undefined') {
-            window.localStorage.setItem(key, strVal);
-          }
-        } catch {}
-        try {
-          if (typeof window.sessionStorage !== 'undefined') {
-            window.sessionStorage.setItem(key, strVal);
-          }
-        } catch {}
+        try { if (typeof window.localStorage !== 'undefined') window.localStorage.setItem(key, strVal); } catch {}
+        try { if (typeof window.sessionStorage !== 'undefined') window.sessionStorage.setItem(key, strVal); } catch {}
         try {
           const state = parseWindowNameState();
           state[key] = strVal;
@@ -2553,24 +2552,12 @@
         } else if (key.startsWith(STORAGE_KEYS.dataPrefix)) {
           try { MEMORY_STORE.workspaces[key] = JSON.parse(strVal); } catch {}
         }
-        try {
-          if (syncChannel) {
-            syncChannel.postMessage({ type: 'storage_update', key, value: strVal });
-          }
-        } catch {}
+        try { if (syncChannel) syncChannel.postMessage({ type: 'storage_update', key, value: strVal }); } catch {}
       }
 
       function removeStoreItem(key) {
-        try {
-          if (typeof window.localStorage !== 'undefined') {
-            window.localStorage.removeItem(key);
-          }
-        } catch {}
-        try {
-          if (typeof window.sessionStorage !== 'undefined') {
-            window.sessionStorage.removeItem(key);
-          }
-        } catch {}
+        try { if (typeof window.localStorage !== 'undefined') window.localStorage.removeItem(key); } catch {}
+        try { if (typeof window.sessionStorage !== 'undefined') window.sessionStorage.removeItem(key); } catch {}
         try {
           const state = parseWindowNameState();
           delete state[key];
@@ -2593,10 +2580,8 @@
         try {
           if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
             const encoder = new TextEncoder();
-            const data = encoder.encode(password);
-            const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+            const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoder.encode(password));
+            return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, '0')).join('');
           }
         } catch {}
         return fallbackHash(password);
@@ -2606,30 +2591,13 @@
         try {
           const parsed = JSON.parse(readStoreItem(STORAGE_KEYS.users) || '[]');
           return Array.isArray(parsed) ? parsed : [];
-        } catch {
-          return [];
-        }
+        } catch { return []; }
       }
 
-      function saveUsers(users) {
-        writeStoreItem(STORAGE_KEYS.users, JSON.stringify(users));
-      }
-
-      function getSessionEmail() {
-        return readStoreItem(STORAGE_KEYS.session) || '';
-      }
-
-      function setSessionEmail(email) {
-        if (email) {
-          writeStoreItem(STORAGE_KEYS.session, email);
-        } else {
-          removeStoreItem(STORAGE_KEYS.session);
-        }
-      }
-
-      function getUserDataKey(email) {
-        return STORAGE_KEYS.dataPrefix + encodeURIComponent(String(email || '').toLowerCase());
-      }
+      function saveUsers(users) { writeStoreItem(STORAGE_KEYS.users, JSON.stringify(users)); }
+      function getSessionEmail() { return readStoreItem(STORAGE_KEYS.session) || ''; }
+      function setSessionEmail(email) { email ? writeStoreItem(STORAGE_KEYS.session, email) : removeStoreItem(STORAGE_KEYS.session); }
+      function getUserDataKey(email) { return STORAGE_KEYS.dataPrefix + encodeURIComponent(String(email || '').toLowerCase()); }
 
       function isWorkspaceProActive(ws) {
         if (!ws) return false;
@@ -2638,9 +2606,7 @@
         if (!activeFlag) return false;
         if (ws.proExpiresAt) {
           const expMs = Date.parse(ws.proExpiresAt);
-          if (!isNaN(expMs) && Date.now() > expMs) {
-            return false;
-          }
+          if (!isNaN(expMs) && Date.now() > expMs) return false;
         }
         return true;
       }
@@ -2652,10 +2618,7 @@
       }
 
       function applyProTheme(ws) {
-        const active = isWorkspaceProActive(ws);
-        if (document.body) {
-          document.body.classList.toggle('is-pro-mode', active);
-        }
+        if (document.body) document.body.classList.toggle('is-pro-mode', isWorkspaceProActive(ws));
       }
 
       function loadUserWorkspace(email) {
@@ -2663,9 +2626,7 @@
         if (raw) {
           try {
             const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-              return normalizeWorkspaceObject(parsed);
-            }
+            if (parsed && typeof parsed === 'object') return normalizeWorkspaceObject(parsed);
           } catch {}
         }
         return normalizeWorkspaceObject({});
@@ -2675,10 +2636,7 @@
         if (!email) return;
         const users = getUsers();
         const foundUser = users.find((u) => String(u.email || '').toLowerCase() === String(email).toLowerCase());
-        const enriched = {
-          ...data,
-          name: (foundUser && foundUser.name) || data.name || String(email).split('@')[0]
-        };
+        const enriched = { ...data, name: (foundUser && foundUser.name) || data.name || String(email).split('@')[0] };
         writeStoreItem(getUserDataKey(email), JSON.stringify(enriched));
         if (triggerSync) scheduleCloudSync();
       }
@@ -2696,8 +2654,7 @@
       function fmtBs(usdNum) {
         const rate = getBcvRate();
         if (!rate || rate <= 0) return '';
-        const bsVal = Number(usdNum || 0) * rate;
-        return 'Bs. ' + bsVal.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return 'Bs. ' + (Number(usdNum || 0) * rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
 
       function fmtMoney(num) {
@@ -2709,21 +2666,61 @@
       function sanitizeVzPhone(rawPhone) {
         if (!rawPhone) return '';
         let digits = String(rawPhone).replace(/\D/g, '');
-        if (digits.startsWith('0')) {
-          digits = '58' + digits.slice(1);
-        } else if (digits.length === 10 && digits.startsWith('4')) {
-          digits = '58' + digits;
-        }
+        if (digits.startsWith('0')) digits = '58' + digits.slice(1);
+        else if (digits.length === 10 && digits.startsWith('4')) digits = '58' + digits;
         return digits;
       }
+
+      function buildDailyClosingText(ws, businessName) {
+        const tot = getExecutiveTotals(ws);
+        const rateText = tot.rate > 0 ? `Bs. ${tot.rate.toFixed(2)} / $1` : 'No configurada';
+        const mermasCount = Array.isArray(ws.mermas) ? ws.mermas.length : 0;
+        return [
+          `📊 *CIERRE DE CAJA — ${businessName}*`,
+          `📅 Fecha/Hora: ${formatCurrentDateTime()}`,
+          `💱 Tasa BCV: ${rateText}`,
+          ``,
+          `• *Ingresos:* ${fmtMoney(tot.ingresos)}`,
+          `• *Gastos / Salidas:* ${fmtMoney(tot.gastos)}`,
+          `• *Balance neto:* ${fmtMoney(tot.balance)}`,
+          `• *Me deben (Por cobrar):* ${fmtMoney(tot.porCobrar)}`,
+          `• *Yo debo (Por pagar):* ${fmtMoney(tot.porPagar)}`,
+          `• *Inventario valorizado:* ${fmtMoney(tot.valorInventario)}`,
+          `• *Mermas registradas:* ${mermasCount}`
+        ].join('\n');
+      }
+
+      window.copyDailyClosing = function () {
+        const email = getSessionEmail();
+        if (!email) return;
+        const ws = loadUserWorkspace(email);
+        const users = getUsers();
+        const u = users.find((x) => String(x.email || '').toLowerCase() === email.toLowerCase());
+        const bizName = (u && u.name) || ws.name || 'MiNegocio Fácil';
+        const text = buildDailyClosingText(ws, bizName);
+        try { navigator.clipboard.writeText(text); } catch {}
+        showToast('Cierre diario copiado.');
+      };
+
+      window.sendDailyClosingWhatsApp = function () {
+        const email = getSessionEmail();
+        if (!email) return;
+        const ws = loadUserWorkspace(email);
+        const users = getUsers();
+        const u = users.find((x) => String(x.email || '').toLowerCase() === email.toLowerCase());
+        const bizName = (u && u.name) || ws.name || 'MiNegocio Fácil';
+        const text = buildDailyClosingText(ws, bizName);
+        const cleanPhone = sanitizeVzPhone(ws.pagoMovil?.whatsapp);
+        const url = cleanPhone
+          ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`
+          : `https://wa.me/?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      };
 
       function buildDebtWhatsAppMessage(debt, ws, businessName, templateKey) {
         const rate = getBcvRate() || 1;
         const usdVal = Number(debt.monto || 0);
-        const bsFormatted = (usdVal * rate).toLocaleString('es-VE', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        });
+        const bsFormatted = (usdVal * rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const pm = (ws && ws.pagoMovil) || {};
         const detalle = debt.nota || 'Saldo pendiente';
         const tasaLabel = getBcvRate() > 0 ? `Tasa BCV Bs. ${rate.toFixed(2)}` : 'Tasa ref. Bs. 1.00';
@@ -2775,20 +2772,15 @@
         const ws = loadUserWorkspace(email);
         const debt = ws.fiados.find((f) => f.id === fiadoId);
         if (!debt) return;
-
-        const templateSel = document.getElementById(`wa-tpl-${fiadoId}`);
-        const templateKey = templateSel ? templateSel.value : 'amable';
-
+        const templateKey = document.getElementById(`wa-tpl-${fiadoId}`)?.value || 'amable';
         const users = getUsers();
         const currentUser = users.find((u) => String(u.email || '').toLowerCase() === email.toLowerCase());
         const businessName = (currentUser && currentUser.name) || ws.name || 'MiNegocio Fácil';
         const messageText = buildDebtWhatsAppMessage(debt, ws, businessName, templateKey);
-
         const cleanPhone = sanitizeVzPhone(debt.telefono);
         const url = cleanPhone
           ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageText)}`
           : `https://wa.me/?text=${encodeURIComponent(messageText)}`;
-
         window.open(url, '_blank', 'noopener,noreferrer');
       };
 
@@ -2798,15 +2790,11 @@
         const ws = loadUserWorkspace(email);
         const debt = ws.fiados.find((f) => f.id === fiadoId);
         if (!debt) return;
-
-        const templateSel = document.getElementById(`wa-tpl-${fiadoId}`);
-        const templateKey = templateSel ? templateSel.value : 'amable';
-
+        const templateKey = document.getElementById(`wa-tpl-${fiadoId}`)?.value || 'amable';
         const users = getUsers();
         const currentUser = users.find((u) => String(u.email || '').toLowerCase() === email.toLowerCase());
         const businessName = (currentUser && currentUser.name) || ws.name || 'MiNegocio Fácil';
         const messageText = buildDebtWhatsAppMessage(debt, ws, businessName, templateKey);
-
         try { navigator.clipboard.writeText(messageText); } catch {}
         showToast('Mensaje de cobro copiado.');
       };
@@ -2823,9 +2811,8 @@
         };
         ws.cloudAutoSync = Boolean(document.getElementById('cloud-auto-sync-toggle')?.checked);
         saveUserWorkspace(email, ws, false);
-        if (ws.cloudAutoSync) {
-          syncCloudWorkspaceNow(true);
-        } else {
+        if (ws.cloudAutoSync) syncCloudWorkspaceNow(true);
+        else {
           updateCloudSyncBadge('offline', 'Guardado localmente');
           showToast('Datos de Pago Móvil guardados localmente.');
         }
@@ -2837,9 +2824,7 @@
         const ws = loadUserWorkspace(email);
         ws.cloudAutoSync = Boolean(enabled);
         saveUserWorkspace(email, ws, Boolean(enabled));
-        if (!enabled) {
-          updateCloudSyncBadge('offline', 'Guardado localmente');
-        }
+        if (!enabled) updateCloudSyncBadge('offline', 'Guardado localmente');
       };
 
       function getExecutiveTotals(ws) {
@@ -2857,17 +2842,14 @@
         const email = getSessionEmail();
         if (!email) return;
         const wsData = loadUserWorkspace(email);
-        if (typeof XLSX === 'undefined') {
-          showToast('Librería Excel no disponible en este momento.');
-          return;
-        }
+        if (typeof XLSX === 'undefined') { showToast('Librería Excel no disponible en este momento.'); return; }
         const users = getUsers();
         const u = users.find((x) => String(x.email || '').toLowerCase() === email.toLowerCase());
         const bizName = (u && u.name) || wsData.name || 'MiNegocio Fácil';
         const tot = getExecutiveTotals(wsData);
         const wb = XLSX.utils.book_new();
 
-        const resumenAoa = [
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
           [`REPORTE GENERAL — ${bizName.toUpperCase()}`],
           ['Fecha generación:', new Date().toLocaleDateString('es-VE'), 'Tasa BCV:', tot.rate > 0 ? `Bs. ${tot.rate.toFixed(2)}` : 'No configurada'],
           [],
@@ -2878,37 +2860,32 @@
           ['Me deben (Por cobrar)', tot.porCobrar, tot.rate ? Number((tot.porCobrar * tot.rate).toFixed(2)) : 'N/A'],
           ['Yo debo (Por pagar)', tot.porPagar, tot.rate ? Number((tot.porPagar * tot.rate).toFixed(2)) : 'N/A'],
           ['Inventario Valorizado', tot.valorInventario, tot.rate ? Number((tot.valorInventario * tot.rate).toFixed(2)) : 'N/A']
-        ];
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resumenAoa), 'Resumen');
+        ]), 'Resumen');
 
-        const movAoa = [
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
           ['Fecha y Hora', 'Tipo', 'Concepto', 'Subtotal ($)', 'IVA ($)', 'Total ($)', 'Total (Bs.)'],
           ...wsData.movimientos.map((m) => [
-            m.fechaHora || '',
-            m.tipo === 'ingreso' ? 'INGRESO' : 'GASTO',
-            m.desc || '',
-            Number(m.subtotal ?? m.monto ?? 0),
-            Number(m.ivaMonto || 0),
-            Number(m.monto || 0),
+            m.fechaHora || '', m.tipo === 'ingreso' ? 'INGRESO' : 'GASTO', m.desc || '',
+            Number(m.subtotal ?? m.monto ?? 0), Number(m.ivaMonto || 0), Number(m.monto || 0),
             tot.rate ? Number((Number(m.monto || 0) * tot.rate).toFixed(2)) : 'N/A'
           ])
-        ];
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(movAoa), 'Movimientos');
+        ]), 'Movimientos');
 
-        const invAoa = [
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
           ['Producto', 'Stock', 'Unidad', 'Costo Unit ($)', 'Ganancia (%)', 'Precio Venta ($)', 'Precio Venta (Bs.)', 'Total Valor ($)'],
           ...wsData.productos.map((p) => [
-            p.nombre || '',
-            Number(p.stock || 0),
-            p.unidad || 'unid',
-            Number(p.costo || 0),
-            Number(p.margen || 0),
-            Number(p.precioVenta || 0),
-            tot.rate ? Number((Number(p.precioVenta || 0) * tot.rate).toFixed(2)) : 'N/A',
+            p.nombre || '', Number(p.stock || 0), p.unidad || 'unid', Number(p.costo || 0), Number(p.margen || 0),
+            Number(p.precioVenta || 0), tot.rate ? Number((Number(p.precioVenta || 0) * tot.rate).toFixed(2)) : 'N/A',
             Number((Number(p.stock || 0) * Number(p.precioVenta || 0)).toFixed(2))
           ])
-        ];
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(invAoa), 'Inventario');
+        ]), 'Inventario');
+
+        if (Array.isArray(wsData.mermas) && wsData.mermas.length) {
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+            ['Fecha/Hora', 'Producto', 'Cantidad', 'Unidad', 'Motivo', 'Costo Perdido ($)'],
+            ...wsData.mermas.map((mr) => [mr.fechaHora || '', mr.producto || '', Number(mr.cantidad || 0), mr.unidad || 'unid', mr.motivo || '', Number(mr.costoTotal || 0)])
+          ]), 'Mermas');
+        }
 
         const safeName = bizName.replace(/[^a-zA-Z0-9]/g, '_');
         XLSX.writeFile(wb, `MiNegocioFacil_${safeName}_${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -2919,10 +2896,7 @@
         const email = getSessionEmail();
         if (!email) return;
         const wsData = loadUserWorkspace(email);
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          showToast('Librería PDF no disponible en este momento.');
-          return;
-        }
+        if (!window.jspdf || !window.jspdf.jsPDF) { showToast('Librería PDF no disponible en este momento.'); return; }
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
         const users = getUsers();
@@ -2962,27 +2936,8 @@
         doc.autoTable({
           startY: doc.lastAutoTable.finalY + 13,
           head: [['Fecha/Hora', 'Tipo', 'Concepto', 'Monto']],
-          body: wsData.movimientos.map((m) => [
-            m.fechaHora || '',
-            m.tipo === 'ingreso' ? 'Ingreso (+)' : 'Gasto (-)',
-            m.desc || '',
-            fmtMoney(m.monto)
-          ]),
+          body: wsData.movimientos.map((m) => [m.fechaHora || '', m.tipo === 'ingreso' ? 'Ingreso (+)' : 'Gasto (-)', m.desc || '', fmtMoney(m.monto)]),
           headStyles: { fillColor: [6, 78, 59], textColor: [255, 255, 255] },
-          styles: { fontSize: 8 }
-        });
-
-        doc.text('Inventario Detallado', 14, doc.lastAutoTable.finalY + 9);
-        doc.autoTable({
-          startY: doc.lastAutoTable.finalY + 13,
-          head: [['Producto', 'Cantidad', 'Precio Venta', 'Total']],
-          body: wsData.productos.map((p) => [
-            p.nombre || '',
-            `${Number(p.stock || 0)} ${p.unidad || 'unid'}`,
-            fmtMoney(p.precioVenta),
-            fmtMoney(Number(p.stock || 0) * Number(p.precioVenta || 0))
-          ]),
-          headStyles: { fillColor: [212, 175, 55], textColor: [6, 46, 35] },
           styles: { fontSize: 8 }
         });
 
@@ -2994,17 +2949,9 @@
       function matchesMonthYear(fechaHoraStr, targetMonth, targetYear) {
         if (!fechaHoraStr) return true;
         const veMatch = String(fechaHoraStr).match(/(\d{2})\/(\d{2})\/(\d{4})/);
-        if (veMatch) {
-          const m = Number(veMatch[2]) - 1;
-          const y = Number(veMatch[3]);
-          return m === Number(targetMonth) && y === Number(targetYear);
-        }
+        if (veMatch) return (Number(veMatch[2]) - 1) === Number(targetMonth) && Number(veMatch[3]) === Number(targetYear);
         const isoMatch = String(fechaHoraStr).match(/(\d{4})-(\d{2})-(\d{2})/);
-        if (isoMatch) {
-          const y = Number(isoMatch[1]);
-          const m = Number(isoMatch[2]) - 1;
-          return m === Number(targetMonth) && y === Number(targetYear);
-        }
+        if (isoMatch) return Number(isoMatch[1]) === Number(targetYear) && (Number(isoMatch[2]) - 1) === Number(targetMonth);
         return true;
       }
 
@@ -3017,170 +2964,62 @@
           openProModal('registered');
           return;
         }
-
         const monthIdx = Number(document.getElementById('accountant-month')?.value ?? new Date().getMonth());
         const yearVal = Number(document.getElementById('accountant-year')?.value ?? new Date().getFullYear());
         const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
         const periodTitle = `${monthNames[monthIdx] || 'Mes'} ${yearVal}`;
-
         const users = getUsers();
         const u = users.find((x) => String(x.email || '').toLowerCase() === email.toLowerCase());
         const bizName = (u && u.name) || wsData.name || 'MiNegocio Fácil';
         const rate = getBcvRate() || 1;
-
         const filteredMovs = wsData.movimientos.filter((m) => matchesMonthYear(m.fechaHora, monthIdx, yearVal));
 
         const diarioRows = filteredMovs.map((m) => {
           const totalUsd = Number(m.monto || 0);
           const totalBs = Number((totalUsd * rate).toFixed(2));
           const esIng = m.tipo === 'ingreso';
-          return {
-            fechaHora: m.fechaHora || '',
-            concepto: m.desc || '',
-            cuenta: esIng ? 'Caja / Ingresos por Ventas' : 'Gastos / Salidas Operativas',
-            debeBs: esIng ? totalBs : 0,
-            haberBs: esIng ? 0 : totalBs,
-            usd: totalUsd,
-            tasa: rate
-          };
+          return { fechaHora: m.fechaHora || '', concepto: m.desc || '', cuenta: esIng ? 'Caja / Ingresos por Ventas' : 'Gastos / Salidas Operativas', debeBs: esIng ? totalBs : 0, haberBs: esIng ? 0 : totalBs, usd: totalUsd, tasa: rate };
         });
 
         const sumIngUsd = filteredMovs.filter((m) => m.tipo === 'ingreso').reduce((a, m) => a + Number(m.monto || 0), 0);
         const sumGasUsd = filteredMovs.filter((m) => m.tipo !== 'ingreso').reduce((a, m) => a + Number(m.monto || 0), 0);
         const sumCobrarUsd = wsData.fiados.filter((f) => f.direccion !== 'yo_debo').reduce((a, f) => a + Number(f.monto || 0), 0);
         const sumPagarUsd = wsData.fiados.filter((f) => f.direccion === 'yo_debo').reduce((a, f) => a + Number(f.monto || 0), 0);
-        const cajaNetoUsd = sumIngUsd - sumGasUsd;
 
         const mayorRows = [
-          { cuenta: 'Caja', debeBs: Number((sumIngUsd * rate).toFixed(2)), haberBs: Number((sumGasUsd * rate).toFixed(2)), saldoBs: Number((cajaNetoUsd * rate).toFixed(2)) },
+          { cuenta: 'Caja', debeBs: Number((sumIngUsd * rate).toFixed(2)), haberBs: Number((sumGasUsd * rate).toFixed(2)), saldoBs: Number(((sumIngUsd - sumGasUsd) * rate).toFixed(2)) },
           { cuenta: 'Ventas', debeBs: 0, haberBs: Number((sumIngUsd * rate).toFixed(2)), saldoBs: Number((sumIngUsd * rate).toFixed(2)) },
           { cuenta: 'Gastos', debeBs: Number((sumGasUsd * rate).toFixed(2)), haberBs: 0, saldoBs: Number((sumGasUsd * rate).toFixed(2)) },
           { cuenta: 'Cuentas por Cobrar', debeBs: Number((sumCobrarUsd * rate).toFixed(2)), haberBs: 0, saldoBs: Number((sumCobrarUsd * rate).toFixed(2)) },
           { cuenta: 'Cuentas por Pagar', debeBs: 0, haberBs: Number((sumPagarUsd * rate).toFixed(2)), saldoBs: Number((sumPagarUsd * rate).toFixed(2)) }
         ];
 
-        let baseVentasUsd = 0;
-        let ivaDebitoUsd = 0;
-        let baseComprasUsd = 0;
-        let ivaCreditoUsd = 0;
-
-        filteredMovs.forEach((m) => {
-          const total = Number(m.monto || 0);
-          const ratePct = Number(m.ivaRate || 16);
-          const hasIva = Number(m.ivaMonto || 0) > 0;
-          const base = hasIva ? total / (1 + ratePct / 100) : total;
-          const iva = hasIva ? total - base : 0;
-          if (m.tipo === 'ingreso') {
-            baseVentasUsd += base;
-            ivaDebitoUsd += iva;
-          } else {
-            baseComprasUsd += base;
-            ivaCreditoUsd += iva;
-          }
-        });
-
-        const ivaNetoUsd = ivaDebitoUsd - ivaCreditoUsd;
-
         if (typeof XLSX !== 'undefined') {
           const wb = XLSX.utils.book_new();
-          XLSX.utils.book_append_sheet(
-            wb,
-            XLSX.utils.aoa_to_sheet([
-              [`LIBRO DIARIO — ${bizName} (${periodTitle})`],
-              ['Fecha/Hora', 'Concepto', 'Cuenta', 'Debe (Bs.)', 'Haber (Bs.)', 'Monto ($)', 'Tasa BCV'],
-              ...diarioRows.map((r) => [r.fechaHora, r.concepto, r.cuenta, r.debeBs, r.haberBs, r.usd, r.tasa]),
-              [],
-              [LEGAL_ACCOUNTANT_NOTICE]
-            ]),
-            'Libro Diario'
-          );
-          XLSX.utils.book_append_sheet(
-            wb,
-            XLSX.utils.aoa_to_sheet([
-              [`LIBRO MAYOR — ${bizName} (${periodTitle})`],
-              ['Cuenta', 'Debe (Bs.)', 'Haber (Bs.)', 'Saldo (Bs.)'],
-              ...mayorRows.map((m) => [m.cuenta, m.debeBs, m.haberBs, m.saldoBs]),
-              [],
-              [LEGAL_ACCOUNTANT_NOTICE]
-            ]),
-            'Libro Mayor'
-          );
-          XLSX.utils.book_append_sheet(
-            wb,
-            XLSX.utils.aoa_to_sheet([
-              [`RESUMEN IVA (16%) — ${bizName} (${periodTitle})`],
-              ['Concepto', 'Monto ($)', 'Monto (Bs.)'],
-              ['Base Imponible Ventas', Number(baseVentasUsd.toFixed(2)), Number((baseVentasUsd * rate).toFixed(2))],
-              ['IVA Débito Fiscal', Number(ivaDebitoUsd.toFixed(2)), Number((ivaDebitoUsd * rate).toFixed(2))],
-              ['Base Imponible Compras/Gastos', Number(baseComprasUsd.toFixed(2)), Number((baseComprasUsd * rate).toFixed(2))],
-              ['IVA Crédito Fiscal', Number(ivaCreditoUsd.toFixed(2)), Number((ivaCreditoUsd * rate).toFixed(2))],
-              ['IVA Neto Estimado', Number(ivaNetoUsd.toFixed(2)), Number((ivaNetoUsd * rate).toFixed(2))],
-              [],
-              [LEGAL_ACCOUNTANT_NOTICE]
-            ]),
-            'Resumen IVA 16%'
-          );
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+            [`LIBRO DIARIO — ${bizName} (${periodTitle})`],
+            ['Fecha/Hora', 'Concepto', 'Cuenta', 'Debe (Bs.)', 'Haber (Bs.)', 'Monto ($)', 'Tasa BCV'],
+            ...diarioRows.map((r) => [r.fechaHora, r.concepto, r.cuenta, r.debeBs, r.haberBs, r.usd, r.tasa]),
+            [], [LEGAL_ACCOUNTANT_NOTICE]
+          ]), 'Libro Diario');
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+            [`LIBRO MAYOR — ${bizName} (${periodTitle})`],
+            ['Cuenta', 'Debe (Bs.)', 'Haber (Bs.)', 'Saldo (Bs.)'],
+            ...mayorRows.map((m) => [m.cuenta, m.debeBs, m.haberBs, m.saldoBs]),
+            [], [LEGAL_ACCOUNTANT_NOTICE]
+          ]), 'Libro Mayor');
           const safeBiz = bizName.replace(/[^a-zA-Z0-9]/g, '_');
           XLSX.writeFile(wb, `Paquete_Contador_${safeBiz}_${periodTitle.replace(/\s+/g, '_')}.xlsx`);
         }
-
-        if (window.jspdf && window.jspdf.jsPDF) {
-          const { jsPDF } = window.jspdf;
-          const doc = new jsPDF();
-          doc.setFillColor(6, 78, 59);
-          doc.rect(0, 0, 210, 28, 'F');
-          doc.setTextColor(229, 193, 88);
-          doc.setFontSize(14);
-          doc.text(`PAQUETE CONTABLE — ${periodTitle.toUpperCase()}`, 14, 13);
-          doc.setTextColor(255, 255, 255);
-          doc.setFontSize(9.5);
-          doc.text(`${bizName} | Tasa BCV ref.: Bs. ${rate.toFixed(2)}`, 14, 22);
-
-          doc.setTextColor(15, 23, 42);
-          doc.setFontSize(11);
-          doc.text('1. Resumen de IVA (16%)', 14, 36);
-          doc.autoTable({
-            startY: 40,
-            head: [['Concepto', 'Monto ($) / (Bs.)']],
-            body: [
-              ['Base Imponible Ventas', `$${baseVentasUsd.toFixed(2)} / Bs. ${(baseVentasUsd * rate).toFixed(2)}`],
-              ['IVA Débito Fiscal', `$${ivaDebitoUsd.toFixed(2)} / Bs. ${(ivaDebitoUsd * rate).toFixed(2)}`],
-              ['Base Imponible Compras/Gastos', `$${baseComprasUsd.toFixed(2)} / Bs. ${(baseComprasUsd * rate).toFixed(2)}`],
-              ['IVA Crédito Fiscal', `$${ivaCreditoUsd.toFixed(2)} / Bs. ${(ivaCreditoUsd * rate).toFixed(2)}`],
-              ['IVA Neto Estimado', `$${ivaNetoUsd.toFixed(2)} / Bs. ${(ivaNetoUsd * rate).toFixed(2)}`]
-            ],
-            headStyles: { fillColor: [212, 175, 55], textColor: [6, 46, 35] },
-            styles: { fontSize: 8.5 }
-          });
-
-          doc.text('2. Libro Mayor', 14, doc.lastAutoTable.finalY + 8);
-          doc.autoTable({
-            startY: doc.lastAutoTable.finalY + 12,
-            head: [['Cuenta', 'Debe (Bs.)', 'Haber (Bs.)', 'Saldo (Bs.)']],
-            body: mayorRows.map((m) => [m.cuenta, m.debeBs.toFixed(2), m.haberBs.toFixed(2), m.saldoBs.toFixed(2)]),
-            headStyles: { fillColor: [6, 78, 59], textColor: [255, 255, 255] },
-            styles: { fontSize: 8.5 }
-          });
-
-          doc.text('3. Libro Diario', 14, doc.lastAutoTable.finalY + 8);
-          doc.autoTable({
-            startY: doc.lastAutoTable.finalY + 12,
-            head: [['Fecha/Hora', 'Concepto', 'Debe (Bs.)', 'Haber (Bs.)', 'Tasa']],
-            body: diarioRows.map((r) => [r.fechaHora, r.concepto, r.debeBs.toFixed(2), r.haberBs.toFixed(2), r.tasa.toFixed(2)]),
-            headStyles: { fillColor: [212, 175, 55], textColor: [6, 46, 35] },
-            styles: { fontSize: 7.5 }
-          });
-
-          const yNotice = Math.min(doc.lastAutoTable.finalY + 8, 272);
-          doc.setFontSize(7.5);
-          doc.setTextColor(71, 85, 105);
-          doc.text(doc.splitTextToSize(LEGAL_ACCOUNTANT_NOTICE, 182), 14, yNotice);
-
-          const safeBiz = bizName.replace(/[^a-zA-Z0-9]/g, '_');
-          doc.save(`Paquete_Contador_${safeBiz}_${periodTitle.replace(/\s+/g, '_')}.pdf`);
-        }
-
         showToast(`Paquete mensual (${periodTitle}) descargado.`);
+      };
+
+      window.setMovFilter = function (filterKey) {
+        activeMovFilter = ['todos', 'ingreso', 'gasto'].includes(filterKey) ? filterKey : 'todos';
+        document.getElementById('btn-mov-todos')?.classList.toggle('active', activeMovFilter === 'todos');
+        document.getElementById('btn-mov-ingreso')?.classList.toggle('active', activeMovFilter === 'ingreso');
+        document.getElementById('btn-mov-gasto')?.classList.toggle('active', activeMovFilter === 'gasto');
+        if (getSessionEmail()) renderAll();
       };
 
       window.updateFiadoFormLabels = function () {
@@ -3188,12 +3027,8 @@
         const isYoDebo = dir === 'yo_debo';
         const labelEl = document.getElementById('fiado-cliente-label');
         const btnEl = document.getElementById('fiado-submit-btn');
-        if (labelEl) {
-          labelEl.textContent = isYoDebo ? 'Persona, comercio o proveedor a quien le debo' : 'Cliente que me debe';
-        }
-        if (btnEl) {
-          btnEl.textContent = isYoDebo ? 'Guardar en Yo debo' : 'Guardar en Me deben';
-        }
+        if (labelEl) labelEl.textContent = isYoDebo ? 'Persona, comercio o proveedor a quien le debo' : 'Cliente que me debe';
+        if (btnEl) btnEl.textContent = isYoDebo ? 'Guardar en Yo debo' : 'Guardar en Me deben';
       };
 
       window.setFiadoFilter = function (filterKey) {
@@ -3201,8 +3036,7 @@
         document.getElementById('btn-fiado-todos')?.classList.toggle('active', activeFiadoFilter === 'todos');
         document.getElementById('btn-fiado-me-deben')?.classList.toggle('active', activeFiadoFilter === 'me_deben');
         document.getElementById('btn-fiado-yo-debo')?.classList.toggle('active', activeFiadoFilter === 'yo_debo');
-        const email = getSessionEmail();
-        if (email) renderAll();
+        if (getSessionEmail()) renderAll();
       };
 
       window.updateCajaIvaPreview = function () {
@@ -3214,9 +3048,7 @@
         const ivaAmt = checked ? safeBase * (safeRate / 100) : 0;
         const total = safeBase + ivaAmt;
         const el = document.getElementById('caja-iva-breakdown');
-        if (el) {
-          el.textContent = `Subtotal: $${safeBase.toFixed(2)} • IVA (${checked ? safeRate : 0}%): $${ivaAmt.toFixed(2)} • Total a pagar: $${total.toFixed(2)}`;
-        }
+        if (el) el.textContent = `Subtotal: $${safeBase.toFixed(2)} • IVA (${checked ? safeRate : 0}%): $${ivaAmt.toFixed(2)} • Total a pagar: $${total.toFixed(2)}`;
       };
 
       window.switchLibroView = function (viewName) {
@@ -3237,12 +3069,9 @@
         const users = getUsers();
         const user = email ? users.find((u) => String(u.email || '').toLowerCase() === String(email).toLowerCase()) : null;
         const name = (user && user.name) || (ws && ws.name) || '';
-        const isReg = selectedProTier === 'registered';
-        const planLabel = isReg ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
+        const planLabel = selectedProTier === 'registered' ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
         const btn = document.getElementById('whatsapp-send-btn');
-        if (btn) {
-          btn.href = buildWhatsAppRequestUrl(email, name, planLabel);
-        }
+        if (btn) btn.href = buildWhatsAppRequestUrl(email, name, planLabel);
       }
 
       function applyProModalPlanSelection(tier) {
@@ -3284,78 +3113,51 @@
 
       window.openProModal = function (tier) {
         const bcvModal = document.getElementById('bcv-modal');
-        if (bcvModal) {
-          bcvModal.classList.remove('open');
-          bcvModal.style.display = 'none';
-        }
+        if (bcvModal) { bcvModal.classList.remove('open'); bcvModal.style.display = 'none'; }
         applyProModalPlanSelection(tier || selectedProTier || 'pro');
         const modal = document.getElementById('pro-modal');
-        if (modal) {
-          modal.classList.add('open');
-          modal.style.display = 'flex';
-        }
+        if (modal) { modal.classList.add('open'); modal.style.display = 'flex'; }
       };
 
       window.closeProModal = function () {
         const modal = document.getElementById('pro-modal');
-        if (modal) {
-          modal.classList.remove('open');
-          modal.style.display = 'none';
-        }
+        if (modal) { modal.classList.remove('open'); modal.style.display = 'none'; }
       };
 
       window.openBcvModal = function () {
         const proModal = document.getElementById('pro-modal');
-        if (proModal) {
-          proModal.classList.remove('open');
-          proModal.style.display = 'none';
-        }
+        if (proModal) { proModal.classList.remove('open'); proModal.style.display = 'none'; }
         const bcvModal = document.getElementById('bcv-modal');
-        if (bcvModal) {
-          bcvModal.classList.add('open');
-          bcvModal.style.display = 'flex';
-        }
+        if (bcvModal) { bcvModal.classList.add('open'); bcvModal.style.display = 'flex'; }
         const rate = getBcvRate();
         const rateInput = document.getElementById('bcv-rate-input');
         if (rateInput) {
           rateInput.disabled = false;
           rateInput.readOnly = false;
           if (rate > 0) rateInput.value = rate;
-          setTimeout(() => {
-            try { rateInput.focus(); } catch {}
-          }, 40);
+          setTimeout(() => { try { rateInput.focus(); } catch {} }, 40);
         }
       };
 
       window.closeBcvModal = function () {
         const bcvModal = document.getElementById('bcv-modal');
-        if (bcvModal) {
-          bcvModal.classList.remove('open');
-          bcvModal.style.display = 'none';
-        }
+        if (bcvModal) { bcvModal.classList.remove('open'); bcvModal.style.display = 'none'; }
       };
 
       window.saveBcvRate = function (e) {
         if (e && e.preventDefault) e.preventDefault();
         const val = parseFloat(document.getElementById('bcv-rate-input')?.value || '0');
-        if (isNaN(val) || val <= 0) {
-          showToast('Ingresa una tasa BCV válida mayor a 0.');
-          return;
-        }
+        if (isNaN(val) || val <= 0) { showToast('Ingresa una tasa BCV válida mayor a 0.'); return; }
         writeStoreItem(STORAGE_KEYS.bcvRate, String(val));
         const email = getSessionEmail();
-        if (email) {
-          const ws = loadUserWorkspace(email);
-          saveUserWorkspace(email, { ...ws, bcvRate: val });
-        }
+        if (email) saveUserWorkspace(email, { ...loadUserWorkspace(email), bcvRate: val });
         closeBcvModal();
         renderAll();
         showToast(`Tasa BCV actualizada a Bs. ${val.toFixed(2)}`);
       };
 
       window.copyPagoMovil = function () {
-        const txt = 'Pago Móvil MiNegocio Fácil — Teléfono: 0412-7359474 | Cédula: V-24460197 | Bancos: BDV (0102) / Provincial (0108)';
-        try { navigator.clipboard.writeText(txt); } catch {}
+        try { navigator.clipboard.writeText('Pago Móvil MiNegocio Fácil — Teléfono: 0412-7359474 | Cédula: V-24460197 | Bancos: BDV (0102) / Provincial (0108)'); } catch {}
         showToast('Datos de Pago Móvil copiados.');
       };
 
@@ -3365,8 +3167,7 @@
         const users = getUsers();
         const user = email ? users.find((u) => String(u.email || '').toLowerCase() === String(email).toLowerCase()) : null;
         const name = (user && user.name) || (ws && ws.name) || '';
-        const isReg = selectedProTier === 'registered';
-        const planText = isReg ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
+        const planText = selectedProTier === 'registered' ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
         const msg = `Hola, solicito activación de plan en MiNegocio Fácil:\n• Correo: ${email || 'No indicado'}\n• Nombre/Negocio: ${name || 'No indicado'}\n• Plan: ${planText}\nA continuación envío el capture del comprobante.`;
         try { navigator.clipboard.writeText(msg); } catch {}
         showToast('Mensaje de WhatsApp copiado.');
@@ -3374,13 +3175,9 @@
 
       window.handleWhatsAppSendClick = function (e) {
         syncWhatsAppLink();
-        const btn = document.getElementById('whatsapp-send-btn');
-        const href = btn ? btn.href : '';
+        const href = document.getElementById('whatsapp-send-btn')?.href || '';
         if (href && window.top && window.top !== window) {
-          try {
-            window.top.location.href = href;
-            if (e) e.preventDefault();
-          } catch {}
+          try { window.top.location.href = href; if (e) e.preventDefault(); } catch {}
         }
       };
 
@@ -3394,16 +3191,10 @@
           return;
         }
         const proAccept = document.getElementById('pro-accept-terms');
-        if (proAccept && !proAccept.checked) {
-          showToast('Marca la casilla de Términos y Condiciones para enviar tu solicitud.');
-          return;
-        }
+        if (proAccept && !proAccept.checked) { showToast('Marca la casilla de Términos y Condiciones para enviar tu solicitud.'); return; }
         const btn = document.getElementById('btn-submit-pro-request');
         isSendingRequest = true;
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = 'Enviando solicitud...';
-        }
+        if (btn) { btn.disabled = true; btn.textContent = 'Enviando solicitud...'; }
 
         try {
           const ws = loadUserWorkspace(email);
@@ -3412,9 +3203,7 @@
           const name = (user && user.name) || ws.name || email.split('@')[0];
           const isReg = selectedProTier === 'registered';
           const planLabel = isReg ? 'PRO Comercios Registrados ($10/mes)' : 'Plan PRO ($5/mes)';
-          const pendingLabel = isReg
-            ? 'PRO Comercios Registrados ($10/mes — Pendiente verificación)'
-            : 'Plan PRO (Pendiente verificación)';
+          const pendingLabel = isReg ? 'PRO Comercios Registrados ($10/mes — Pendiente verificación)' : 'Plan PRO (Pendiente verificación)';
 
           saveUserWorkspace(email, {
             ...ws,
@@ -3423,24 +3212,13 @@
             plan: isWorkspaceProActive(ws) ? ws.plan : pendingLabel
           }, true);
 
-          const res = await sendRequestToEndpoint({
-            email,
-            name,
-            plan: planLabel,
-            eventName: isReg ? 'solicitud_pro_comercios' : 'solicitud_pro'
-          });
-
+          const res = await sendRequestToEndpoint({ email, name, plan: planLabel, eventName: isReg ? 'solicitud_pro_comercios' : 'solicitud_pro' });
           closeProModal();
           renderAll();
-          if (res.ok) {
-            showToast(`Solicitud enviada para ${planLabel}. Envía tu capture por WhatsApp.`);
-          }
+          if (res.ok) showToast(`Solicitud enviada para ${planLabel}. Envía tu capture por WhatsApp.`);
         } finally {
           isSendingRequest = false;
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = 'Solicitar activación PRO (registrar solicitud)';
-          }
+          if (btn) { btn.disabled = false; btn.textContent = 'Solicitar activación PRO (registrar solicitud)'; }
         }
       };
 
@@ -3456,36 +3234,18 @@
         if (e && e.preventDefault) e.preventDefault();
         const email = getSessionEmail();
         if (!email) return;
-
         const currentPass = document.getElementById('current-password-input')?.value || '';
         const newPass = document.getElementById('new-password-input')?.value || '';
         const confirmPass = document.getElementById('confirm-password-input')?.value || '';
-
-        if (currentPass.length < 6 || newPass.length < 6) {
-          showPasswordAlert('Las claves deben tener al menos 6 caracteres.');
-          return;
-        }
-        if (newPass !== confirmPass) {
-          showPasswordAlert('La nueva clave y su confirmación no coinciden.');
-          return;
-        }
-
+        if (currentPass.length < 6 || newPass.length < 6) { showPasswordAlert('Las claves deben tener al menos 6 caracteres.'); return; }
+        if (newPass !== confirmPass) { showPasswordAlert('La nueva clave y su confirmación no coinciden.'); return; }
         const users = getUsers();
         const idx = users.findIndex((u) => String(u.email || '').toLowerCase() === email.toLowerCase());
-        if (idx < 0) {
-          showPasswordAlert('No se encontró tu cuenta activa.');
-          return;
-        }
-
+        if (idx < 0) { showPasswordAlert('No se encontró tu cuenta activa.'); return; }
         const currentHash = await hashPassword(currentPass);
-        if (users[idx].passHash && users[idx].passHash !== currentHash) {
-          showPasswordAlert('Tu clave actual no es correcta.');
-          return;
-        }
-
+        if (users[idx].passHash && users[idx].passHash !== currentHash) { showPasswordAlert('Tu clave actual no es correcta.'); return; }
         users[idx] = { ...users[idx], passHash: await hashPassword(newPass) };
         saveUsers(users);
-
         document.getElementById('current-password-input').value = '';
         document.getElementById('new-password-input').value = '';
         document.getElementById('confirm-password-input').value = '';
@@ -3534,9 +3294,7 @@
         if (!isOpen) {
           const loginEmail = (document.getElementById('auth-email')?.value || '').trim();
           const recoverEmailEl = document.getElementById('recover-email');
-          if (recoverEmailEl && loginEmail && !recoverEmailEl.value) {
-            recoverEmailEl.value = loginEmail;
-          }
+          if (recoverEmailEl && loginEmail && !recoverEmailEl.value) recoverEmailEl.value = loginEmail;
         }
       };
 
@@ -3545,30 +3303,14 @@
         const email = (document.getElementById('recover-email')?.value || '').trim().toLowerCase();
         const newPass = document.getElementById('recover-new-password')?.value || '';
         const confirmPass = document.getElementById('recover-confirm-password')?.value || '';
-
-        if (!email) {
-          showAuthAlert('Ingresa el correo electrónico de tu cuenta registrada.');
-          return;
-        }
-        if (newPass.length < 6) {
-          showAuthAlert('La nueva clave debe tener al menos 6 caracteres.');
-          return;
-        }
-        if (newPass !== confirmPass) {
-          showAuthAlert('La nueva clave y su confirmación no coinciden.');
-          return;
-        }
-
+        if (!email) { showAuthAlert('Ingresa el correo electrónico de tu cuenta registrada.'); return; }
+        if (newPass.length < 6) { showAuthAlert('La nueva clave debe tener al menos 6 caracteres.'); return; }
+        if (newPass !== confirmPass) { showAuthAlert('La nueva clave y su confirmación no coinciden.'); return; }
         const users = getUsers();
         const idx = users.findIndex((u) => String(u.email || '').toLowerCase() === email);
-        if (idx < 0) {
-          showAuthAlert('No encontramos una cuenta registrada con ese correo.');
-          return;
-        }
-
+        if (idx < 0) { showAuthAlert('No encontramos una cuenta registrada con ese correo.'); return; }
         users[idx] = { ...users[idx], passHash: await hashPassword(newPass) };
         saveUsers(users);
-
         document.getElementById('auth-email').value = email;
         document.getElementById('auth-password').value = '';
         document.getElementById('recover-new-password').value = '';
@@ -3580,23 +3322,16 @@
       window.handleAuthSubmit = async function (e) {
         if (e && e.preventDefault) e.preventDefault();
         hideAuthAlert();
-
         const nameInput = (document.getElementById('auth-name').value || '').trim();
         const email = (document.getElementById('auth-email').value || '').trim().toLowerCase();
         const password = document.getElementById('auth-password').value || '';
-
-        if (!email || password.length < 6) {
-          showAuthAlert('Por favor ingresa un correo válido y una clave de al menos 6 caracteres.');
-          return;
-        }
-
+        if (!email || password.length < 6) { showAuthAlert('Por favor ingresa un correo válido y una clave de al menos 6 caracteres.'); return; }
         const users = getUsers();
         const passHash = await hashPassword(password);
         const existing = users.find((u) => u.email === email);
 
         if (authMode === 'register') {
-          const acceptedTerms = Boolean(document.getElementById('auth-accept-terms')?.checked);
-          if (!acceptedTerms) {
+          if (!document.getElementById('auth-accept-terms')?.checked) {
             showAuthAlert('Por favor acepta los Términos, Condiciones y Privacidad para crear tu cuenta.');
             return;
           }
@@ -3605,33 +3340,18 @@
             return;
           }
           const displayName = nameInput || email.split('@')[0];
-          const joinedAt = new Date().toLocaleDateString('es-VE');
-          users.push({ name: displayName, email, passHash, joinedAt, termsAcceptedAt: new Date().toISOString() });
+          users.push({ name: displayName, email, passHash, joinedAt: new Date().toLocaleDateString('es-VE'), termsAcceptedAt: new Date().toISOString() });
           saveUsers(users);
           saveUserWorkspace(email, { ...loadUserWorkspace(email), name: displayName }, false);
           setSessionEmail(email);
-
-          sendRequestToEndpoint({
-            email,
-            name: displayName,
-            plan: 'Plan Gratuito',
-            eventName: 'nuevo_registro',
-            silentOnError: true
-          }).catch(() => {});
-
+          sendRequestToEndpoint({ email, name: displayName, plan: 'Plan Gratuito', eventName: 'nuevo_registro', silentOnError: true }).catch(() => {});
           enterApp();
           showToast('Cuenta registrada. Sincronizando con la nube...');
           await restoreCloudWorkspaceNow(false);
           syncPlanFromEndpoint(email, { notifyOnActivation: true });
         } else {
-          if (!existing) {
-            showAuthAlert('No encontramos una cuenta registrada con ese correo. Crea una cuenta nueva primero.');
-            return;
-          }
-          if (existing.passHash && existing.passHash !== passHash) {
-            showAuthAlert('La clave ingresada no coincide con este correo.');
-            return;
-          }
+          if (!existing) { showAuthAlert('No encontramos una cuenta registrada con ese correo. Crea una cuenta nueva primero.'); return; }
+          if (existing.passHash && existing.passHash !== passHash) { showAuthAlert('La clave ingresada no coincide con este correo.'); return; }
           setSessionEmail(email);
           enterApp();
           await restoreCloudWorkspaceNow(false);
@@ -3663,7 +3383,6 @@
           document.getElementById('auth-screen').style.display = 'flex';
           return;
         }
-
         syncBodyAuthState(true);
         document.getElementById('auth-screen').style.display = 'none';
         document.getElementById('app-shell').style.display = 'block';
@@ -3675,10 +3394,8 @@
       window.switchTab = function (tabName) {
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-        const panel = document.getElementById('tab-' + tabName);
-        if (panel) panel.classList.add('active');
-        const btn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
-        if (btn) btn.classList.add('active');
+        document.getElementById('tab-' + tabName)?.classList.add('active');
+        document.querySelector(`.nav-btn[data-tab="${tabName}"]`)?.classList.add('active');
         if (tabName === 'inventario') updatePrecioSugeridoPreview();
         if (tabName === 'fiados') updateFiadoFormLabels();
       };
@@ -3690,43 +3407,24 @@
         const ws = loadUserWorkspace(email);
         const proActive = isWorkspaceProActive(ws);
         const regProActive = isRegisteredMerchantPro(ws);
-
         if (!proActive && ws.movimientos.length >= FREE_MOVEMENTS_LIMIT) {
           showToast(`Alcanzaste el límite de ${FREE_MOVEMENTS_LIMIT} movimientos del Plan Gratuito. Activa el Plan PRO para continuar.`);
           openProModal('pro');
           return;
         }
-
         const tipo = document.getElementById('mov-tipo')?.value || 'ingreso';
         const baseMonto = parseFloat(document.getElementById('mov-monto')?.value || '0');
         const desc = (document.getElementById('mov-desc')?.value || '').trim();
         if (isNaN(baseMonto) || baseMonto <= 0 || !desc) return;
-
         const applyIva = Boolean(document.getElementById('mov-apply-iva')?.checked);
         const ivaRate = parseFloat(document.getElementById('mov-iva-rate')?.value || '16');
         const safeRate = isNaN(ivaRate) || ivaRate < 0 ? 16 : ivaRate;
         const useIva = applyIva && regProActive;
-        if (applyIva && !regProActive) {
-          showToast('El cálculo de IVA en caja corresponde a PRO Comercios Registrados ($10/mes). Se guardó el monto base.');
-        }
-
+        if (applyIva && !regProActive) showToast('El cálculo de IVA en caja corresponde a PRO Comercios Registrados ($10/mes). Se guardó el monto base.');
         const ivaMonto = useIva ? baseMonto * (safeRate / 100) : 0;
         const totalMonto = baseMonto + ivaMonto;
-
-        const nuevoMov = {
-          id: Date.now(),
-          tipo,
-          subtotal: baseMonto,
-          ivaRate: useIva ? safeRate : 0,
-          ivaMonto,
-          monto: totalMonto,
-          desc,
-          fechaHora: formatCurrentDateTime()
-        };
-
-        ws.movimientos.unshift(nuevoMov);
+        ws.movimientos.unshift({ id: Date.now(), tipo, subtotal: baseMonto, ivaRate: useIva ? safeRate : 0, ivaMonto, monto: totalMonto, desc, fechaHora: formatCurrentDateTime() });
         saveUserWorkspace(email, ws, true);
-
         document.getElementById('mov-monto').value = '';
         document.getElementById('mov-desc').value = '';
         updateCajaIvaPreview();
@@ -3747,22 +3445,8 @@
         const email = getSessionEmail();
         if (!email) return;
         const ws = loadUserWorkspace(email);
-        if (!isWorkspaceProActive(ws)) {
-          showToast('El respaldo JSON está disponible en Plan PRO ($5/mes) y PRO Comercios ($10/mes).');
-          openProModal('pro');
-          return;
-        }
-        const payload = {
-          app: 'MiNegocio Fácil',
-          autor: 'Grebis Del Valle Ramos Chinchilla',
-          exportadoEn: formatCurrentDateTime(),
-          cuenta: email,
-          plan: ws.plan,
-          pagoMovil: ws.pagoMovil,
-          movimientos: ws.movimientos,
-          productos: ws.productos,
-          fiados: ws.fiados
-        };
+        if (!isWorkspaceProActive(ws)) { showToast('El respaldo JSON está disponible en Plan PRO ($5/mes) y PRO Comercios ($10/mes).'); openProModal('pro'); return; }
+        const payload = { app: 'MiNegocio Fácil', autor: 'Grebis Del Valle Ramos Chinchilla', exportadoEn: formatCurrentDateTime(), cuenta: email, plan: ws.plan, pagoMovil: ws.pagoMovil, movimientos: ws.movimientos, productos: ws.productos, fiados: ws.fiados, mermas: ws.mermas };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -3777,30 +3461,18 @@
         const email = getSessionEmail();
         if (!email) return;
         const ws = loadUserWorkspace(email);
-        if (!isWorkspaceProActive(ws)) {
-          showToast('La restauración de respaldos JSON está disponible en Plan PRO ($5/mes) y PRO Comercios ($10/mes).');
-          openProModal('pro');
-          return;
-        }
+        if (!isWorkspaceProActive(ws)) { showToast('La restauración de respaldos JSON está disponible en Plan PRO ($5/mes) y PRO Comercios ($10/mes).'); openProModal('pro'); return; }
         const input = document.getElementById('client-import-json-input');
-        if (input) {
-          input.value = '';
-          input.click();
-        }
+        if (input) { input.value = ''; input.click(); }
       };
 
       window.handleProImportTransactions = function (e) {
         const email = getSessionEmail();
         if (!email) return;
         const ws = loadUserWorkspace(email);
-        if (!isWorkspaceProActive(ws)) {
-          showToast('La restauración de respaldos JSON está disponible en Plan PRO ($5/mes) y PRO Comercios ($10/mes).');
-          openProModal('pro');
-          return;
-        }
+        if (!isWorkspaceProActive(ws)) { showToast('La restauración de respaldos JSON está disponible en Plan PRO ($5/mes) y PRO Comercios ($10/mes).'); openProModal('pro'); return; }
         const file = e && e.target && e.target.files && e.target.files[0];
         if (!file) return;
-
         const reader = new FileReader();
         reader.onload = function () {
           try {
@@ -3808,36 +3480,18 @@
             const hasMovs = Array.isArray(parsed.movimientos);
             const hasProds = Array.isArray(parsed.productos);
             const hasFiados = Array.isArray(parsed.fiados);
-            if (!hasMovs && !hasProds && !hasFiados) {
-              showToast('El archivo JSON no contiene datos de movimientos, inventario o fiados.');
-              return;
-            }
-
-            if (parsed.cuenta && String(parsed.cuenta).toLowerCase() !== email.toLowerCase()) {
-              showToast(`Nota: el respaldo era de ${parsed.cuenta}; se restauró en tu cuenta activa (${email}).`);
-            } else {
-              showToast('Respaldo JSON restaurado y sincronizado con la nube.');
-            }
-
-            const restoredFiados = hasFiados
-              ? parsed.fiados.map((f) => ({ ...f, telefono: (f && f.telefono) || '', direccion: f && f.direccion === 'yo_debo' ? 'yo_debo' : 'me_deben' }))
-              : ws.fiados;
-
-            const restoredProds = hasProds
-              ? parsed.productos.map((p) => ({ ...p, unidad: (p && p.unidad) || 'unid' }))
-              : ws.productos;
-
+            if (!hasMovs && !hasProds && !hasFiados) { showToast('El archivo JSON no contiene datos válidos.'); return; }
             saveUserWorkspace(email, {
               ...ws,
               pagoMovil: parsed.pagoMovil && typeof parsed.pagoMovil === 'object' ? parsed.pagoMovil : ws.pagoMovil,
               movimientos: hasMovs ? parsed.movimientos : ws.movimientos,
-              productos: restoredProds,
-              fiados: restoredFiados
+              productos: hasProds ? parsed.productos.map((p) => ({ ...p, unidad: (p && p.unidad) || 'unid' })) : ws.productos,
+              fiados: hasFiados ? parsed.fiados.map((f) => ({ ...f, telefono: (f && f.telefono) || '', direccion: f && f.direccion === 'yo_debo' ? 'yo_debo' : 'me_deben' })) : ws.fiados,
+              mermas: Array.isArray(parsed.mermas) ? parsed.mermas : ws.mermas
             }, true);
             renderAll();
-          } catch {
-            showToast('No se pudo leer el JSON: verifica que el archivo no esté dañado.');
-          }
+            showToast('Respaldo JSON restaurado y sincronizado con la nube.');
+          } catch { showToast('No se pudo leer el JSON.'); }
         };
         reader.readAsText(file, 'utf-8');
       };
@@ -3846,20 +3500,14 @@
         const email = getSessionEmail();
         if (!email) return;
         const ws = loadUserWorkspace(email);
-        if (!isWorkspaceProActive(ws)) {
-          showToast('La impresión de movimientos está habilitada en Plan PRO ($5/mes) y PRO Comercios ($10/mes).');
-          openProModal('pro');
-          return;
-        }
+        if (!isWorkspaceProActive(ws)) { showToast('La impresión de movimientos está habilitada en Plan PRO ($5/mes) y PRO Comercios ($10/mes).'); openProModal('pro'); return; }
         window.print();
       };
 
       window.updatePrecioSugeridoPreview = function () {
         const costo = parseFloat(document.getElementById('prod-costo')?.value || '0');
         const margen = parseFloat(document.getElementById('prod-margen')?.value || '0');
-        const safeCosto = isNaN(costo) || costo < 0 ? 0 : costo;
-        const safeMargen = isNaN(margen) || margen < 0 ? 0 : margen;
-        const sugerido = safeCosto * (1 + safeMargen / 100);
+        const sugerido = (isNaN(costo) || costo < 0 ? 0 : costo) * (1 + (isNaN(margen) || margen < 0 ? 0 : margen) / 100);
         const el = document.getElementById('preview-precio-sugerido');
         if (el) el.textContent = fmtMoney(sugerido);
       };
@@ -3875,20 +3523,9 @@
         const unidad = document.getElementById('prod-unidad')?.value || 'unid';
         if (!nombre || isNaN(costo) || costo < 0 || isNaN(stock) || stock < 0) return;
         const safeMargen = isNaN(margen) || margen < 0 ? 0 : margen;
-        const precioVenta = costo * (1 + safeMargen / 100);
-
         const ws = loadUserWorkspace(email);
-        ws.productos.unshift({
-          id: Date.now(),
-          nombre,
-          costo,
-          margen: safeMargen,
-          precioVenta,
-          stock,
-          unidad
-        });
+        ws.productos.unshift({ id: Date.now(), nombre, costo, margen: safeMargen, precioVenta: costo * (1 + safeMargen / 100), stock, unidad });
         saveUserWorkspace(email, ws, true);
-
         document.getElementById('prod-nombre').value = '';
         document.getElementById('prod-costo').value = '';
         document.getElementById('prod-stock').value = '10';
@@ -3897,17 +3534,55 @@
         showToast('Producto agregado al inventario.');
       };
 
+      window.addMerma = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const email = getSessionEmail();
+        if (!email) return;
+        const prodId = Number(document.getElementById('merma-producto')?.value || '0');
+        const cant = parseFloat(document.getElementById('merma-cantidad')?.value || '0');
+        const motivo = document.getElementById('merma-motivo')?.value || 'Ajuste de conteo';
+        const logCaja = Boolean(document.getElementById('merma-log-caja')?.checked);
+        if (!prodId || isNaN(cant) || cant <= 0) { showToast('Selecciona un producto y una cantidad válida.'); return; }
+
+        const ws = loadUserWorkspace(email);
+        const prodIdx = ws.productos.findIndex((p) => p.id === prodId);
+        if (prodIdx < 0) { showToast('Producto no encontrado.'); return; }
+
+        const prod = ws.productos[prodIdx];
+        const actualStock = Number(prod.stock || 0);
+        const descontado = Math.min(actualStock, cant);
+        const nextStock = Math.max(0, Number((actualStock - cant).toFixed(4)));
+        const costoPerdido = Number((descontado * Number(prod.costo || 0)).toFixed(2));
+        const fechaHora = formatCurrentDateTime();
+
+        ws.productos[prodIdx] = { ...prod, stock: nextStock };
+        ws.mermas = Array.isArray(ws.mermas) ? ws.mermas : [];
+        ws.mermas.unshift({ id: Date.now(), productoId: prod.id, producto: prod.nombre, unidad: prod.unidad || 'unid', cantidad: descontado, motivo, costoTotal: costoPerdido, fechaHora });
+
+        if (logCaja && costoPerdido > 0) {
+          ws.movimientos.unshift({
+            id: Date.now() + 1,
+            tipo: 'gasto',
+            subtotal: costoPerdido,
+            ivaRate: 0,
+            ivaMonto: 0,
+            monto: costoPerdido,
+            desc: `Merma (${motivo}): ${descontado} ${prod.unidad || 'unid'} de ${prod.nombre}`,
+            fechaHora
+          });
+        }
+
+        saveUserWorkspace(email, ws, true);
+        document.getElementById('merma-cantidad').value = '';
+        renderAll();
+        showToast(`Merma descontada: ${descontado} ${prod.unidad || 'unid'} de ${prod.nombre}.`);
+      };
+
       window.adjustStock = function (id, delta) {
         const email = getSessionEmail();
         if (!email) return;
         const ws = loadUserWorkspace(email);
-        ws.productos = ws.productos.map((p) => {
-          if (p.id === id) {
-            const nextVal = Math.max(0, Number((Number(p.stock || 0) + delta).toFixed(4)));
-            return { ...p, stock: nextVal };
-          }
-          return p;
-        });
+        ws.productos = ws.productos.map((p) => p.id === id ? { ...p, stock: Math.max(0, Number((Number(p.stock || 0) + delta).toFixed(4))) } : p);
         saveUserWorkspace(email, ws, true);
         renderAll();
       };
@@ -3931,19 +3606,9 @@
         const telefono = (document.getElementById('fiado-telefono')?.value || '').trim();
         const nota = (document.getElementById('fiado-nota')?.value || '').trim();
         if (!cliente || isNaN(monto) || monto <= 0) return;
-
         const ws = loadUserWorkspace(email);
-        ws.fiados.unshift({
-          id: Date.now(),
-          direccion,
-          cliente,
-          monto,
-          telefono,
-          nota,
-          fechaHora: formatCurrentDateTime()
-        });
+        ws.fiados.unshift({ id: Date.now(), direccion, cliente, monto, telefono, nota, fechaHora: formatCurrentDateTime() });
         saveUserWorkspace(email, ws, true);
-
         document.getElementById('fiado-cliente').value = '';
         document.getElementById('fiado-monto').value = '';
         document.getElementById('fiado-telefono').value = '';
@@ -3958,31 +3623,21 @@
         const ws = loadUserWorkspace(email);
         const target = ws.fiados.find((f) => f.id === id);
         if (!target) return;
-
         const isYoDebo = target.direccion === 'yo_debo';
-        const movTipo = isYoDebo ? 'gasto' : 'ingreso';
-        const detalleMov = isYoDebo
-          ? `Pago de deuda (Yo debo): ${target.cliente}${target.nota ? ' (' + target.nota + ')' : ''}`
-          : `Cobro a cliente (Me deben): ${target.cliente}${target.nota ? ' (' + target.nota + ')' : ''}`;
-
         ws.fiados = ws.fiados.filter((f) => f.id !== id);
         ws.movimientos.unshift({
           id: Date.now(),
-          tipo: movTipo,
+          tipo: isYoDebo ? 'gasto' : 'ingreso',
           subtotal: Number(target.monto || 0),
           ivaRate: 0,
           ivaMonto: 0,
           monto: Number(target.monto || 0),
-          desc: detalleMov,
+          desc: isYoDebo ? `Pago de deuda (Yo debo): ${target.cliente}${target.nota ? ' (' + target.nota + ')' : ''}` : `Cobro a cliente (Me deben): ${target.cliente}${target.nota ? ' (' + target.nota + ')' : ''}`,
           fechaHora: formatCurrentDateTime()
         });
         saveUserWorkspace(email, ws, true);
         renderAll();
-        showToast(
-          isYoDebo
-            ? `Pago a ${target.cliente} registrado como Gasto (-) en caja.`
-            : `Cobro a ${target.cliente} registrado como Ingreso (+) en caja.`
-        );
+        showToast(isYoDebo ? `Pago a ${target.cliente} registrado como Gasto (-) en caja.` : `Cobro a ${target.cliente} registrado como Ingreso (+) en caja.`);
       };
 
       window.deleteFiado = function (id) {
@@ -4005,10 +3660,10 @@
         if (q.includes('correo') || q.includes('clave') || q.includes('cuenta') || q.includes('sesión') || q.includes('sesion') || q.includes('nube') || q.includes('recuperar')) {
           return 'Tu cuenta usa correo y clave personal, con respaldo automático en la nube asociado a tu correo. Si olvidas tu clave, toca <strong>Iniciar sesión → Recuperar clave</strong>; si ya estás dentro, puedes cambiarla en <strong>Usuario</strong> o usar <strong>Restaurar desde la nube</strong>.';
         }
-        if (q.includes('deben') || q.includes('debo') || q.includes('fiado') || q.includes('cobrar') || q.includes('pagar') || q.includes('plantilla')) {
-          return 'En <strong>Me deben / Yo debo</strong> puedes elegir 3 plantillas de WhatsApp (<strong>Amable</strong>, <strong>Firme</strong> y <strong>Con Pago Móvil</strong>), copiar el mensaje o enviarlo en 1 clic con el monto en $ y Bs. Al tocar <strong>Cobrar</strong> entra como <strong>Ingreso (+)</strong> y al tocar <strong>Pagar</strong> sale como <strong>Gasto (-)</strong>.';
+        if (q.includes('deben') || q.includes('debo') || q.includes('fiado') || q.includes('cobrar') || q.includes('pagar') || q.includes('plantilla') || q.includes('merma') || q.includes('cierre')) {
+          return 'En <strong>Caja</strong> tienes el <strong>Cierre diario</strong> listo para copiar o enviar por WhatsApp. En <strong>Inventario</strong> puedes descontar <strong>mermas</strong>. Y en <strong>Me deben / Yo debo</strong> puedes elegir 3 plantillas de WhatsApp (<strong>Amable</strong>, <strong>Firme</strong> y <strong>Con Pago Móvil</strong>).';
         }
-        return 'Orientación general: puedo guiarte con <strong>tasa BCV</strong>, <strong>planes PRO ($5 y $10)</strong>, <strong>cuenta/nube/clave</strong> y <strong>Me deben / Yo debo</strong>. Toca una de las respuestas rápidas arriba.';
+        return 'Orientación general: puedo guiarte con <strong>tasa BCV</strong>, <strong>planes PRO ($5 y $10)</strong>, <strong>cuenta/nube/clave</strong>, <strong>cierre diario/mermas</strong> y <strong>Me deben / Yo debo</strong>.';
       }
 
       window.askLeat = function (pregunta) {
@@ -4033,72 +3688,27 @@
         const mayorEl = document.getElementById('libro-mayor-panel');
         const badgeEl = document.getElementById('libros-tier-badge');
         const unlocked = isRegisteredMerchantPro(ws);
-
-        if (badgeEl) {
-          badgeEl.textContent = unlocked ? 'Habilitado • PRO Comercios ($10/mes)' : 'PRO Comercios ($10/mes)';
-        }
-
+        if (badgeEl) badgeEl.textContent = unlocked ? 'Habilitado • PRO Comercios ($10/mes)' : 'PRO Comercios ($10/mes)';
         if (!unlocked) {
-          const lockHtml = `
-            <div class="list-item" style="flex-direction:column; align-items:flex-start; gap:8px;">
-              <div>
-                <strong>Disponible en PRO Comercios Registrados ($10/mes)</strong>
-                <small>Activa este nivel para ver el Libro Diario, Libro Mayor y descargar el Paquete Mensual para Contador.</small>
-              </div>
-              <button type="button" class="btn-mini gold" onclick="openProModal('registered')">Ver Plan $10/mes</button>
-            </div>`;
+          const lockHtml = `<div class="list-item" style="flex-direction:column; align-items:flex-start; gap:8px;"><div><strong>Disponible en PRO Comercios Registrados ($10/mes)</strong><small>Activa este nivel para ver el Libro Diario, Libro Mayor y descargar el Paquete Mensual para Contador.</small></div><button type="button" class="btn-mini gold" onclick="openProModal('registered')">Ver Plan $10/mes</button></div>`;
           if (diarioEl) diarioEl.innerHTML = lockHtml;
           if (mayorEl) mayorEl.innerHTML = lockHtml;
           return;
         }
-
         const movs = Array.isArray(ws.movimientos) ? ws.movimientos : [];
-        if (!movs.length) {
-          if (diarioEl) diarioEl.innerHTML = '<div class="helper-note">Sin asientos registrados en el Libro Diario todavía.</div>';
-          if (mayorEl) mayorEl.innerHTML = '<div class="helper-note">Sin saldos acumulados en el Libro Mayor todavía.</div>';
-          return;
-        }
-
         if (diarioEl) {
-          diarioEl.innerHTML = movs.map((m) => {
+          diarioEl.innerHTML = movs.length ? movs.map((m) => {
             const esIng = m.tipo === 'ingreso';
-            const cuenta = esIng ? 'Caja / Ingresos por Ventas' : 'Gastos / Salidas Operativas';
-            return `
-              <div class="list-item">
-                <div>
-                  <strong>${escapeHTML(m.desc)}</strong>
-                  <small>${escapeHTML(m.fechaHora || '')} • Cuenta: ${escapeHTML(cuenta)}</small>
-                </div>
-                <div style="text-align:right; font-weight:800; color:${esIng ? 'var(--emerald-dark)' : 'var(--danger)'};">
-                  ${esIng ? '+' : '-'}${fmtMoney(m.monto)}
-                </div>
-              </div>`;
-          }).join('');
+            return `<div class="list-item"><div><strong>${escapeHTML(m.desc)}</strong><small>${escapeHTML(m.fechaHora || '')} • ${esIng ? 'Caja / Ventas' : 'Gastos / Salidas'}</small></div><strong style="color:${esIng ? 'var(--emerald-dark)' : 'var(--danger)'};">${esIng ? '+' : '-'}${fmtMoney(m.monto)}</strong></div>`;
+          }).join('') : '<div class="helper-note">Sin asientos registrados en el Libro Diario todavía.</div>';
         }
-
         if (mayorEl) {
           const totalIngresos = movs.filter((m) => m.tipo === 'ingreso').reduce((acc, m) => acc + Number(m.monto || 0), 0);
           const totalGastos = movs.filter((m) => m.tipo !== 'ingreso').reduce((acc, m) => acc + Number(m.monto || 0), 0);
-          const totalIva = movs.reduce((acc, m) => acc + Number(m.ivaMonto || 0), 0);
-          const saldoNeto = totalIngresos - totalGastos;
-
           mayorEl.innerHTML = `
-            <div class="list-item">
-              <div><strong>Cuenta: Ingresos</strong><small>Total acumulado de entradas</small></div>
-              <strong>${fmtMoney(totalIngresos)}</strong>
-            </div>
-            <div class="list-item">
-              <div><strong>Cuenta: Egresos / Gastos</strong><small>Total acumulado de salidas</small></div>
-              <strong>${fmtMoney(totalGastos)}</strong>
-            </div>
-            <div class="list-item">
-              <div><strong>Cuenta: IVA Referencial</strong><small>Suma de IVA aplicado en movimientos</small></div>
-              <strong>${fmtMoney(totalIva)}</strong>
-            </div>
-            <div class="list-item">
-              <div><strong>Saldo Neto Referencial</strong><small>Ingresos menos egresos</small></div>
-              <strong>${fmtMoney(saldoNeto)}</strong>
-            </div>`;
+            <div class="list-item"><div><strong>Cuenta: Ingresos</strong></div><strong>${fmtMoney(totalIngresos)}</strong></div>
+            <div class="list-item"><div><strong>Cuenta: Egresos / Gastos</strong></div><strong>${fmtMoney(totalGastos)}</strong></div>
+            <div class="list-item"><div><strong>Saldo Neto Referencial</strong></div><strong>${fmtMoney(totalIngresos - totalGastos)}</strong></div>`;
         }
       }
 
@@ -4112,179 +3722,91 @@
         applyProTheme(ws);
         syncWhatsAppLink();
 
-        if (ws.cloudAutoSync === false) {
-          updateCloudSyncBadge('offline', 'Guardado localmente');
-        } else if (ws.lastCloudSyncAt) {
-          updateCloudSyncBadge('', formatMinutesAgo(ws.lastCloudSyncAt));
-        } else {
-          updateCloudSyncBadge('', 'Nube conectada');
-        }
+        if (ws.cloudAutoSync === false) updateCloudSyncBadge('offline', 'Guardado localmente');
+        else if (ws.lastCloudSyncAt) updateCloudSyncBadge('', formatMinutesAgo(ws.lastCloudSyncAt));
+        else updateCloudSyncBadge('', 'Nube conectada');
 
         const displayName = (currentUser && currentUser.name) || ws.name || email.split('@')[0];
         const proActive = isWorkspaceProActive(ws);
         const regProActive = isRegisteredMerchantPro(ws);
-        const planLabel = regProActive
-          ? 'PRO Comercios Registrados ($10/mes)'
-          : (proActive ? 'Plan PRO ($5/mes)' : (ws.plan || 'Plan Gratuito'));
+        const planLabel = regProActive ? 'PRO Comercios Registrados ($10/mes)' : (proActive ? 'Plan PRO ($5/mes)' : (ws.plan || 'Plan Gratuito'));
 
         document.getElementById('header-user-name').textContent = displayName;
         document.getElementById('header-plan-badge').textContent = planLabel;
 
         const expEl = document.getElementById('header-pro-expiry');
-        if (expEl) {
-          if (proActive && ws.proExpiresAt) {
-            const expStr = new Date(ws.proExpiresAt).toLocaleDateString('es-VE');
-            expEl.textContent = `Activo hasta: ${expStr}`;
-          } else {
-            expEl.textContent = '';
-          }
-        }
+        if (expEl) expEl.textContent = (proActive && ws.proExpiresAt) ? `Activo hasta: ${new Date(ws.proExpiresAt).toLocaleDateString('es-VE')}` : '';
 
         const rate = getBcvRate();
-        document.getElementById('header-bcv-label').textContent = rate > 0
-          ? `Bs. ${rate.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / $1`
-          : 'No configurada';
+        document.getElementById('header-bcv-label').textContent = rate > 0 ? `Bs. ${rate.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / $1` : 'No configurada';
 
-        let ingresos = 0;
-        let gastos = 0;
-        ws.movimientos.forEach((m) => {
-          const val = Number(m.monto || 0);
-          if (m.tipo === 'ingreso') ingresos += val;
-          else gastos += val;
-        });
-        const balance = ingresos - gastos;
+        const tot = getExecutiveTotals(ws);
+        document.getElementById('kpi-ingresos').textContent = fmtMoney(tot.ingresos);
+        document.getElementById('kpi-gastos').textContent = fmtMoney(tot.gastos);
+        document.getElementById('kpi-balance').textContent = fmtMoney(tot.balance);
+        document.getElementById('kpi-fiados').textContent = fmtMoney(tot.porCobrar);
+        document.getElementById('resumen-me-deben').textContent = fmtMoney(tot.porCobrar);
+        document.getElementById('resumen-yo-debo').textContent = fmtMoney(tot.porPagar);
 
-        const meDebenTotal = ws.fiados
-          .filter((f) => f.direccion !== 'yo_debo')
-          .reduce((acc, f) => acc + Number(f.monto || 0), 0);
-        const yoDeboTotal = ws.fiados
-          .filter((f) => f.direccion === 'yo_debo')
-          .reduce((acc, f) => acc + Number(f.monto || 0), 0);
-
-        document.getElementById('kpi-ingresos').textContent = fmtMoney(ingresos);
-        document.getElementById('kpi-gastos').textContent = fmtMoney(gastos);
-        document.getElementById('kpi-balance').textContent = fmtMoney(balance);
-        document.getElementById('kpi-fiados').textContent = fmtMoney(meDebenTotal);
-
-        document.getElementById('resumen-me-deben').textContent = fmtMoney(meDebenTotal);
-        document.getElementById('resumen-yo-debo').textContent = fmtMoney(yoDeboTotal);
+        const cierreEl = document.getElementById('cierre-diario-preview');
+        if (cierreEl) {
+          cierreEl.textContent =
+            `Ingresos: ${fmtMoney(tot.ingresos)}\n` +
+            `Gastos / Salidas: ${fmtMoney(tot.gastos)}\n` +
+            `Balance neto: ${fmtMoney(tot.balance)}\n` +
+            `Me deben: ${fmtMoney(tot.porCobrar)} • Yo debo: ${fmtMoney(tot.porPagar)}\n` +
+            `Inventario valorizado: ${fmtMoney(tot.valorInventario)}`;
+        }
 
         const countBadge = document.getElementById('fiados-count-badge');
         if (countBadge) countBadge.textContent = `${ws.fiados.length} registros`;
 
         const quotaBadge = document.getElementById('caja-quota-badge');
-        if (quotaBadge) {
-          quotaBadge.textContent = proActive
-            ? `${planLabel} • Ilimitado`
-            : `Gratuito (${ws.movimientos.length}/${FREE_MOVEMENTS_LIMIT})`;
-        }
+        if (quotaBadge) quotaBadge.textContent = proActive ? `${planLabel} • Ilimitado` : `Gratuito (${ws.movimientos.length}/${FREE_MOVEMENTS_LIMIT})`;
 
         updateCajaIvaPreview();
 
         const movListEl = document.getElementById('lista-movimientos');
         if (movListEl) {
-          if (!ws.movimientos.length) {
-            movListEl.innerHTML = '<div class="helper-note">Aún no hay movimientos registrados.</div>';
-          } else {
-            movListEl.innerHTML = ws.movimientos.map((m) => {
-              const esIng = m.tipo === 'ingreso';
-              const ivaInfo = Number(m.ivaMonto || 0) > 0 ? ` • IVA (${m.ivaRate}%): $${Number(m.ivaMonto).toFixed(2)}` : '';
-              return `
-                <div class="list-item">
-                  <div>
-                    <strong>${escapeHTML(m.desc)}</strong>
-                    <small>${escapeHTML(m.fechaHora || '')}${escapeHTML(ivaInfo)}</small>
-                  </div>
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-weight:800; color:${esIng ? 'var(--emerald-dark)' : 'var(--danger)'};">
-                      ${esIng ? '+' : '-'}${fmtMoney(m.monto)}
-                    </span>
-                    <button type="button" class="btn-mini danger" onclick="deleteMovimiento(${m.id})">✕</button>
-                  </div>
-                </div>`;
-            }).join('');
-          }
+          const filteredMovs = ws.movimientos.filter((m) => activeMovFilter === 'todos' ? true : m.tipo === activeMovFilter);
+          movListEl.innerHTML = filteredMovs.length
+            ? filteredMovs.map((m) => {
+                const esIng = m.tipo === 'ingreso';
+                const ivaInfo = Number(m.ivaMonto || 0) > 0 ? ` • IVA (${m.ivaRate}%): $${Number(m.ivaMonto).toFixed(2)}` : '';
+                return `<div class="list-item"><div><strong>${escapeHTML(m.desc)}</strong><small>${escapeHTML(m.fechaHora || '')}${escapeHTML(ivaInfo)}</small></div><div style="display:flex; align-items:center; gap:8px;"><span style="font-weight:800; color:${esIng ? 'var(--emerald-dark)' : 'var(--danger)'};">${esIng ? '+' : '-'}${fmtMoney(m.monto)}</span><button type="button" class="btn-mini danger" onclick="deleteMovimiento(${m.id})">✕</button></div></div>`;
+              }).join('')
+            : '<div class="helper-note">No hay movimientos en este filtro.</div>';
         }
 
         renderLibrosContables(ws);
         window.switchLibroView(activeLibroTab);
 
+        const mermaSel = document.getElementById('merma-producto');
+        if (mermaSel) {
+          const prevVal = mermaSel.value;
+          mermaSel.innerHTML = '<option value="">Selecciona un producto...</option>' + ws.productos.map((p) => `<option value="${p.id}">${escapeHTML(p.nombre)} (${Number(p.stock || 0)} ${escapeHTML(p.unidad || 'unid')})</option>`).join('');
+          if (prevVal) mermaSel.value = prevVal;
+        }
+
         const prodListEl = document.getElementById('lista-inventario');
         if (prodListEl) {
-          if (!ws.productos.length) {
-            prodListEl.innerHTML = '<div class="helper-note">Tu inventario está vacío por ahora.</div>';
-          } else {
-            prodListEl.innerHTML = ws.productos.map((p) => {
-              const unitLabel = escapeHTML(p.unidad || 'unid');
-              const stockVal = Number(p.stock || 0);
-              return `
-                <div class="list-item">
-                  <div>
-                    <strong>${escapeHTML(p.nombre)}</strong>
-                    <small>Stock: <strong>${stockVal} ${unitLabel}</strong> • Costo: ${fmtMoney(p.costo)} • Venta: <strong>${fmtMoney(p.precioVenta)}</strong></small>
-                  </div>
-                  <div style="display:flex; align-items:center; gap:5px;">
-                    <button type="button" class="btn-mini" onclick="adjustStock(${p.id}, 1)">+1</button>
-                    <button type="button" class="btn-mini gold" onclick="adjustStock(${p.id}, -1)">-1</button>
-                    <button type="button" class="btn-mini danger" onclick="deleteProducto(${p.id})">✕</button>
-                  </div>
-                </div>`;
-            }).join('');
-          }
+          prodListEl.innerHTML = ws.productos.length
+            ? ws.productos.map((p) => `<div class="list-item"><div><strong>${escapeHTML(p.nombre)}</strong><small>Stock: <strong>${Number(p.stock || 0)} ${escapeHTML(p.unidad || 'unid')}</strong> • Costo: ${fmtMoney(p.costo)} • Venta: <strong>${fmtMoney(p.precioVenta)}</strong></small></div><div style="display:flex; align-items:center; gap:5px;"><button type="button" class="btn-mini" onclick="adjustStock(${p.id}, 1)">+1</button><button type="button" class="btn-mini gold" onclick="adjustStock(${p.id}, -1)">-1</button><button type="button" class="btn-mini danger" onclick="deleteProducto(${p.id})">✕</button></div></div>`).join('')
+            : '<div class="helper-note">Tu inventario está vacío por ahora.</div>';
         }
 
         const fiadoListEl = document.getElementById('lista-fiados');
         if (fiadoListEl) {
-          const filteredFiados = ws.fiados.filter((f) => {
-            if (activeFiadoFilter === 'me_deben') return f.direccion !== 'yo_debo';
-            if (activeFiadoFilter === 'yo_debo') return f.direccion === 'yo_debo';
-            return true;
-          });
-
-          if (!filteredFiados.length) {
-            const emptyMsg = activeFiadoFilter === 'yo_debo'
-              ? 'No tienes registros en Yo debo.'
-              : (activeFiadoFilter === 'me_deben'
-                ? 'No tienes registros en Me deben.'
-                : 'No hay cuentas anotadas en Me deben o Yo debo.');
-            fiadoListEl.innerHTML = `<div class="helper-note">${emptyMsg}</div>`;
-          } else {
-            fiadoListEl.innerHTML = filteredFiados.map((f) => {
-              const isYoDebo = f.direccion === 'yo_debo';
-              const tagClass = isYoDebo ? 'pill-yo-debo' : 'pill-me-deben';
-              const tagText = isYoDebo ? 'Yo debo' : 'Me deben';
-              const actionText = isYoDebo ? 'Pagar' : 'Cobrar';
-              const actionClass = isYoDebo ? 'btn-mini gold' : 'btn-mini';
-              const waControlsHtml = !isYoDebo
-                ? `
-                  <select id="wa-tpl-${f.id}" class="wa-template-select" title="Plantilla de WhatsApp">
-                    <option value="amable">Amable</option>
-                    <option value="firme">Firme</option>
-                    <option value="pago_movil">Con Pago Móvil</option>
-                  </select>
-                  <button type="button" class="btn-outline-gold" style="padding:6px 9px; font-size:11.5px;" onclick="copyDebtWhatsAppMessage(${f.id})">Copiar</button>
-                  <button type="button" class="btn-whatsapp" onclick="chargeDebtByWhatsApp(${f.id})">WhatsApp</button>
-                `
-                : '';
-              const telText = f.telefono ? ` • Tel: ${f.telefono}` : '';
-              return `
-                <div class="list-item">
-                  <div>
-                    <div>
-                      <span class="pill-tag ${tagClass}">${tagText}</span>
-                      <strong>${escapeHTML(f.cliente)}</strong>
-                    </div>
-                    <small>${escapeHTML(f.nota || 'Sin detalle')}${escapeHTML(telText)} • ${escapeHTML(f.fechaHora || '')}</small>
-                  </div>
-                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-                    <strong style="color:${isYoDebo ? 'var(--danger)' : 'var(--emerald-dark)'};">${fmtMoney(f.monto)}</strong>
-                    ${waControlsHtml}
-                    <button type="button" class="${actionClass}" onclick="resolverFiado(${f.id})">${actionText}</button>
-                    <button type="button" class="btn-mini danger" onclick="deleteFiado(${f.id})">✕</button>
-                  </div>
-                </div>`;
-            }).join('');
-          }
+          const filteredFiados = ws.fiados.filter((f) => activeFiadoFilter === 'me_deben' ? f.direccion !== 'yo_debo' : (activeFiadoFilter === 'yo_debo' ? f.direccion === 'yo_debo' : true));
+          fiadoListEl.innerHTML = filteredFiados.length
+            ? filteredFiados.map((f) => {
+                const isYoDebo = f.direccion === 'yo_debo';
+                const waControlsHtml = !isYoDebo
+                  ? `<select id="wa-tpl-${f.id}" class="wa-template-select"><option value="amable">Amable</option><option value="firme">Firme</option><option value="pago_movil">Con Pago Móvil</option></select><button type="button" class="btn-outline-gold" style="padding:6px 9px; font-size:11.5px;" onclick="copyDebtWhatsAppMessage(${f.id})">Copiar</button><button type="button" class="btn-whatsapp" onclick="chargeDebtByWhatsApp(${f.id})">WhatsApp</button>`
+                  : '';
+                return `<div class="list-item"><div><div><span class="pill-tag ${isYoDebo ? 'pill-yo-debo' : 'pill-me-deben'}">${isYoDebo ? 'Yo debo' : 'Me deben'}</span><strong>${escapeHTML(f.cliente)}</strong></div><small>${escapeHTML(f.nota || 'Sin detalle')}${f.telefono ? ' • Tel: ' + escapeHTML(f.telefono) : ''} • ${escapeHTML(f.fechaHora || '')}</small></div><div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;"><strong style="color:${isYoDebo ? 'var(--danger)' : 'var(--emerald-dark)'};">${fmtMoney(f.monto)}</strong>${waControlsHtml}<button type="button" class="${isYoDebo ? 'btn-mini gold' : 'btn-mini'}" onclick="resolverFiado(${f.id})">${isYoDebo ? 'Pagar' : 'Cobrar'}</button><button type="button" class="btn-mini danger" onclick="deleteFiado(${f.id})">✕</button></div></div>`;
+              }).join('')
+            : '<div class="helper-note">No hay cuentas anotadas en este filtro.</div>';
         }
 
         document.getElementById('prof-name').textContent = displayName;
@@ -4304,25 +3826,18 @@
 
         const subDetail = document.getElementById('prof-subscription-detail');
         if (subDetail) {
-          if (proActive && ws.proExpiresAt) {
-            subDetail.textContent = `${planLabel} activo hasta ${new Date(ws.proExpiresAt).toLocaleDateString('es-VE')}.`;
-          } else {
-            subDetail.textContent = 'Plan Gratuito: hasta 15 movimientos registrados. Activa el Plan PRO ($5/mes) o PRO Comercios Registrados ($10/mes) para 1 mes ilimitado (30 días).';
-          }
+          subDetail.textContent = (proActive && ws.proExpiresAt)
+            ? `${planLabel} activo hasta ${new Date(ws.proExpiresAt).toLocaleDateString('es-VE')}.`
+            : 'Plan Gratuito: hasta 15 movimientos registrados. Activa el Plan PRO ($5/mes) o PRO Comercios Registrados ($10/mes) para 1 mes ilimitado (30 días).';
         }
       }
 
       if (syncChannel) {
         syncChannel.onmessage = function (ev) {
-          if (ev && ev.data && ev.data.type === 'storage_update') {
-            if (getSessionEmail()) renderAll();
-          }
+          if (ev && ev.data && ev.data.type === 'storage_update' && getSessionEmail()) renderAll();
         };
       }
-
-      window.addEventListener('storage', function () {
-        if (getSessionEmail()) renderAll();
-      });
+      window.addEventListener('storage', function () { if (getSessionEmail()) renderAll(); });
 
       document.addEventListener('DOMContentLoaded', function () {
         updatePrecioSugeridoPreview();
