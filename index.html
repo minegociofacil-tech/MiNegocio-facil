@@ -55,7 +55,9 @@
     }
 
     body.app-logged-in {
-      background: #F4F7F5;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(229, 193, 88, 0.18) 0%, rgba(229, 193, 88, 0.05) 36%, transparent 64%),
+        #F5EFE2;
     }
 
     body.is-pro-mode {
@@ -69,7 +71,9 @@
     }
 
     body.app-logged-in.is-pro-mode {
-      background: #FBF6E9;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(229, 193, 88, 0.22) 0%, transparent 58%),
+        #FBF6E9;
     }
 
     body.is-pro-mode .top-header {
@@ -1794,11 +1798,6 @@
           </p>
         </div>
       </section>
-
-      <div class="copyright-footer" style="grid-column: 1 / -1;">
-        © 2026 <strong>MiNegocio Fácil</strong> — Desarrollada por <strong>Grebis Del Valle Ramos Chinchilla</strong>.
-        <button type="button" class="terms-link-btn" onclick="openTermsModal()">Términos y Privacidad</button>
-      </div>
     </div>
 
     <nav class="bottom-nav" id="bottom-nav" style="display:none;">
