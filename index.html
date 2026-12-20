@@ -40,9 +40,7 @@
       font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       background:
@@ -203,9 +201,7 @@
       letter-spacing: -0.015em;
     }
 
-    .landing-hero-headline span {
-      color: var(--gold-bright);
-    }
+    .landing-hero-headline span { color: var(--gold-bright); }
 
     .landing-hero-subtitle {
       font-size: 14px;
@@ -215,12 +211,7 @@
       line-height: 1.55;
     }
 
-    .landing-cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-    }
+    .landing-cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
     .btn-cta-primary {
       border: none;
@@ -269,18 +260,8 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
     }
 
-    .auth-pillar-title {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      margin-bottom: 4px;
-    }
-
-    .auth-pillar-desc {
-      font-size: 12.5px;
-      color: #D1FAE5;
-      line-height: 1.45;
-    }
+    .auth-pillar-title { font-size: 13.5px; font-weight: 800; color: var(--gold-bright); margin-bottom: 4px; }
+    .auth-pillar-desc { font-size: 12.5px; color: #D1FAE5; line-height: 1.45; }
 
     .landing-preview-section {
       width: 100%;
@@ -301,17 +282,9 @@
       margin-bottom: 14px;
     }
 
-    .preview-header-bar h2 {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--emerald-dark);
-    }
+    .preview-header-bar h2 { font-size: 16px; font-weight: 800; color: var(--emerald-dark); }
 
-    .preview-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
+    .preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
     .preview-mock-card {
       background: #F8FAFC;
@@ -339,18 +312,8 @@
       color: var(--text-muted);
     }
 
-    .preview-mock-value {
-      font-size: 17px;
-      font-weight: 900;
-      color: var(--emerald-dark);
-      line-height: 1.25;
-    }
-
-    .preview-mock-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
+    .preview-mock-value { font-size: 17px; font-weight: 900; color: var(--emerald-dark); line-height: 1.25; }
+    .preview-mock-sub { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
 
     .preview-wa-pill {
       display: inline-block;
@@ -386,19 +349,8 @@
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
     }
 
-    .landing-trust-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      margin-bottom: 6px;
-    }
-
-    .landing-trust-copy {
-      font-size: 13px;
-      color: #ECFDF5;
-      line-height: 1.52;
-      margin-bottom: 10px;
-    }
+    .landing-trust-title { font-size: 14px; font-weight: 800; color: var(--gold-bright); margin-bottom: 6px; }
+    .landing-trust-copy { font-size: 13px; color: #ECFDF5; line-height: 1.52; margin-bottom: 10px; }
 
     .landing-usecases-row {
       display: grid;
@@ -417,10 +369,61 @@
       font-weight: 700;
     }
 
-    .landing-trust-legal {
-      font-size: 11.5px;
-      color: #A7F3D0;
+    .landing-trust-legal { font-size: 11.5px; color: #A7F3D0; line-height: 1.45; }
+
+    .terms-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--gold-dark);
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: inherit;
+      padding: 0;
+    }
+
+    .terms-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: 11px;
+      background: #FFFDF7;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      margin-bottom: 12px;
+      font-size: 12px;
       line-height: 1.45;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .terms-check-row input[type="checkbox"] {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: #064E3B;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .terms-section-list h3 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      margin: 12px 0 4px;
+    }
+
+    .terms-section-list p,
+    .terms-section-list li {
+      font-size: 12.8px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .terms-section-list ul {
+      padding-left: 18px;
+      margin: 4px 0 6px;
+      list-style: disc;
     }
 
     .auth-card {
@@ -460,20 +463,8 @@
       flex-shrink: 0;
     }
 
-    .brand-logo-frame.compact {
-      width: 62px;
-      height: 62px;
-      margin: 0;
-      border-radius: 14px;
-    }
-
-    .brand-logo-frame img,
-    .brand-logo-frame svg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .brand-logo-frame.compact { width: 62px; height: 62px; margin: 0; border-radius: 14px; }
+    .brand-logo-frame img, .brand-logo-frame svg { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .brand-pill {
       display: inline-flex;
@@ -491,13 +482,7 @@
       margin-bottom: 10px;
     }
 
-    .auth-banner h1 {
-      font-size: 24px;
-      font-weight: 800;
-      color: #FFFFFF;
-      margin-bottom: 5px;
-    }
-
+    .auth-banner h1 { font-size: 24px; font-weight: 800; color: #FFFFFF; margin-bottom: 5px; }
     .auth-banner h1 span { color: var(--gold-bright); }
     .auth-banner p { font-size: 13px; color: #ECFDF5; line-height: 1.45; }
     .auth-body { padding: 22px; }
@@ -556,12 +541,7 @@
       box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.24);
     }
 
-    .helper-note {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 4px;
-      line-height: 1.42;
-    }
+    .helper-note { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.42; }
 
     .btn-primary-gold {
       width: 100%;
@@ -630,17 +610,8 @@
       line-height: 1.45;
     }
 
-    .alert-error {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid #FECACA;
-    }
-
-    .alert-success {
-      background: var(--emerald-soft);
-      color: var(--emerald-dark);
-      border: 1px solid #A7F3D0;
-    }
+    .alert-error { background: var(--danger-soft); color: var(--danger); border: 1px solid #FECACA; }
+    .alert-success { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid #A7F3D0; }
 
     #app-shell {
       position: relative;
@@ -715,14 +686,7 @@
       color: #FDE68A;
     }
 
-    .sync-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #10B981;
-      display: inline-block;
-    }
-
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #10B981; display: inline-block; }
     .sync-dot.pending { background: #F59E0B; }
     .sync-dot.offline { background: #94A3B8; }
     .sync-dot.error { background: #EF4444; }
@@ -763,12 +727,7 @@
       border-radius: 999px;
     }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
 
     .kpi-box {
       background: #F8FAFC;
@@ -778,15 +737,8 @@
       padding: 12px 14px;
     }
 
-    .kpi-box.gold-border {
-      border-left-color: var(--gold);
-      background: #FFFDF7;
-    }
-
-    .kpi-box.debt-border {
-      border-left-color: var(--danger);
-      background: #FFF8F8;
-    }
+    .kpi-box.gold-border { border-left-color: var(--gold); background: #FFFDF7; }
+    .kpi-box.debt-border { border-left-color: var(--danger); background: #FFF8F8; }
 
     .kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 700; }
     .kpi-val {
@@ -801,12 +753,7 @@
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .fiado-filter-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .fiado-filter-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
 
     .fiado-filter-btn {
       border: 1.5px solid var(--border);
@@ -820,11 +767,7 @@
       text-align: center;
     }
 
-    .fiado-filter-btn.active {
-      background: var(--emerald-dark);
-      color: var(--gold-bright);
-      border-color: var(--gold);
-    }
+    .fiado-filter-btn.active { background: var(--emerald-dark); color: var(--gold-bright); border-color: var(--gold); }
 
     .list-item {
       display: flex;
@@ -840,33 +783,11 @@
       flex-wrap: wrap;
     }
 
-    .list-item small {
-      color: var(--text-muted);
-      display: block;
-      font-size: 12px;
-      margin-top: 2px;
-    }
+    .list-item small { color: var(--text-muted); display: block; font-size: 12px; margin-top: 2px; }
 
-    .pill-tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-right: 6px;
-    }
-
-    .pill-me-deben {
-      background: var(--emerald-soft);
-      color: var(--emerald-dark);
-      border: 1px solid #6EE7B7;
-    }
-
-    .pill-yo-debo {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid #FCA5A5;
-    }
+    .pill-tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-right: 6px; }
+    .pill-me-deben { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid #6EE7B7; }
+    .pill-yo-debo { background: var(--danger-soft); color: var(--danger); border: 1px solid #FCA5A5; }
 
     .btn-mini {
       border: none;
@@ -1270,6 +1191,15 @@
               </div>
             </div>
 
+            <label class="terms-check-row" id="group-terms-register">
+              <input type="checkbox" id="auth-accept-terms" />
+              <span>
+                He leído y acepto los
+                <button type="button" class="terms-link-btn" onclick="openTermsModal()">Términos, Condiciones y Privacidad</button>
+                de MiNegocio Fácil.
+              </span>
+            </label>
+
             <div id="recover-password-box" style="display:none; margin-bottom:14px; padding:12px; border-radius:12px; background:var(--gold-soft); border:1px solid var(--gold);">
               <div style="font-size:12.5px; font-weight:800; color:var(--emerald-dark); margin-bottom:4px;">Recuperar clave de cuenta registrada</div>
               <div class="helper-note" style="margin-bottom:8px;">
@@ -1296,7 +1226,8 @@
           </form>
 
           <div class="copyright-footer" style="margin-top:12px;">
-            © 2026 <strong>MiNegocio Fácil</strong> — Desarrollada por <strong>Grebis Del Valle Ramos Chinchilla</strong>. Todos los derechos reservados.
+            © 2026 <strong>MiNegocio Fácil</strong> — Desarrollada por <strong>Grebis Del Valle Ramos Chinchilla</strong>.
+            <button type="button" class="terms-link-btn" onclick="openTermsModal()">Términos y Privacidad</button>
           </div>
         </div>
       </div>
@@ -1313,6 +1244,7 @@
         </div>
         <p class="landing-trust-legal">
           Las herramientas de IVA, Libro Diario y Libro Mayor son de apoyo organizativo y referencial; valida tus obligaciones fiscales con tu contador.
+          <button type="button" class="terms-link-btn" style="color:#FDE68A; margin-left:4px;" onclick="openTermsModal()">Ver Términos y Condiciones</button>
         </p>
       </section>
     </section>
@@ -1719,7 +1651,7 @@
             </div>
             <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:var(--emerald-dark); margin-bottom:8px; cursor:pointer;">
               <input type="checkbox" id="cloud-auto-sync-toggle" checked onchange="toggleCloudAutoSync(this.checked)" />
-              <span>Respaldo instantáneo en la nube (Supabase) al guardar cambios</span>
+              <span>Respaldo instantáneo en la nube al guardar cambios</span>
             </label>
             <div class="row-2" style="margin-bottom:8px;">
               <button type="button" class="btn-primary-gold" onclick="saveCommercePagoMovil()">Guardar y respaldar ahora</button>
@@ -1766,8 +1698,13 @@
         <div class="card">
           <div class="card-title"><span>Privacidad y derechos de autor</span></div>
           <p style="font-size:13px; color:var(--text-muted); line-height:1.55; margin-bottom:10px;">
-            Tus registros de caja, inventario, precios y cuentas de Me deben / Yo debo se guardan localmente en tu navegador y se respaldan automáticamente en tu nube de Supabase asociada a tu correo.
+            Tus registros de caja, inventario, precios y cuentas de Me deben / Yo debo se guardan localmente en tu navegador y se respaldan automáticamente en la nube asociados a tu correo.
           </p>
+          <div style="margin-bottom:10px;">
+            <button type="button" class="btn-outline-gold" onclick="openTermsModal()">
+              Ver Términos, Condiciones y Privacidad
+            </button>
+          </div>
           <p style="font-size:12.5px; color:var(--emerald-dark); font-weight:700;">
             © 2026 MiNegocio Fácil — Desarrollada por Grebis Del Valle Ramos Chinchilla. Todos los derechos reservados.
           </p>
@@ -1775,7 +1712,8 @@
       </section>
 
       <div class="copyright-footer" style="grid-column: 1 / -1;">
-        © 2026 <strong>MiNegocio Fácil</strong> — Desarrollada por <strong>Grebis Del Valle Ramos Chinchilla</strong>. Todos los derechos reservados.
+        © 2026 <strong>MiNegocio Fácil</strong> — Desarrollada por <strong>Grebis Del Valle Ramos Chinchilla</strong>.
+        <button type="button" class="terms-link-btn" onclick="openTermsModal()">Términos y Privacidad</button>
       </div>
     </div>
 
@@ -1848,6 +1786,15 @@
         Número para enviar el comprobante por WhatsApp: <strong>0412-7359474</strong>
       </div>
 
+      <label class="terms-check-row" style="margin-bottom:10px;">
+        <input type="checkbox" id="pro-accept-terms" />
+        <span>
+          Confirmo que leí y acepto los
+          <button type="button" class="terms-link-btn" onclick="openTermsModal()">Términos y Condiciones</button>
+          (incluyendo el carácter referencial de reportes y la política de planes).
+        </span>
+      </label>
+
       <button type="button" class="btn-emerald" id="btn-submit-pro-request" onclick="simulateProActivation()">
         Solicitar activación PRO (registrar solicitud)
       </button>
@@ -1870,6 +1817,45 @@
         </div>
         <button type="submit" class="btn-primary-gold">Guardar tasa BCV</button>
       </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="terms-modal" onclick="if(event.target===this) closeTermsModal()">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h2 style="font-size:18px; font-weight:800; color:var(--emerald-dark);">Términos, Condiciones y Privacidad</h2>
+        <button type="button" onclick="closeTermsModal()" style="border:none; background:#F1F5F9; border-radius:8px; padding:5px 9px; font-weight:700; cursor:pointer;">✕</button>
+      </div>
+      <p class="helper-note" style="margin-bottom:8px;">
+        Última actualización: diciembre de 2026 • Titular: <strong>Grebis Del Valle Ramos Chinchilla</strong> — <strong>MiNegocio Fácil</strong>.
+      </p>
+      <div class="terms-section-list">
+        <h3>1. Objeto y licencia de uso</h3>
+        <p>MiNegocio Fácil otorga una licencia limitada, personal, no exclusiva e intransferible para usar la aplicación como herramienta de apoyo administrativo y organización financiera diaria ($ y Bs., inventario, cuentas pendientes y respaldos). Este uso no transfiere el código fuente ni derechos de propiedad intelectual.</p>
+
+        <h3>2. Alcance contable, fiscal y legal (Venezuela)</h3>
+        <p>MiNegocio Fácil es una herramienta de gestión interna y no es una imprenta digital autorizada ni sustituye máquinas fiscales, formas libres homologadas ni obligaciones formales ante el SENIAT u otras autoridades. Los cálculos de IVA, Libro Diario, Libro Mayor o paquetes para contador son referenciales y deben ser revisados y validados por un contador público colegiado. Las respuestas del asistente virtual Leat son orientativas y no constituyen asesoría legal, contable ni tributaria.</p>
+
+        <h3>3. Tasa BCV y exactitud de los datos</h3>
+        <p>Eres responsable de verificar la tasa de cambio del día antes de cerrar operaciones o enviar cobros por WhatsApp/Pago Móvil, así como la exactitud de precios, costos, márgenes y movimientos registrados.</p>
+
+        <h3>4. Propiedad de datos, respaldos y privacidad</h3>
+        <p>Los datos de tu negocio te pertenecen. Debes conservar copias periódicas mediante las herramientas de exportación disponibles (Excel .xlsx, PDF o respaldo JSON). Tu información se guarda localmente en tu navegador y se respalda en la nube asociada a tu correo para facilitar la continuidad. La Titular no responde por pérdidas derivadas de fallas del dispositivo, robo, virus o uso indebido de accesos.</p>
+
+        <h3>5. Planes y pagos</h3>
+        <ul>
+          <li><strong>Plan Gratuito:</strong> hasta 15 movimientos, funciones básicas y apoyo orientativo de Leat.</li>
+          <li><strong>Plan PRO ($5/mes):</strong> 30 días de uso ilimitado de funciones operativas, respaldo e impresión.</li>
+          <li><strong>PRO Comercios Registrados ($10/mes):</strong> incluye todo PRO más módulos de apoyo para IVA, Libro Diario, Libro Mayor y paquete mensual para contador.</li>
+        </ul>
+        <p>Los montos en USD son referenciales y pueden pagarse en su equivalente en Bs. a la tasa del día según el canal habilitado. Salvo falla técnica comprobable imputable a la aplicación, no aplican reembolsos parciales una vez activado el período.</p>
+
+        <h3>6. Uso aceptable, disponibilidad y cambios</h3>
+        <p>No debes usar la app para fines ilícitos ni intentar vulnerar su funcionamiento. La disponibilidad puede verse afectada por mantenimientos o fallas de terceros. Podemos actualizar estos términos notificándolo dentro de la aplicación.</p>
+      </div>
+      <div style="margin-top:14px;">
+        <button type="button" class="btn-primary-gold" onclick="closeTermsModal()">Entendido, cerrar</button>
+      </div>
     </div>
   </div>
 
@@ -1896,7 +1882,7 @@
       const FREE_MOVEMENTS_LIMIT = 15;
       const PRO_DURATION_DAYS = 30;
       const LEGAL_ACCOUNTANT_NOTICE =
-        'AVISO LEGAL: Este paquete mensual es una herramienta de apoyo administrativo y referencial generada por MiNegocio Fácil. Sus cálculos de Libro Diario, Libro Mayor e IVA (16%) deben ser revisados y validados por un Contador Público Colegiado conforme a la normativa vigente.';
+        'AVISO LEGAL: Este paquete mensual es una herramienta de apoyo administrativo y referencial generada por MiNegocio Fácil. No sustituye libros fiscales oficiales ni la revisión de un Contador Público Colegiado conforme a la normativa vigente.';
 
       const STORAGE_KEYS = {
         users: 'mnf_users_v1',
@@ -1928,6 +1914,22 @@
       let isSendingRequest = false;
       let isSyncingCloudWorkspace = false;
       let cloudSyncTimer = null;
+
+      window.openTermsModal = function () {
+        const modal = document.getElementById('terms-modal');
+        if (modal) {
+          modal.classList.add('open');
+          modal.style.display = 'flex';
+        }
+      };
+
+      window.closeTermsModal = function () {
+        const modal = document.getElementById('terms-modal');
+        if (modal) {
+          modal.classList.remove('open');
+          modal.style.display = 'none';
+        }
+      };
 
       window.scrollToAuthForm = function (mode) {
         if (mode) window.switchAuthMode(mode);
@@ -2081,7 +2083,7 @@
           if (!response.ok) {
             queuePendingRequest(payload);
             if (!silentOnError) {
-              showToast(`Supabase respondió HTTP ${response.status}. Solicitud guardada en cola local.`);
+              showToast(`No se pudo confirmar en la nube (HTTP ${response.status}). Solicitud guardada en cola local.`);
             }
             return { ok: false, queued: true };
           }
@@ -2094,8 +2096,8 @@
             const isTimeout = err && err.name === 'AbortError';
             showToast(
               isTimeout
-                ? 'Tiempo de espera agotado con Supabase. Solicitud guardada localmente.'
-                : 'Error de red/CORS con Supabase. Solicitud guardada localmente; envía tu capture por WhatsApp.'
+                ? 'Tiempo de espera agotado. Solicitud guardada localmente.'
+                : 'Sin conexión con la nube. Solicitud guardada localmente; envía tu capture por WhatsApp.'
             );
           }
           return { ok: false, queued: true };
@@ -2200,13 +2202,13 @@
           updateCloudSyncBadge('', formatMinutesAgo(nowIso));
           flushPendingRequests();
           if (showFeedback) {
-            showToast('Respaldo instantáneo guardado en Supabase.');
+            showToast('Respaldo instantáneo guardado en la nube.');
           }
         } catch {
           clearTimeout(tid);
           updateCloudSyncBadge('error', 'Error nube • Local OK');
           if (showFeedback) {
-            showToast('No se pudo conectar con Supabase ahora; tus datos siguen seguros localmente.');
+            showToast('No se pudo conectar con la nube ahora; tus datos siguen seguros localmente.');
           }
         } finally {
           isSyncingCloudWorkspace = false;
@@ -2287,7 +2289,7 @@
             }
             updateCloudSyncBadge('', formatMinutesAgo(mergedWs.lastCloudSyncAt));
             if (forceOverwrite || localIsEmpty) {
-              showToast('Datos restaurados desde tu respaldo en Supabase.');
+              showToast('Datos restaurados desde tu respaldo en la nube.');
             }
             return true;
           } else {
@@ -3330,6 +3332,11 @@
           window.scrollToAuthForm('register');
           return;
         }
+        const proAccept = document.getElementById('pro-accept-terms');
+        if (proAccept && !proAccept.checked) {
+          showToast('Marca la casilla de Términos y Condiciones para enviar tu solicitud.');
+          return;
+        }
         const btn = document.getElementById('btn-submit-pro-request');
         isSendingRequest = true;
         if (btn) {
@@ -3445,6 +3452,8 @@
         document.getElementById('btn-mode-register').classList.toggle('active', isReg);
         document.getElementById('btn-mode-login').classList.toggle('active', !isReg);
         document.getElementById('group-name').style.display = isReg ? 'block' : 'none';
+        const termsGroup = document.getElementById('group-terms-register');
+        if (termsGroup) termsGroup.style.display = isReg ? 'flex' : 'none';
         document.getElementById('auth-submit-btn').textContent = isReg ? 'Registrarme y entrar' : 'Iniciar sesión';
         document.getElementById('auth-helper').textContent = isReg
           ? 'Crea una clave personal segura para acceder a tu espacio privado de trabajo.'
@@ -3525,13 +3534,18 @@
         const existing = users.find((u) => u.email === email);
 
         if (authMode === 'register') {
+          const acceptedTerms = Boolean(document.getElementById('auth-accept-terms')?.checked);
+          if (!acceptedTerms) {
+            showAuthAlert('Por favor acepta los Términos, Condiciones y Privacidad para crear tu cuenta.');
+            return;
+          }
           if (existing) {
             showAuthAlert('Ese correo ya está registrado. Cambia a "Iniciar sesión" e ingresa con tu clave.');
             return;
           }
           const displayName = nameInput || email.split('@')[0];
           const joinedAt = new Date().toLocaleDateString('es-VE');
-          users.push({ name: displayName, email, passHash, joinedAt });
+          users.push({ name: displayName, email, passHash, joinedAt, termsAcceptedAt: new Date().toISOString() });
           saveUsers(users);
           saveUserWorkspace(email, { ...loadUserWorkspace(email), name: displayName }, false);
           setSessionEmail(email);
@@ -3931,7 +3945,7 @@
           return 'El <strong>Plan PRO ($5/mes • 30 días)</strong> ofrece movimientos ilimitados, respaldo, restauración, impresión y soporte. Toca <strong>Plan PRO $5/mes</strong> para ver los datos de Pago Móvil y enviar tu comprobante por WhatsApp al <strong>0412-7359474</strong>.';
         }
         if (q.includes('correo') || q.includes('clave') || q.includes('cuenta') || q.includes('sesión') || q.includes('sesion')) {
-          return 'Tu cuenta se guarda con tu correo y clave personal, y tus datos se respaldan automáticamente en tu nube de Supabase asociada a tu correo. Desde <strong>Usuario</strong> también puedes restaurar desde la nube o revisar si tu plan ya fue aprobado.';
+          return 'Tu cuenta se guarda con tu correo y clave personal, y tus datos se respaldan automáticamente en la nube asociados a tu correo. Desde <strong>Usuario</strong> también puedes restaurar desde la nube o revisar si tu plan ya fue aprobado.';
         }
         if (q.includes('deben') || q.includes('debo') || q.includes('fiado') || q.includes('cobrar') || q.includes('pagar')) {
           return 'En <strong>Me deben / Yo debo</strong> anotas quién te debe (<strong>Me deben</strong>) y puedes usar <strong>Cobrar por WhatsApp</strong> con monto en $ y Bs. a tasa BCV + Pago Móvil. Al tocar <strong>Cobrar</strong> entra como <strong>Ingreso (+)</strong> y al tocar <strong>Pagar</strong> sale como <strong>Gasto (-)</strong>.';
@@ -4045,7 +4059,7 @@
         } else if (ws.lastCloudSyncAt) {
           updateCloudSyncBadge('', formatMinutesAgo(ws.lastCloudSyncAt));
         } else {
-          updateCloudSyncBadge('', 'Nube Supabase lista');
+          updateCloudSyncBadge('', 'Nube conectada');
         }
 
         const displayName = (currentUser && currentUser.name) || ws.name || email.split('@')[0];
