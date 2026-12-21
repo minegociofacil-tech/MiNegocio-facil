@@ -1107,7 +1107,13 @@
           <button type="button" class="btn-cta-primary" onclick="scrollToAuthForm('register')">
             Entrar gratis
           </button>
+          <button type="button" class="btn-outline-gold" style="padding:12px 18px; font-size:13.5px;" onclick="scrollToAuthForm('login')">
+            Ya tengo cuenta
+          </button>
         </div>
+        <p class="helper-note" style="margin-top:10px; text-align:center;">
+          15 movimientos gratis · Respaldo en la nube · PRO desde $5/mes por Pago Móvil
+        </p>
       </header>
 
       <div class="auth-pillars-strip" aria-label="Características principales de MiNegocio Fácil">
@@ -1125,27 +1131,28 @@
         </div>
       </div>
 
-      <section class="landing-preview-section" aria-label="Vista previa visual de la aplicación">
+      <section class="landing-preview-section" aria-label="Planes y vista previa de la aplicación">
         <div class="preview-header-bar">
-          <h2>Vista previa de tu espacio de trabajo</h2>
-          <span class="badge-gold">Ejemplo ilustrativo en $ y Bs.</span>
+          <h2>Planes claros para cada etapa</h2>
+          <span class="badge-gold">Activación manual por WhatsApp</span>
         </div>
         <div class="preview-grid">
           <div class="preview-mock-card">
-            <div class="preview-mock-label">Caja del día</div>
-            <div class="preview-mock-value">$148.50 (Bs. 6.682,50)</div>
-            <div class="preview-mock-sub">Ingresos, gastos y balance neto con fecha, hora e inventario valorizado a tasa BCV.</div>
+            <div class="preview-mock-label">Gratuito · $0</div>
+            <div class="preview-mock-value">Hasta 15 mov.</div>
+            <div class="preview-mock-sub">Caja diaria, tasa BCV, inventario base y cobros por WhatsApp.</div>
+            <span class="preview-doc-pill">Ideal para probar</span>
           </div>
           <div class="preview-mock-card gold-top">
-            <div class="preview-mock-label">Me deben • Cobro rápido</div>
-            <div class="preview-mock-value">María Pérez · $12.00</div>
-            <div class="preview-mock-sub">Genera mensaje con monto en Bs. y tus datos de Pago Móvil listos para enviar.</div>
+            <div class="preview-mock-label">PRO · $5/mes</div>
+            <div class="preview-mock-value">30 días ilimitados</div>
+            <div class="preview-mock-sub">Movimientos sin tope, respaldo/restauración JSON e impresión.</div>
             <span class="preview-wa-pill">Cobrar por WhatsApp en 1 clic</span>
           </div>
           <div class="preview-mock-card">
-            <div class="preview-mock-label">Respaldo y Contabilidad</div>
-            <div class="preview-mock-value">Nube + Excel / PDF</div>
-            <div class="preview-mock-sub">Respalda en la nube y exporta reportes generales o paquete mensual para contador.</div>
+            <div class="preview-mock-label">PRO Comercios · $10/mes</div>
+            <div class="preview-mock-value">Apoyo contable</div>
+            <div class="preview-mock-sub">Todo PRO + IVA, Libro Diario, Libro Mayor y paquete mensual.</div>
             <span class="preview-doc-pill">Exportar Excel (.xlsx) • PDF</span>
           </div>
         </div>
@@ -1972,6 +1979,7 @@
       const SYNC_CHANNEL_NAME = 'mnf_sync_channel_v1';
       const FREE_MOVEMENTS_LIMIT = 15;
       const PRO_DURATION_DAYS = 30;
+      const MAX_QUEUE_RETRIES = 3;
       const LEGAL_ACCOUNTANT_NOTICE =
         'AVISO LEGAL: Este paquete mensual es una herramienta de apoyo administrativo y referencial generada por MiNegocio Fácil. No sustituye libros fiscales oficiales ni la revisión de un Contador Público Colegiado conforme a la normativa vigente.';
 
@@ -2078,8 +2086,8 @@
         try {
           const list = JSON.parse(readStoreItem(STORAGE_KEYS.pendingRequests) || '[]');
           const safeList = Array.isArray(list) ? list : [];
-          safeList.push({ ...payload, queuedAt: new Date().toISOString() });
-          writeStoreItem(STORAGE_KEYS.pendingRequests, JSON.stringify(safeList));
+          safeList.push({ ...payload, queuedAt: new Date().toISOString(), retries: 0 });
+          writeStoreItem(STORAGE_KEYS.pendingRequests, JSON.stringify(safeList.slice(-30)));
         } catch {}
       }
 
@@ -2096,17 +2104,23 @@
 
         const remaining = [];
         for (const item of list) {
+          const currentRetries = Number(item?.retries || 0);
+          if (currentRetries >= MAX_QUEUE_RETRIES) continue;
           try {
-            const { queuedAt, ...bodyPayload } = item;
+            const { queuedAt, retries, ...bodyPayload } = item;
             const res = await fetch(endpoint, {
               method: 'POST',
               mode: 'cors',
               headers: getSupabaseHeaders(),
               body: JSON.stringify(bodyPayload)
             });
-            if (!res.ok) remaining.push(item);
+            if (!res.ok) {
+              if (res.status >= 500 || res.status === 429) {
+                remaining.push({ ...item, retries: currentRetries + 1 });
+              }
+            }
           } catch {
-            remaining.push(item);
+            remaining.push({ ...item, retries: currentRetries + 1 });
           }
         }
         writeStoreItem(STORAGE_KEYS.pendingRequests, JSON.stringify(remaining));
@@ -2169,11 +2183,11 @@
           clearTimeout(timeoutId);
 
           if (!response.ok) {
-            queuePendingRequest(payload);
+            if (response.status >= 500 || response.status === 429) queuePendingRequest(payload);
             if (!silentOnError) {
               showToast(`No se pudo confirmar en la nube (HTTP ${response.status}). Solicitud guardada en cola local.`);
             }
-            return { ok: false, queued: true };
+            return { ok: false, queued: response.status >= 500 || response.status === 429 };
           }
           flushPendingRequests();
           return { ok: true, queued: false };
@@ -2351,13 +2365,14 @@
           const remoteIsNewer = !isNaN(remoteTs) && (isNaN(localTs) || remoteTs > localTs);
 
           if (forceOverwrite || localIsEmpty || remoteIsNewer) {
+            const localProValid = isWorkspaceProActive(localWs);
             const mergedWs = {
               ...remoteWs,
               name: remoteWs.name || localWs.name,
-              isPro: remoteWs.isPro || localWs.isPro,
-              isRegisteredMerchantPro: remoteWs.isRegisteredMerchantPro || localWs.isRegisteredMerchantPro,
-              plan: (localWs.isPro && !remoteWs.isPro) ? localWs.plan : (remoteWs.plan || localWs.plan),
-              proExpiresAt: remoteWs.proExpiresAt || localWs.proExpiresAt,
+              isPro: localProValid ? true : remoteWs.isPro,
+              isRegisteredMerchantPro: localProValid ? (localWs.isRegisteredMerchantPro || remoteWs.isRegisteredMerchantPro) : remoteWs.isRegisteredMerchantPro,
+              plan: localProValid ? localWs.plan : (remoteWs.plan || localWs.plan),
+              proExpiresAt: localProValid ? localWs.proExpiresAt : remoteWs.proExpiresAt,
               lastCloudSyncAt: updatedAtMeta || remoteWs.lastCloudSyncAt || new Date().toISOString()
             };
             if (Number(mergedWs.bcvRate) > 0) {
