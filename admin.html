@@ -888,7 +888,12 @@
           );
           const merged = [];
           results.forEach((rows) => {
-            if (Array.isArray(rows)) merged.push(...rows);
+            if (Array.isArray(rows)) {
+              rows.forEach((r) => {
+                const em = String(r.email || '').trim().toLowerCase();
+                if (em && !dismissedRequestEmails.has(em)) merged.push(r);
+              });
+            }
           });
           remoteRequests = merged;
           return remoteRequests;
@@ -941,6 +946,33 @@
               plan: planLabel,
               tier,
               status: 'aprobado'
+            })
+          });
+          clearTimeout(timeoutId);
+          return { ok: response.ok, status: response.status };
+        } catch {
+          clearTimeout(timeoutId);
+          return { ok: false, status: 0 };
+        }
+      }
+
+      async function notifyRemoteRevoke(email, secret) {
+        const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        if (!endpoint || !cleanEmail || !secret) return { ok: false, status: 401 };
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            mode: 'cors',
+            signal: controller.signal,
+            headers: getAdminPostHeaders(secret),
+            body: JSON.stringify({
+              action: 'revoke',
+              email: cleanEmail,
+              plan: 'Plan Gratuito',
+              status: 'revocado'
             })
           });
           clearTimeout(timeoutId);
@@ -1231,10 +1263,11 @@
         showToast(`${planName} activado por 30 días para ${target}${res.ok ? ' (sincronizado)' : ' (sin sincronizar en nube)'}.`);
       };
 
-      window.revokeUserPro = function (email) {
+      window.revokeUserPro = async function (email) {
         const target = String(email || '').trim().toLowerCase();
         if (!target) return;
         const ws = loadUserWorkspace(target);
+        const prevWs = { ...ws };
         saveUserWorkspace(target, {
           ...ws,
           plan: 'Plan Gratuito',
@@ -1244,8 +1277,23 @@
           proRequested: false,
           proExpiresAt: ''
         });
+
+        const secret = getSessionAdminSecret();
+        let remoteNote = ' (local)';
+        if (secret) {
+          const res = await notifyRemoteRevoke(target, secret);
+          if (res.status === 401) {
+            setSessionAdminSecret('');
+            saveUserWorkspace(target, prevWs);
+            renderAdminDashboard();
+            showToast('Clave administrativa rechazada (401). No se revocó.');
+            return;
+          }
+          if (res.ok) remoteNote = ' (sincronizado en nube)';
+        }
+
         renderAdminDashboard();
-        showToast(`Cuenta de ${target} pasada a Plan Gratuito.`);
+        showToast(`Cuenta de ${target} pasada a Plan Gratuito${remoteNote}.`);
       };
 
       window.dismissPendingRequest = async function (email) {
