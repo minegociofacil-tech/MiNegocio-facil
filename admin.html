@@ -378,8 +378,7 @@
     window.__MNF_ADMIN_CONFIG__ = {
       supabaseUrl: 'https://bngcjejglxtoytszlbbl.supabase.co',
       supabasePublishableKey: 'sb_publishable_3ZLc3SgkK-I-z_kjmuqMqg_7mvFnsyv',
-      adminApiEndpoint: 'https://bngcjejglxtoytszlbbl.supabase.co/functions/v1/bright-task',
-      adminApiSecret: 'MiNegocioFacil_2026*Admin$11'
+      adminApiEndpoint: 'https://bngcjejglxtoytszlbbl.supabase.co/functions/v1/bright-task'
     };
   </script>
 
@@ -388,11 +387,11 @@
       const RUNTIME_CONFIG = window.__MNF_ADMIN_CONFIG__ || {
         supabaseUrl: '',
         supabasePublishableKey: '',
-        adminApiEndpoint: '',
-        adminApiSecret: ''
+        adminApiEndpoint: ''
       };
 
       const SYNC_CHANNEL_NAME = 'mnf_sync_channel_v1';
+      const ADMIN_SECRET_SESSION_KEY = 'mnf_admin_api_secret_session_v1';
 
       const ADMIN_KEYS = {
         users: 'mnf_users_v1',
@@ -422,6 +421,49 @@
       let remoteRequests = [];
       let dismissedRequestEmails = new Set();
       let isFetchingRemote = false;
+
+      function getSessionAdminSecret() {
+        try {
+          if (typeof window.sessionStorage !== 'undefined') {
+            return String(window.sessionStorage.getItem(ADMIN_SECRET_SESSION_KEY) || '').trim();
+          }
+        } catch {}
+        return '';
+      }
+
+      function setSessionAdminSecret(secret) {
+        try {
+          if (typeof window.sessionStorage !== 'undefined') {
+            const clean = String(secret || '').trim();
+            if (clean) window.sessionStorage.setItem(ADMIN_SECRET_SESSION_KEY, clean);
+            else window.sessionStorage.removeItem(ADMIN_SECRET_SESSION_KEY);
+          }
+        } catch {}
+      }
+
+      window.setAdminApiSecret = function (secret) {
+        setSessionAdminSecret(secret);
+        showToast(secret ? 'Clave administrativa cargada en esta sesión.' : 'Clave administrativa limpiada.');
+      };
+
+      window.clearAdminApiSecret = function () {
+        setSessionAdminSecret('');
+        showToast('Clave administrativa limpiada de esta sesión.');
+      };
+
+      function ensureAdminSecretForAction(actionLabel) {
+        let secret = getSessionAdminSecret();
+        if (!secret) {
+          const entered = window.prompt(
+            `Ingresa la clave administrativa de sesión para ${actionLabel} (no se guarda en el código):`
+          );
+          if (entered && entered.trim()) {
+            secret = entered.trim();
+            setSessionAdminSecret(secret);
+          }
+        }
+        return secret;
+      }
 
       function showToast(msg) {
         try {
@@ -747,10 +789,10 @@
         return headers;
       }
 
-      function getAdminPostHeaders() {
+      function getAdminPostHeaders(secret) {
         const headers = getSupabaseHeaders();
-        const secret = String(RUNTIME_CONFIG.adminApiSecret || '').trim();
-        if (secret) headers['x-admin-secret'] = secret;
+        const cleanSecret = String(secret || '').trim();
+        if (cleanSecret) headers['x-admin-secret'] = cleanSecret;
         return headers;
       }
 
@@ -878,10 +920,10 @@
         }
       };
 
-      async function notifyRemoteApproval(email, tier) {
+      async function notifyRemoteApproval(email, tier, secret) {
         const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
         const cleanEmail = String(email || '').trim().toLowerCase();
-        if (!endpoint || !cleanEmail) return false;
+        if (!endpoint || !cleanEmail || !secret) return { ok: false, status: 401 };
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
         const planLabel = tier === 'registered'
@@ -892,7 +934,7 @@
             method: 'POST',
             mode: 'cors',
             signal: controller.signal,
-            headers: getAdminPostHeaders(),
+            headers: getAdminPostHeaders(secret),
             body: JSON.stringify({
               action: 'approve',
               email: cleanEmail,
@@ -902,17 +944,17 @@
             })
           });
           clearTimeout(timeoutId);
-          return response.ok;
+          return { ok: response.ok, status: response.status };
         } catch {
           clearTimeout(timeoutId);
-          return false;
+          return { ok: false, status: 0 };
         }
       }
 
-      async function notifyRemoteDeleteAccount(email) {
+      async function notifyRemoteDeleteAccount(email, secret) {
         const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
         const cleanEmail = String(email || '').trim().toLowerCase();
-        if (!endpoint || !cleanEmail) return false;
+        if (!endpoint || !cleanEmail || !secret) return { ok: false, status: 401 };
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 8000);
         try {
@@ -920,24 +962,24 @@
             method: 'POST',
             mode: 'cors',
             signal: controller.signal,
-            headers: getAdminPostHeaders(),
+            headers: getAdminPostHeaders(secret),
             body: JSON.stringify({
               action: 'delete_account',
               email: cleanEmail
             })
           });
           clearTimeout(timeoutId);
-          return response.ok;
+          return { ok: response.ok, status: response.status };
         } catch {
           clearTimeout(timeoutId);
-          return false;
+          return { ok: false, status: 0 };
         }
       }
 
-      async function notifyRemoteDismissRequest(email) {
+      async function notifyRemoteDismissRequest(email, secret) {
         const endpoint = String(RUNTIME_CONFIG.adminApiEndpoint || '').trim();
         const cleanEmail = String(email || '').trim().toLowerCase();
-        if (!endpoint || !cleanEmail) return false;
+        if (!endpoint || !cleanEmail || !secret) return { ok: false, status: 401 };
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 8000);
         try {
@@ -945,17 +987,17 @@
             method: 'POST',
             mode: 'cors',
             signal: controller.signal,
-            headers: getAdminPostHeaders(),
+            headers: getAdminPostHeaders(secret),
             body: JSON.stringify({
               action: 'dismiss_request',
               email: cleanEmail
             })
           });
           clearTimeout(timeoutId);
-          return response.ok;
+          return { ok: response.ok, status: response.status };
         } catch {
           clearTimeout(timeoutId);
-          return false;
+          return { ok: false, status: 0 };
         }
       }
 
@@ -1035,6 +1077,7 @@
 
       window.lockAdminPanel = function () {
         removeStoreItem(ADMIN_KEYS.unlocked);
+        setSessionAdminSecret('');
         document.getElementById('admin-dashboard').classList.add('hidden');
         document.getElementById('admin-gate').classList.remove('hidden');
       };
@@ -1140,6 +1183,12 @@
       window.activateUserPro30Days = async function (email, tier = 'pro') {
         const target = String(email || '').trim().toLowerCase();
         if (!target) return;
+        const secret = ensureAdminSecretForAction('aprobar el plan');
+        if (!secret) {
+          showToast('Acción cancelada: falta la clave administrativa de sesión.');
+          return;
+        }
+
         dismissedRequestEmails.delete(target);
         ensureEmailInUsers(target);
         const ws = loadUserWorkspace(target);
@@ -1160,8 +1209,13 @@
           proExpiresAt: expires.toISOString()
         });
 
-        const synced = await notifyRemoteApproval(target, tier);
-        if (synced) {
+        const res = await notifyRemoteApproval(target, tier, secret);
+        if (res.status === 401) {
+          setSessionAdminSecret('');
+          showToast('Clave administrativa rechazada (401). Reintenta la aprobación.');
+          return;
+        }
+        if (res.ok) {
           remoteRequests = remoteRequests.map((r) =>
             String(r.email || '').trim().toLowerCase() === target
               ? {
@@ -1174,7 +1228,7 @@
         }
 
         renderAdminDashboard();
-        showToast(`${planName} activado por 30 días para ${target}${synced ? ' (sincronizado)' : ' (sin sincronizar en nube)'}.`);
+        showToast(`${planName} activado por 30 días para ${target}${res.ok ? ' (sincronizado)' : ' (sin sincronizar en nube)'}.`);
       };
 
       window.revokeUserPro = function (email) {
@@ -1202,6 +1256,12 @@
         );
         if (!confirmed) return;
 
+        const secret = ensureAdminSecretForAction('borrar la solicitud');
+        if (!secret) {
+          showToast('Acción cancelada: falta la clave administrativa de sesión.');
+          return;
+        }
+
         dismissedRequestEmails.add(target);
         remoteRequests = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== target);
 
@@ -1214,10 +1274,15 @@
           requestedTier: ''
         });
 
-        const synced = await notifyRemoteDismissRequest(target);
+        const res = await notifyRemoteDismissRequest(target, secret);
+        if (res.status === 401) {
+          setSessionAdminSecret('');
+          showToast('Clave administrativa rechazada (401).');
+          return;
+        }
 
         renderAdminDashboard();
-        showToast(`Solicitud pendiente de ${target} borrada${synced ? ' en nube' : ' localmente'}.`);
+        showToast(`Solicitud pendiente de ${target} borrada${res.ok ? ' en nube' : ' localmente'}.`);
       };
 
       window.deleteSubscriberAccount = async function (email) {
@@ -1227,6 +1292,12 @@
           `¿Seguro que deseas borrar al suscriptor/cliente "${target}" y sus datos locales asociados? Esta acción no se puede deshacer.`
         );
         if (!confirmed) return;
+
+        const secret = ensureAdminSecretForAction('eliminar la cuenta');
+        if (!secret) {
+          showToast('Acción cancelada: falta la clave administrativa de sesión.');
+          return;
+        }
 
         const remainingUsers = getUsers().filter((u) => String(u.email || '').trim().toLowerCase() !== target);
         saveUsers(remainingUsers);
@@ -1240,10 +1311,15 @@
         remoteRequests = remoteRequests.filter((r) => String(r.email || '').trim().toLowerCase() !== target);
         dismissedRequestEmails.add(target);
 
-        const synced = await notifyRemoteDeleteAccount(target);
+        const res = await notifyRemoteDeleteAccount(target, secret);
+        if (res.status === 401) {
+          setSessionAdminSecret('');
+          showToast('Clave administrativa rechazada (401).');
+          return;
+        }
 
         renderAdminDashboard();
-        showToast(`Suscriptor ${target} eliminado${synced ? ' en nube y localmente' : ' localmente'}.`);
+        showToast(`Suscriptor ${target} eliminado${res.ok ? ' en nube y localmente' : ' localmente'}.`);
       };
 
       function bindAccountActionButtons(container) {
