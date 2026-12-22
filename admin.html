@@ -255,7 +255,7 @@
             </span>
             <h2 class="text-base font-black text-[#064E3B]">Solicitudes y activación de Planes PRO ($5 y $10)</h2>
             <p class="text-xs text-slate-600">
-              Consulta solicitudes en Supabase por correo, activa planes por 30 días o borra solicitudes pendientes individuales.
+              Consulta solicitudes en la nube por correo, activa planes por 30 días o borra solicitudes pendientes individuales.
             </p>
           </div>
           <span id="pro-requests-badge" class="text-xs font-extrabold bg-[#064E3B] text-[#E5C158] px-3 py-1 rounded-full border border-[#D4AF37]/60">
@@ -269,7 +269,7 @@
             id="lookup-remote-email"
             class="input-field flex-1"
             required
-            placeholder="Buscar solicitudes y respaldo por correo (ej. greyramos1107@gmail.com)"
+            placeholder="Buscar solicitudes y respaldo por correo (ej. cliente@ejemplo.com)"
           />
           <button type="submit" class="btn-emerald px-4 py-2.5 rounded-xl text-xs shrink-0">
             Consultar en nube
@@ -376,6 +376,8 @@
 
   <script>
     window.__MNF_ADMIN_CONFIG__ = {
+      supabaseUrl: 'https://bngcjejglxtoytszlbbl.supabase.co',
+      supabasePublishableKey: 'sb_publishable_3ZLc3SgkK-I-z_kjmuqMqg_7mvFnsyv',
       adminApiEndpoint: 'https://bngcjejglxtoytszlbbl.supabase.co/functions/v1/bright-task',
       adminApiSecret: 'MiNegocioFacil_2026*Admin$11'
     };
@@ -384,6 +386,8 @@
   <script>
     (function () {
       const RUNTIME_CONFIG = window.__MNF_ADMIN_CONFIG__ || {
+        supabaseUrl: '',
+        supabasePublishableKey: '',
         adminApiEndpoint: '',
         adminApiSecret: ''
       };
@@ -656,6 +660,7 @@
                 proActivatedAt: parsed.proActivatedAt || '',
                 proExpiresAt: parsed.proExpiresAt || '',
                 bcvRate: Number(parsed.bcvRate || 0),
+                pagoMovil: parsed.pagoMovil && typeof parsed.pagoMovil === 'object' ? parsed.pagoMovil : {},
                 movimientos: Array.isArray(parsed.movimientos) ? parsed.movimientos : [],
                 productos: Array.isArray(parsed.productos) ? parsed.productos : [],
                 fiados: Array.isArray(parsed.fiados) ? parsed.fiados : []
@@ -673,6 +678,7 @@
           proActivatedAt: '',
           proExpiresAt: '',
           bcvRate: 0,
+          pagoMovil: {},
           movimientos: [],
           productos: [],
           fiados: []
@@ -729,8 +735,20 @@
         return Array.from(emails);
       }
 
+      function getSupabaseHeaders(extraHeaders = {}) {
+        const headers = { 'Content-Type': 'application/json', ...extraHeaders };
+        const key = String(RUNTIME_CONFIG.supabasePublishableKey || '').trim();
+        if (key) {
+          headers['apikey'] = key;
+          if (key.split('.').length === 3) {
+            headers['Authorization'] = `Bearer ${key}`;
+          }
+        }
+        return headers;
+      }
+
       function getAdminPostHeaders() {
-        const headers = { 'Content-Type': 'application/json' };
+        const headers = getSupabaseHeaders();
         const secret = String(RUNTIME_CONFIG.adminApiSecret || '').trim();
         if (secret) headers['x-admin-secret'] = secret;
         return headers;
@@ -743,18 +761,29 @@
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
         try {
-          const url = `${endpoint}?action=workspace&email=${encodeURIComponent(cleanEmail)}`;
-          const response = await fetch(url, { method: 'GET', signal: controller.signal });
+          const sep = endpoint.includes('?') ? '&' : '?';
+          const url = `${endpoint}${sep}action=workspace&email=${encodeURIComponent(cleanEmail)}`;
+          const response = await fetch(url, {
+            method: 'GET',
+            mode: 'cors',
+            signal: controller.signal,
+            headers: getSupabaseHeaders()
+          });
           clearTimeout(timeoutId);
           if (!response.ok) return null;
           const payload = await response.json().catch(() => null);
-          const wsRecord = payload && typeof payload === 'object' ? (payload.workspace || payload) : null;
-          if (wsRecord && typeof wsRecord === 'object') {
+          const candidate = Array.isArray(payload) ? payload[0] : payload;
+          const wsRecord = candidate && typeof candidate === 'object'
+            ? (candidate.workspace || (candidate.data && candidate.data.workspace) || candidate)
+            : null;
+          if (wsRecord && typeof wsRecord === 'object' && (Array.isArray(wsRecord.movimientos) || Array.isArray(wsRecord.productos) || Array.isArray(wsRecord.fiados) || wsRecord.plan)) {
             const currentWs = loadUserWorkspace(cleanEmail);
             saveUserWorkspace(cleanEmail, {
               ...currentWs,
               name: wsRecord.name || wsRecord.nombreNegocio || currentWs.name,
               plan: wsRecord.plan || currentWs.plan,
+              bcvRate: Number(wsRecord.bcvRate || currentWs.bcvRate || 0),
+              pagoMovil: wsRecord.pagoMovil && typeof wsRecord.pagoMovil === 'object' ? wsRecord.pagoMovil : currentWs.pagoMovil,
               movimientos: Array.isArray(wsRecord.movimientos) ? wsRecord.movimientos : currentWs.movimientos,
               productos: Array.isArray(wsRecord.productos) ? wsRecord.productos : currentWs.productos,
               fiados: Array.isArray(wsRecord.fiados) ? wsRecord.fiados : currentWs.fiados
@@ -774,10 +803,13 @@
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
         try {
-          const url = `${endpoint}?action=plan&email=${encodeURIComponent(cleanEmail)}`;
+          const sep = endpoint.includes('?') ? '&' : '?';
+          const url = `${endpoint}${sep}action=plan&email=${encodeURIComponent(cleanEmail)}`;
           const response = await fetch(url, {
             method: 'GET',
-            signal: controller.signal
+            mode: 'cors',
+            signal: controller.signal,
+            headers: getSupabaseHeaders()
           });
           clearTimeout(timeoutId);
           if (!response.ok) {
@@ -858,6 +890,7 @@
         try {
           const response = await fetch(endpoint, {
             method: 'POST',
+            mode: 'cors',
             signal: controller.signal,
             headers: getAdminPostHeaders(),
             body: JSON.stringify({
@@ -885,6 +918,7 @@
         try {
           const response = await fetch(endpoint, {
             method: 'POST',
+            mode: 'cors',
             signal: controller.signal,
             headers: getAdminPostHeaders(),
             body: JSON.stringify({
@@ -909,6 +943,7 @@
         try {
           const response = await fetch(endpoint, {
             method: 'POST',
+            mode: 'cors',
             signal: controller.signal,
             headers: getAdminPostHeaders(),
             body: JSON.stringify({
